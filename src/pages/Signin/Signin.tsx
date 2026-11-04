@@ -1,6 +1,42 @@
 import { Icon } from '@iconify-icon/react'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '@/auth/useAuth'
+import { dashboardRolePaths, getDefaultDashboardRole } from '@/lib/dashboardRoles'
+import { requireSupabaseClient } from '@/lib/supabase'
 
 function Signin() {
+  const { signIn } = useAuth()
+  const navigate = useNavigate()
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setSubmitting(true)
+    setErrorMessage(null)
+    const formData = new FormData(event.currentTarget)
+
+    try {
+      await signIn(String(formData.get('email') ?? ''), String(formData.get('password') ?? ''))
+      const client = requireSupabaseClient()
+      const { data: { user }, error: authError } = await client.auth.getUser()
+      if (authError) throw authError
+      if (!user) throw new Error('Unable to verify the signed-in user.')
+      const { data: assignments, error } = await client.from('user_roles').select('role_key').eq('user_id', user.id)
+      if (error) throw error
+      if (!assignments.length) throw new Error('No dashboard roles are assigned to this account.')
+      const assignedRoles = assignments.map((assignment) => assignment.role_key)
+      const defaultRole = getDefaultDashboardRole(assignedRoles)
+      if (!defaultRole) throw new Error('No dashboard roles are assigned to this account.')
+      navigate(dashboardRolePaths[defaultRole], { replace: true })
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to sign in.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   return (
     <main className="grid min-h-screen min-w-5xl grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
       <section className="flex flex-col items-center bg-[#4A0F1B] px-12 pt-10.5 text-left text-white">
@@ -47,7 +83,12 @@ function Signin() {
             Use your registered email. An HAU email is accepted.
           </p>
 
-          <form className="mt-5">
+          <form className="mt-5" onSubmit={(event) => void handleSubmit(event)}>
+            {errorMessage && (
+              <p role="alert" className="mb-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {errorMessage}
+              </p>
+            )}
             <label htmlFor="registered-email" className="mb-2 block text-sm font-medium leading-5 text-slate-600">
               Registered email
             </label>
@@ -58,6 +99,7 @@ function Signin() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -72,6 +114,7 @@ function Signin() {
                 name="password"
                 type="password"
                 autoComplete="current-password"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -87,23 +130,23 @@ function Signin() {
                 />
                 Keep me signed in
               </label>
-              <a href="#forgot-password" className="text-sm font-semibold text-[#921f32] hover:underline">
+              <Link to="/reset-password" className="text-sm font-semibold text-[#921f32] hover:underline">
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
-            <button type="button" className="mt-7 h-12 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827]">
-              Sign in
+            <button type="submit" disabled={submitting} className="mt-7 h-12 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70">
+              {submitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
 
           <div className="mt-5 border-t border-slate-200 pt-5">
             <p className="text-sm font-bold leading-5">New here?</p>
             <div className="mt-5 flex flex-col items-start gap-3">
-              <a href="/signup/registered-email" className="inline-flex items-center gap-1 text-sm font-semibold text-[#921f32] hover:underline">
+              <Link to="/signup/registered-email" className="inline-flex items-center gap-1 text-sm font-semibold text-[#921f32] hover:underline">
                 Create an applicant account
                 <Icon noobserver icon="mdi:chevron-right" className="text-base" />
-              </a>
+              </Link>
               <a href="/signup/external-email" className="inline-flex items-center gap-1 text-sm font-semibold text-[#921f32] hover:underline">
                 From outside HAU? Sign up with your Control Number
                 <Icon noobserver icon="mdi:chevron-right" className="text-base" />

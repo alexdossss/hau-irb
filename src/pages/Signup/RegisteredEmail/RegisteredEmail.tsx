@@ -1,6 +1,66 @@
 import { Icon } from "@iconify-icon/react";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/auth/useAuth";
+import { dashboardRolePaths } from "@/lib/dashboardRoles";
 
 function RegisteredEmail() {
+  const { signUp } = useAuth();
+  const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmitting(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirm-password") ?? "");
+
+    if (password.length < 12) {
+      setErrorMessage("Password must be at least 12 characters.");
+      setSubmitting(false);
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setErrorMessage("The passwords do not match.");
+      setSubmitting(false);
+      return;
+    }
+
+    if (!formData.get("privacy-consent")) {
+      setErrorMessage("Please agree to the personal data processing notice to continue.");
+      setSubmitting(false);
+      return;
+    }
+
+    try {
+      const result = await signUp({
+        fullName: String(formData.get("full-name") ?? "").trim(),
+        email: String(formData.get("email") ?? "").trim(),
+        institutionalAffiliation: String(formData.get("college-program") ?? ""),
+        contactNumber: String(formData.get("contact-number") ?? "").trim(),
+        password,
+      });
+
+      if (result.confirmationRequired) {
+        setSuccessMessage("Account created. Check your email to confirm your address before signing in.");
+        form.reset();
+      } else {
+        navigate(dashboardRolePaths["principal-investigator"], { replace: true });
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Unable to create your account.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <main className="grid min-h-screen min-w-5xl grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
       <section className="flex flex-col items-center bg-[#4A0F1B] px-12 pt-10.5 text-left text-white">
@@ -74,7 +134,17 @@ function RegisteredEmail() {
             instead.
           </p>
 
-          <form className="mt-3">
+          <form className="mt-3" onSubmit={(event) => void handleSubmit(event)}>
+            {errorMessage && (
+              <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {errorMessage}
+              </p>
+            )}
+            {successMessage && (
+              <p role="status" className="mb-3 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                {successMessage}
+              </p>
+            )}
             <label
               htmlFor="full-name"
               className="mb-1 block text-sm font-medium leading-5 text-slate-600"
@@ -92,6 +162,7 @@ function RegisteredEmail() {
                 name="full-name"
                 type="text"
                 autoComplete="name"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -113,6 +184,7 @@ function RegisteredEmail() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -136,6 +208,7 @@ function RegisteredEmail() {
               <select
                 id="college-program"
                 name="college-program"
+                required
                 className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-7 text-sm text-slate-800 outline-none"
               >
                 <option>College of Nursing</option>
@@ -174,6 +247,7 @@ function RegisteredEmail() {
                 name="contact-number"
                 type="tel"
                 autoComplete="tel"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -195,6 +269,8 @@ function RegisteredEmail() {
                 name="password"
                 type="password"
                 autoComplete="new-password"
+                minLength={12}
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -219,6 +295,8 @@ function RegisteredEmail() {
                 name="confirm-password"
                 type="password"
                 autoComplete="new-password"
+                minLength={12}
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none"
               />
             </div>
@@ -231,6 +309,7 @@ function RegisteredEmail() {
                 id="privacy-consent"
                 name="privacy-consent"
                 type="checkbox"
+                required
                 className="h-7 w-7 accent-[#921f32]"
               />
               <span>
@@ -240,18 +319,19 @@ function RegisteredEmail() {
             </label>
 
             <button
-              type="button"
-              className="mt-4 h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827]"
+              type="submit"
+              disabled={submitting}
+              className="mt-4 h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
             >
-              Create account
+              {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
 
           <p className="mt-3 text-center text-sm font-semibold text-[#921f32]">
             Already have an account?{" "}
-            <a href="/signin" className="hover:underline">
+            <Link to="/signin" className="hover:underline">
               Sign in
-            </a>
+            </Link>
           </p>
         </div>
       </section>

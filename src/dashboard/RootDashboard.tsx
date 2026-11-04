@@ -1,0 +1,82 @@
+import type { ComponentType } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
+import { useAuth } from '@/auth/useAuth'
+import type { DashboardRole } from '@/lib/dashboardRoles'
+import { dashboardRolePaths, getDefaultDashboardRole, isDashboardRole } from '@/lib/dashboardRoles'
+import CoInvestigatorDashboard from './co-investigator/CoInvestigatorDashboard'
+import DashboardLayout from './components/DashboardLayout'
+import ExternalDashboard from './external/ExternalDashboard'
+import FullBoardMemberDashboard from './full-board-member/FullBoardMemberDashboard'
+import IndependentConsultantDashboard from './independent-consultant/IndependentConsultantDashboard'
+import ChairpersonDashboard from './irb-chairperson/ChairpersonDashboard'
+import ReviewerDashboard from './irb-reviewer/ReviewerDashboard'
+import SecretariatDashboard from './irb-secretariat/SecretariatDashboard'
+import PrincipalInvestigatorDashboard from './principal-investigator/PrincipalInvestigatorDashboard'
+import SystemAdminDashboard from './system-admin/SystemAdminDashboard'
+import { dashboardRoleConfigs } from './navigation'
+
+const roleDashboards: Record<DashboardRole, ComponentType<{ section?: string }>> = {
+  'principal-investigator': PrincipalInvestigatorDashboard,
+  'co-investigator': CoInvestigatorDashboard,
+  external: ExternalDashboard,
+  'irb-secretariat': SecretariatDashboard,
+  'irb-reviewer': ReviewerDashboard,
+  'independent-consultant': IndependentConsultantDashboard,
+  'irb-chairperson': ChairpersonDashboard,
+  'full-board-member': FullBoardMemberDashboard,
+  'system-admin': SystemAdminDashboard,
+}
+
+function RootDashboard() {
+  const { role: roleParam, section } = useParams()
+  const { user, profile, roles, loading, profileError } = useAuth()
+
+  if (loading) {
+    return <main className="p-8 text-sm text-slate-600">Loading your account…</main>
+  }
+
+  if (!user) {
+    return <Navigate to="/signin" replace />
+  }
+
+  if (profileError) {
+    return <main role="alert" className="p-8 text-sm text-red-700">{profileError}</main>
+  }
+
+  if (!profile || profile.account_status !== 'active') {
+    return (
+      <main className="p-8">
+        <h1 className="text-xl font-bold text-slate-900">Account not active</h1>
+        <p className="mt-2 text-sm text-slate-600">Contact the System Administrator for help with your account.</p>
+      </main>
+    )
+  }
+
+  if (roles.length === 0) {
+    return (
+      <main className="p-8">
+        <h1 className="text-xl font-bold text-slate-900">No dashboard roles assigned</h1>
+        <p className="mt-2 text-sm text-slate-600">Your account is signed in, but it does not have a dashboard role yet.</p>
+      </main>
+    )
+  }
+
+  if (!isDashboardRole(roleParam)) {
+    return <Navigate to={dashboardRolePaths[getDefaultDashboardRole(roles) ?? roles[0]]} replace />
+  }
+
+  if (!roles.includes(roleParam)) {
+    return <Navigate to={dashboardRolePaths[getDefaultDashboardRole(roles) ?? roles[0]]} replace />
+  }
+
+  const Dashboard = roleDashboards[roleParam]
+  const role = dashboardRoleConfigs[roleParam]
+
+  return (
+    <DashboardLayout roleKey={roleParam} role={role} roles={roles}>
+      <Dashboard section={section} />
+    </DashboardLayout>
+  )
+}
+
+export default RootDashboard
