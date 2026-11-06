@@ -5,6 +5,7 @@ import type { DashboardRole } from '@/lib/dashboardRoles'
 import { dashboardRolePaths, getDefaultDashboardRole, isDashboardRole } from '@/lib/dashboardRoles'
 import CoInvestigatorDashboard from './co-investigator/CoInvestigatorDashboard'
 import DashboardLayout from './components/DashboardLayout'
+import DashboardLoading from './components/DashboardLoading'
 import ExternalDashboard from './external/ExternalDashboard'
 import FullBoardMemberDashboard from './full-board-member/FullBoardMemberDashboard'
 import IndependentConsultantDashboard from './independent-consultant/IndependentConsultantDashboard'
@@ -32,7 +33,7 @@ function RootDashboard() {
   const { user, profile, roles, loading, profileError } = useAuth()
 
   if (loading) {
-    return <main className="p-8 text-sm text-slate-600">Loading your account…</main>
+    return <DashboardLoading />
   }
 
   if (!user) {

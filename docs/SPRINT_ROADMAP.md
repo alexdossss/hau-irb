@@ -3,7 +3,21 @@
 The shared reference for building the HAU-IRB ethics review system. It replaces all earlier sprint plans.
 
 **Last updated:** November 6, 2026
-**Current sprint:** Sprint 1 (in progress)
+**Current sprint:** Sprint 1 is complete. Sprint 2 has not started.
+
+## Questions waiting for you
+
+Check this list first.
+
+**Now**
+
+1. Should the browser tab title change from `hau-irb` to `HAU-IRB`?
+2. Keep Supabase in Singapore? It has no Philippine region, and moving means migrating to a new project. Recommended: stay.
+3. How long are the sprints after Sprint 1, and what are the capstone deadlines?
+
+**Before Sprint 2**
+
+See the Sprint 2 open questions. Later sprints list theirs in their own sections.
 
 ## How we work
 
@@ -14,7 +28,9 @@ The shared reference for building the HAU-IRB ethics review system. It replaces 
 5. Sprint review: Claude reports results, you test the feature, and we update this file.
 6. You decide whether to commit, merge and start the next sprint.
 
-Sprint length has not been set yet. Add the team's capacity and any capstone deadlines here once they're known.
+Sprint 1 is about 3 days. Later sprint lengths are not set yet.
+
+This file is updated after each sprint, and whenever a new problem or question comes up. Answered questions are removed.
 
 ## Definition of Done
 
@@ -35,7 +51,7 @@ A backlog item is done only when all of these are true:
 |---|---|
 | Backend logic | Lives in Supabase: row-level security, database functions, triggers and Edge Functions |
 | API layer | No custom API. Pages use the generated API through `supabase.from()` and `supabase.rpc()` |
-| `src/features/` | Shared hooks, components and types only. Final structure still needs approval (Sprint 1) |
+| `src/features/` | Shared hooks, components and types only, with folders created only when a sprint needs them |
 | System Administrator | The Chairperson holds this role and the IRB Chairperson role, as separate tabs |
 | External users | Follow the PI workflow through the External role, with no separate PI role |
 | External accounts | Start as `pending`. A System Administrator approves or rejects them in the system |
@@ -43,6 +59,17 @@ A backlog item is done only when all of these are true:
 | Classification and decisions | Always made by authorized people. The system never suggests a result |
 | Linting | Keep ESLint |
 | Typecheck script | Not added. `npm run build` already runs the TypeScript check |
+| UI | Mainly Tailwind classes, with shadcn/ui where it saves work, such as dialogs and toasts |
+| Unused packages | Kept for now: `@base-ui/react`, `class-variance-authority`, `lucide-react` |
+| Testing | Postman, with Claude providing the steps |
+| Product name | HAU-IRB |
+| Migrations | Kept in `supabase/migrations/` |
+| Edge Function code | Deployed in Supabase and not kept in this repository |
+| Public Account ID | Format `HAU-2026-000123`, created by a database trigger for every account. It can't be changed, and numbers may skip |
+| Departments | A database enum: the 9 schools plus `Graduate School` and `Other` |
+| External departments | External accounts have no department, enforced in the database |
+| Minimum roles | Every account keeps at least 1 role, enforced in the database |
+| Account Page | The System Administrator can view account details and edit the department there. Roles are edited on the accounts list |
 
 ## Sprint overview
 
@@ -50,8 +77,8 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 
 | Sprint | Goal | Requirements | Size | Status |
 |---|---|---|---|---|
-| 1 | Finish the foundation | FR-29 (verify) | S | In progress |
-| 2 | Accounts and access | FR-24, FR-27 | M | Not started |
+| 1 | Finish the foundation | FR-29 (verify), part of FR-24 | S | Complete |
+| 2 | Accounts and access | Rest of FR-24, FR-27 | M | Not started |
 | 3 | Audit log, settings and notifications | FR-25, part of FR-03, NFR-03, NFR-11 | L | Not started |
 | 4 | Official documents and public page | FR-01, FR-26 | S | Not started |
 | 5 | Protocol submission | FR-02, FR-06, FR-07, FR-28, parts of FR-03 and FR-08 | L | Not started |
@@ -69,35 +96,23 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 
 **Goal:** Close out the existing work so feature development starts from a clean, documented base.
 
-**Already completed**
+**Completed**
 
 - [x] Supabase client, sign in, registered-email sign up and password reset
 - [x] Dashboard routing, role tabs and role navigation
 - [x] `users`, `roles` and `user_roles` tables with row-level security on the hosted project
-- [x] Your account given a profile and the Chairperson and System Administrator roles
-- [x] `admin-create-user` Edge Function written and deployed
-- [x] Earlier work committed on `sprint-1-foundation` (`46f9a76`, `ba1ad20`)
-- [x] Unused template files deleted
+- [x] `admin-create-user` Edge Function deployed, with its real errors shown on the User Accounts page
+- [x] Migrations restored, template files removed and README replaced
+- [x] Repeated profile loading and slow sign in fixed; the wrong-password error now shows
+- [x] shadcn loading modal replaces the loading text and blank page
+- [x] Public Account ID on every account (migration `20261106055450`)
+- [x] Department enum, with the signup and admin forms using the same list
+- [x] System Administrator can filter accounts by role and school together, and search by Public Account ID
+- [x] Accounts list shows the Public Account ID and department, with no department for External accounts
+- [x] Account Page, including department editing
+- [x] Every account must keep at least 1 role
 
-**Backlog**
-
-- [x] Restore the 4 applied migration files
-- [x] Commit the template file cleanup and this roadmap
-- [ ] Approve the `src/features/` structure
-- [ ] Merge `sprint-1-foundation` into `main`
-- [ ] Replace the template README
-- [ ] Show the Edge Function's real error message on the User Accounts page
-- [ ] Confirm sign in, role tabs and account creation in the browser
-
-**Open questions**
-
-1. Which shared UI approach should we use: inline Tailwind, small custom components, or shadcn components?
-2. Should the unused packages be removed? (`@base-ui/react`, `class-variance-authority`, `lucide-react`)
-3. Which test tools should we use? None are installed. The manuscript names Postman and GitHub Actions.
-4. Should the product name "SERAPH" appear in the app? The manuscript and current UI say HAU-IRB.
-5. How long is a sprint, and what are the capstone deadlines?
-
-**Done when:** the branch is merged, the open questions are answered, and the existing features are confirmed in the browser.
+**Testing:** you confirmed the filters, search, Account Page, department editing, role rules and new-account IDs with your real account.
 
 ## Sprint 2: Accounts and access
 
@@ -108,8 +123,8 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 - [ ] As an External applicant, I can sign up with my Control Number and signed MOA
 - [ ] As a pending user, I am blocked from dashboards and data, including by direct URL or API call
 - [ ] As a System Administrator, I can review External sign-ups and approve or reject them
-- [ ] As a System Administrator, I can edit and deactivate accounts
-- [ ] As any user, I can view my account in My Account
+- [ ] As a System Administrator, I can edit an account's name and contact number, and deactivate accounts
+- [ ] As any user, I can view my account in My Account, including my Public Account ID
 - [ ] As an External user, my navigation includes the post-approval and group functions
 
 **Backend:** private MOA storage bucket, server-side status and role rules, updated signup trigger, row-level security that checks account status.
@@ -120,6 +135,10 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 2. Should registered-email self-signups stay automatically active as Principal Investigators?
 3. Figure L2 says "HAU-registered email", while the Scope section accepts any registered email. Which applies?
 4. The manuscript places External approval outside the system; the current decision places it inside. Confirm this for the paper.
+5. The External signup form asks for an institution, but External accounts have no department and no institution column exists. May a new column store it?
+6. When an admin creates an External account directly, should it start `active` or `pending`?
+7. Can users change their own department, or only the System Administrator? The database currently allows both, though the app has no screen for users yet.
+8. The manuscript's data dictionary doesn't include the Public Account ID or the new department list. Will your team update the paper?
 
 **Done when:** a pending account is blocked in the UI and at the database, and an approved account reaches the External tab.
 
@@ -131,7 +150,8 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 
 - [ ] As a System Administrator, I can filter the audit log and export it as CSV
 - [ ] Audit entries cannot be edited or deleted by any role
-- [ ] Account and role changes are recorded in the audit log
+- [ ] Account, role and department changes are recorded in the audit log
+- [ ] Multiple role changes save as one operation, so a failure can't leave them half-applied
 - [ ] As a System Administrator, I can change system settings
 - [ ] As a user, I can see in-app notifications and mark them as read
 - [ ] The system can send email notifications within the 5-minute target
@@ -359,6 +379,8 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 - [ ] Decide whether icons should keep loading from `api.iconify.design` while the app runs
 - [ ] Resolve the missing `HydrateFallback` warning on lazy-loaded pages
 - [ ] Confirm Edge Function code can be recovered, since it is only stored in Supabase
+- [ ] Load the accounts list in pages, since filtering currently happens in the browser after loading every account
+- [ ] Decide whether to replace the hand-written `src/lib/supabase.types.ts` with generated types
 
 **Done when:** every NFR has a recorded test result.
 

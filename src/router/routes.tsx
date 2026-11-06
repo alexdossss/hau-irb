@@ -5,7 +5,7 @@ import GuestOnlyRoute from '@/auth/GuestOnlyRoute'
 
 export const routes: RouteObject[] = [
   {
-    path: '/dashboard/:role/:section?',
+    path: '/dashboard/:role/:section?/:recordId?',
     element: <RootDashboard />,
   },
   {

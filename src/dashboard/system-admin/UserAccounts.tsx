@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Icon } from '@iconify-icon/react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
-import { dashboardRoleKeys, dashboardRoleLabels, type DashboardRole } from '@/lib/dashboardRoles'
+import { Link } from 'react-router-dom'
+import { dashboardRoleKeys, dashboardRoleLabels, dashboardRolePaths, type DashboardRole } from '@/lib/dashboardRoles'
+import { departments } from '@/lib/departments'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { Database } from '@/lib/supabase.types'
 
@@ -19,6 +21,10 @@ function UserAccounts() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [creatingExternal, setCreatingExternal] = useState(false)
+  const [roleFilter, setRoleFilter] = useState('')
+  const [departmentFilter, setDepartmentFilter] = useState('')
+  const [accountIdSearch, setAccountIdSearch] = useState('')
 
   const loadAccounts = useCallback(async () => {
     try {
@@ -81,7 +87,9 @@ function UserAccounts() {
       if (nextRoles.length === 0) {
         throw new Error('Each account must have at least one dashboard role.')
       }
-      const changes = dashboardRoleKeys.filter((role) => account.roles.includes(role) !== nextRoles.includes(role))
+      const changes = dashboardRoleKeys
+        .filter((role) => account.roles.includes(role) !== nextRoles.includes(role))
+        .sort((first, second) => Number(nextRoles.includes(second)) - Number(nextRoles.includes(first)))
       for (const role of changes) {
         const { error } = await client.rpc('set_user_role', {
           target_user_id: account.profile.id,
@@ -128,6 +136,7 @@ function UserAccounts() {
       if (error) throw error
       setSuccessMessage('Account created and dashboard roles assigned.')
       form.reset()
+      setCreatingExternal(false)
       await loadAccounts()
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to create the account.')
@@ -135,6 +144,13 @@ function UserAccounts() {
       setSubmitting(false)
     }
   }
+
+  const normalizedSearch = accountIdSearch.trim().toLowerCase()
+  const filteredAccounts = accounts.filter(({ profile, roles }) =>
+    (!roleFilter || roles.some((role) => role === roleFilter))
+    && (!departmentFilter || (profile.institutional_affiliation === departmentFilter && !roles.includes('external')))
+    && (!normalizedSearch || profile.public_account_id.toLowerCase().includes(normalizedSearch)),
+  )
 
   return (
     <section className="mx-auto max-w-[1400px] space-y-8 pb-10">
@@ -170,8 +186,17 @@ function UserAccounts() {
             <input name="contact-number" type="tel" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
           </label>
           <label className="col-span-2 text-sm font-medium text-slate-700">
-            Institutional affiliation
-            <input name="institutional-affiliation" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+            Department
+            {creatingExternal ? (
+              <p className="mt-1.5 flex h-11 items-center rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-slate-500">External accounts do not have a department</p>
+            ) : (
+              <select name="institutional-affiliation" required defaultValue="" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+                <option value="" disabled>Select a department</option>
+                {departments.map((department) => (
+                  <option key={department} value={department}>{department}</option>
+                ))}
+              </select>
+            )}
           </label>
         </div>
         <fieldset className="mt-5">
@@ -179,7 +204,12 @@ function UserAccounts() {
           <div className="mt-3 grid grid-cols-3 gap-x-5 gap-y-3">
             {dashboardRoleKeys.map((role) => (
               <label key={role} className="flex items-center gap-2 text-sm text-slate-700">
-                <input name={`role-${role}`} type="checkbox" className="h-4 w-4 accent-[#921f32]" />
+                <input
+                  name={`role-${role}`}
+                  type="checkbox"
+                  onChange={role === 'external' ? (event) => setCreatingExternal(event.target.checked) : undefined}
+                  className="h-4 w-4 accent-[#921f32]"
+                />
                 {dashboardRoleLabels[role]}
               </label>
             ))}
@@ -198,13 +228,39 @@ function UserAccounts() {
             Refresh
           </button>
         </div>
+        <div className="mt-5 grid grid-cols-3 gap-4">
+          <label className="text-sm font-medium text-slate-700">
+            Filter by role
+            <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+              <option value="">All roles</option>
+              {dashboardRoleKeys.map((role) => (
+                <option key={role} value={role}>{dashboardRoleLabels[role]}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            Filter by school
+            <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+              <option value="">All schools</option>
+              {departments.map((department) => (
+                <option key={department} value={department}>{department}</option>
+              ))}
+            </select>
+          </label>
+          <label className="text-sm font-medium text-slate-700">
+            Search Public Account ID
+            <input type="search" value={accountIdSearch} onChange={(event) => setAccountIdSearch(event.target.value)} placeholder="HAU-2026-000001" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15 font-normal" />
+          </label>
+        </div>
         {loading ? (
           <p className="mt-5 text-sm text-slate-600">Loading accounts…</p>
         ) : accounts.length === 0 ? (
           <p className="mt-5 text-sm text-slate-600">No accounts are available.</p>
+        ) : filteredAccounts.length === 0 ? (
+          <p className="mt-5 text-sm text-slate-600">No accounts match these filters.</p>
         ) : (
           <div className="mt-5 space-y-4">
-            {accounts.map((account) => {
+            {filteredAccounts.map((account) => {
               const draft = roleDrafts[account.profile.id] ?? []
               const hasChanges = dashboardRoleKeys.some((role) => account.roles.includes(role) !== draft.includes(role))
               return (
@@ -213,16 +269,28 @@ function UserAccounts() {
                     <div className="min-w-0">
                       <h3 className="truncate text-base font-semibold text-slate-900">{account.profile.full_name}</h3>
                       <p className="mt-1 text-sm text-slate-600">{account.profile.email}</p>
+                      <p className="mt-1 text-xs text-slate-500">Public Account ID: {account.profile.public_account_id}</p>
+                      {!account.roles.includes('external') && (
+                        <p className="mt-1 text-xs text-slate-500">Department: {account.profile.institutional_affiliation ?? 'Not set'}</p>
+                      )}
                       <p className="mt-1 text-xs capitalize text-slate-500">Account status: {account.profile.account_status}</p>
                     </div>
-                    <button
-                      type="button"
-                      disabled={!hasChanges || submitting}
-                      onClick={() => void saveRoles(account)}
-                      className="shrink-0 rounded-md border border-[#921f32] px-3 py-2 text-sm font-semibold text-[#921f32] hover:bg-[#921f32]/5 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      Save roles
-                    </button>
+                    <div className="flex shrink-0 items-center gap-3">
+                      <Link
+                        to={`${dashboardRolePaths['system-admin']}/user-accounts/${account.profile.public_account_id}`}
+                        className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      >
+                        View account
+                      </Link>
+                      <button
+                        type="button"
+                        disabled={!hasChanges || submitting}
+                        onClick={() => void saveRoles(account)}
+                        className="rounded-md border border-[#921f32] px-3 py-2 text-sm font-semibold text-[#921f32] hover:bg-[#921f32]/5 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Save roles
+                      </button>
+                    </div>
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-x-5 gap-y-3">
                     {dashboardRoleKeys.map((role) => (
@@ -230,6 +298,7 @@ function UserAccounts() {
                         <input
                           type="checkbox"
                           checked={draft.includes(role)}
+                          disabled={draft.length === 1 && draft.includes(role)}
                           onChange={(event) => toggleRole(account.profile.id, role, event.target.checked)}
                           className="h-4 w-4 accent-[#921f32]"
                         />

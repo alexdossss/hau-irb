@@ -49,8 +49,9 @@ The development plan is in [docs/SPRINT_ROADMAP.md](docs/SPRINT_ROADMAP.md).
 | Path | Purpose |
 |---|---|
 | `src/auth/` | Authentication provider, hook, and route guard |
+| `src/components/` | Shared components, including shadcn/ui components |
 | `src/dashboard/` | Dashboard shell, navigation, and role-specific pages |
-| `src/lib/` | Supabase client, database types, and role definitions |
+| `src/lib/` | Supabase client, database types, and role and department definitions |
 | `src/pages/` | Public pages: landing, sign in, sign up, and password reset |
 | `src/router/` | Application routes |
 | `supabase/migrations/` | Version-controlled database migrations |

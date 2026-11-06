@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/useAuth";
 import { dashboardRolePaths } from "@/lib/dashboardRoles";
+import { departments } from "@/lib/departments";
 
 function RegisteredEmail() {
   const { signUp } = useAuth();
@@ -211,17 +212,9 @@ function RegisteredEmail() {
                 required
                 className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-7 text-sm text-slate-800 outline-none"
               >
-                <option>College of Nursing</option>
-                <option>College of Arts, Sciences, and Education</option>
-                <option>College of Business and Accountancy</option>
-                <option>College of Criminal Justice Education</option>
-                <option>College of Hospitality and Tourism Management</option>
-                <option>
-                  College of Information and Communications Technology
-                </option>
-                <option>College of Engineering and Architecture</option>
-                <option>Graduate School</option>
-                <option>Other</option>
+                {departments.map((department) => (
+                  <option key={department}>{department}</option>
+                ))}
               </select>
               <Icon
                 noobserver

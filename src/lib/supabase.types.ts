@@ -1,4 +1,5 @@
 import type { DashboardRole } from './dashboardRoles'
+import type { Department } from './departments'
 
 type Table<Row, Insert, Update = Partial<Insert>> = {
   Row: Row
@@ -13,9 +14,10 @@ export type Database = {
       users: Table<
         {
           id: string
+          public_account_id: string
           email: string
           full_name: string
-          institutional_affiliation: string | null
+          institutional_affiliation: Department | null
           contact_number: string | null
           account_status: string
           control_number: string | null
@@ -24,9 +26,10 @@ export type Database = {
         },
         {
           id: string
+          public_account_id?: string
           email: string
           full_name: string
-          institutional_affiliation?: string | null
+          institutional_affiliation?: Department | null
           contact_number?: string | null
           account_status?: string
           control_number?: string | null
@@ -49,8 +52,12 @@ export type Database = {
         Args: { target_user_id: string; target_role_key: DashboardRole; enabled: boolean }
         Returns: undefined
       }
+      set_user_department: {
+        Args: { target_user_id: string; target_department: Department }
+        Returns: undefined
+      }
     }
-    Enums: Record<string, never>
+    Enums: { department: Department }
     CompositeTypes: Record<string, never>
   }
 }

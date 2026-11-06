@@ -1,16 +1,18 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from './useAuth'
+import LoadingModal from '@/components/LoadingModal'
 import { dashboardRolePaths, getDefaultDashboardRole } from '@/lib/dashboardRoles'
 
 function GuestOnlyRoute() {
   const { user, profile, roles, loading, profileError } = useAuth()
 
-  if (loading) {
-    return <main className="p-8 text-sm text-slate-600">Loading your account…</main>
-  }
-
-  if (!user) {
-    return <Outlet />
+  if (loading || !user) {
+    return (
+      <>
+        <Outlet />
+        {loading && <LoadingModal />}
+      </>
+    )
   }
 
   if (profileError) {
