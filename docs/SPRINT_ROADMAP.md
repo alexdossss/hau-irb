@@ -356,6 +356,9 @@ Size is a rough relative estimate (S, M, L), not a time commitment.
 - [ ] Reduce the main bundle size
 - [ ] Clear the remaining Supabase security warnings, including leaked password protection
 - [ ] Record the browser and device compatibility matrix
+- [ ] Decide whether icons should keep loading from `api.iconify.design` while the app runs
+- [ ] Resolve the missing `HydrateFallback` warning on lazy-loaded pages
+- [ ] Confirm Edge Function code can be recovered, since it is only stored in Supabase
 
 **Done when:** every NFR has a recorded test result.
 

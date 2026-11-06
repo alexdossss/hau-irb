@@ -1,75 +1,63 @@
-# React + TypeScript + Vite
+# HAU-IRB
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A web-based ethics review, approval, and protocol handling system for the Holy Angel University Institutional Review Board.
 
-Currently, two official plugins are available:
+The development plan is in [docs/SPRINT_ROADMAP.md](docs/SPRINT_ROADMAP.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tech stack
 
-## React Compiler
+- React, TypeScript, and Vite
+- Tailwind CSS, with shadcn/ui for selected components
+- React Router and Iconify
+- Supabase: PostgreSQL, Auth, Storage, and Edge Functions
+- ESLint
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
+1. Install the dependencies:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+   ```bash
+   npm install
+   ```
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+2. Create a `.env.local` file in the project root:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+   ```
+   VITE_SUPABASE_URL=your-project-url
+   VITE_SUPABASE_ANON_KEY=your-anon-key
+   ```
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+   Never commit this file, and never put a service role key in the frontend.
 
-```
+3. Start the development server:
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+   ```bash
+   npm run dev
+   ```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Run the TypeScript check and create a production build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build |
 
-```
+## Project structure
+
+| Path | Purpose |
+|---|---|
+| `src/auth/` | Authentication provider, hook, and route guard |
+| `src/dashboard/` | Dashboard shell, navigation, and role-specific pages |
+| `src/lib/` | Supabase client, database types, and role definitions |
+| `src/pages/` | Public pages: landing, sign in, sign up, and password reset |
+| `src/router/` | Application routes |
+| `supabase/migrations/` | Version-controlled database migrations |
+| `docs/` | Project documentation |
+
+## Backend
+
+The application uses the API that Supabase generates from the database. Permissions and business rules belong in Supabase, not in React: row-level security policies, database functions, triggers, and Edge Functions.
+
+Edge Function code is deployed in Supabase and is not stored in this repository.
