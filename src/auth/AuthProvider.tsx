@@ -17,6 +17,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [profileError, setProfileError] = useState<string | null>(null)
 
+  const loadProfile = useCallback(async (activeUser: User) => {
+    const client = requireSupabaseClient()
+    const [profileResult, rolesResult] = await Promise.all([
+      client.from('users').select('*').eq('id', activeUser.id).maybeSingle(),
+      client.from('user_roles').select('role_key').eq('user_id', activeUser.id),
+    ])
+
+    if (profileResult.error) throw profileResult.error
+    if (rolesResult.error) throw rolesResult.error
+    if (!profileResult.data) {
+      throw new Error('Your account profile was not found. Contact the System Administrator.')
+    }
+
+    setProfile(profileResult.data)
+    setRoles(dashboardRoleKeys.filter((role) => rolesResult.data.some((assignment) => assignment.role_key === role)))
+    setProfileError(null)
+  }, [])
+
   const refreshProfile = useCallback(async (forUser?: User) => {
     const activeUser = forUser ?? userRef.current ?? undefined
     if (!activeUser) {
@@ -27,28 +45,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const client = requireSupabaseClient()
-      const [profileResult, rolesResult] = await Promise.all([
-        client.from('users').select('*').eq('id', activeUser.id).maybeSingle(),
-        client.from('user_roles').select('role_key').eq('user_id', activeUser.id),
-      ])
-
-      if (profileResult.error) throw profileResult.error
-      if (rolesResult.error) throw rolesResult.error
-      if (!profileResult.data) {
-        throw new Error('Your account profile was not found. Contact the System Administrator.')
-      }
-
-      setProfile(profileResult.data)
-      setRoles(dashboardRoleKeys.filter((role) => rolesResult.data.some((assignment) => assignment.role_key === role)))
-      setProfileError(null)
+      await loadProfile(activeUser)
     } catch (error) {
       setProfile(null)
       setRoles([])
       setProfileError(messageFromError(error))
       throw error
     }
-  }, [])
+  }, [loadProfile])
 
   useEffect(() => {
     if (!supabase) return
@@ -57,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session: Session | null) => {
       if (!active) return
       const nextUser = session?.user ?? null
+      const isSameUser = nextUser?.id === userRef.current?.id
       userRef.current = nextUser
       setUser(nextUser)
       if (!nextUser) {
@@ -64,6 +69,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRoles([])
         setProfileError(null)
         setLoading(false)
+        return
+      }
+      if (isSameUser) {
+        window.setTimeout(() => {
+          if (active) void loadProfile(nextUser).catch(() => undefined)
+        }, 0)
         return
       }
       setLoading(true)
@@ -76,52 +87,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }, 0)
     })
 
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return
-      if (error) {
-        setProfileError(error.message)
-        setLoading(false)
-        return
-      }
-      const currentUser = data.session?.user ?? null
-      userRef.current = currentUser
-      setUser(currentUser)
-      if (!currentUser) {
-        setLoading(false)
-        return
-      }
-      return refreshProfile(currentUser).finally(() => {
-        if (active) setLoading(false)
-      })
-    }).catch((error: unknown) => {
-      if (!active) return
-      setProfileError(messageFromError(error))
-      setLoading(false)
-    })
-
     return () => {
       active = false
       subscription.unsubscribe()
     }
-  }, [supabase, refreshProfile])
+  }, [supabase, loadProfile, refreshProfile])
 
   const signIn = useCallback(async (email: string, password: string) => {
     const client = requireSupabaseClient()
-    setLoading(true)
     setProfileError(null)
-    const { data, error } = await client.auth.signInWithPassword({ email, password })
-    if (error) {
-      setLoading(false)
-      throw error
-    }
-    userRef.current = data.user
-    setUser(data.user)
-    try {
-      await refreshProfile(data.user)
-    } finally {
-      setLoading(false)
-    }
-  }, [refreshProfile])
+    const { error } = await client.auth.signInWithPassword({ email, password })
+    if (error) throw error
+  }, [])
 
   const signUp = useCallback(async (input: {
     email: string

@@ -1,13 +1,10 @@
 import { Icon } from '@iconify-icon/react'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
-import { dashboardRolePaths, getDefaultDashboardRole } from '@/lib/dashboardRoles'
-import { requireSupabaseClient } from '@/lib/supabase'
 
 function Signin() {
   const { signIn } = useAuth()
-  const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -19,17 +16,6 @@ function Signin() {
 
     try {
       await signIn(String(formData.get('email') ?? ''), String(formData.get('password') ?? ''))
-      const client = requireSupabaseClient()
-      const { data: { user }, error: authError } = await client.auth.getUser()
-      if (authError) throw authError
-      if (!user) throw new Error('Unable to verify the signed-in user.')
-      const { data: assignments, error } = await client.from('user_roles').select('role_key').eq('user_id', user.id)
-      if (error) throw error
-      if (!assignments.length) throw new Error('No dashboard roles are assigned to this account.')
-      const assignedRoles = assignments.map((assignment) => assignment.role_key)
-      const defaultRole = getDefaultDashboardRole(assignedRoles)
-      if (!defaultRole) throw new Error('No dashboard roles are assigned to this account.')
-      navigate(dashboardRolePaths[defaultRole], { replace: true })
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to sign in.')
     } finally {

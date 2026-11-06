@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Icon } from '@iconify-icon/react'
+import { FunctionsHttpError } from '@supabase/supabase-js'
 import { dashboardRoleKeys, dashboardRoleLabels, type DashboardRole } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { Database } from '@/lib/supabase.types'
@@ -120,6 +121,10 @@ function UserAccounts() {
           roles,
         },
       })
+      if (error instanceof FunctionsHttpError) {
+        const body: { error?: string } | null = await error.context.json().catch(() => null)
+        throw new Error(body?.error ?? error.message)
+      }
       if (error) throw error
       setSuccessMessage('Account created and dashboard roles assigned.')
       form.reset()
