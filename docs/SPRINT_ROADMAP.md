@@ -1,54 +1,128 @@
 # HAU-IRB Sprint Roadmap
 
-The shared reference for building the HAU-IRB ethics review system. It replaces all earlier sprint plans.
+The shared reference for building the HAU-IRB ethics review system. It combines the official Capstone Plan (HAU-IRB Methodology Sprint Plan, revised November 6, 2026) with our earlier roadmap, checked against the capstone manuscript.
 
-**Last updated:** November 6, 2026
-**Current sprint:** Sprint 1 is complete. Sprint 2 has not started.
+**Last updated:** November 8, 2026
+**Current sprint:** Sprint 0 is done. Sprint 1 runs November 9 to 15 and has not started.
+**Current member:** Alex
 
 ## Questions waiting for you
 
-Check this list first.
+Check this list first. Answered questions are removed.
 
-**Now**
+### Before Alex starts Sprint 1
 
-1. Should the browser tab title change from `hau-irb` to `HAU-IRB`?
-2. Keep Supabase in Singapore? It has no Philippine region, and moving means migrating to a new project. Recommended: stay.
-3. How long are the sprints after Sprint 1, and what are the capstone deadlines?
+**Plan and team**
 
-**Before Sprint 2**
+1. Please share the HAU-IRB Capstone Task Distribution (Revised). The plan's screen numbers (L1 to L41, NAV01) come from it and don't match the manuscript's Figures L1 to L23.
+2. When should the 6 local commits go to GitHub? The plan uses pull requests, and teammates can't see the current code or database files until they're pushed.
+3. Should Chean and Carla reuse what already exists? The role tabs, route guards, Supabase client, landing page, sign in and sign up are already built. Recommended: reuse them.
+4. How should the seeded test accounts get their passwords? Recommended: you set them, and they stay out of the repository.
+5. Should Sprint 1 actions write to the audit log? The plan's Definition of Done requires it, but its audit triggers are scheduled for Sprint 2. Recommended: build the audit table and Sprint 1 triggers now.
 
-See the Sprint 2 open questions. Later sprints list theirs in their own sections.
+**Database design, needed to finish all 20 tables**
+
+6. The data dictionary uses integer IDs, `role_id` and names like `UserRoles`. The live database uses UUIDs, `role_key` and names like `user_roles`. Should new tables follow the live database? Recommended: yes.
+7. The rules use four flags, but Figures L3 and L9 require consent forms for "human participants", which has no flag. Should a fifth flag be added?
+8. Does the flag for vulnerable populations affect required files? The manuscript only says it's used for classification and reviewer assignment.
+9. The landing page lists 8 basic documents, but Figure L3 lists 6. Which is correct?
+10. Are a document's version and date typed by the PI, or read from the file?
+11. Can a PI submit while required files are missing?
+12. What is the complete list of protocol stages? The manuscript only gives examples.
+13. Is the protocol code assigned at logging (the plan and FR-09) or when completeness is confirmed (Figure L5)?
+14. The data dictionary has no payment check field. May one be added?
+15. Figure L9 shows "Handled by" and "Unclaimed", which have no field. May one be added?
+16. How should "Return for Clarification" and the Exempt designee be stored? Neither fits the documented fields.
+17. Where should the Preliminary Assessment and review form answers be stored? No documented table has fields for them.
+18. Please provide the full FM-AAC-IRB-2048, 2028 and 2029 items. Figures L10 and L13 only show sample items.
+19. The manuscript has no meetings table. May one be added for Full Board meetings?
+20. The manuscript has no messages table, but FR-13 needs one. May one be added?
+21. Figure L17 shows an acting role that the data dictionary lacks. May it be added?
+
+**Accounts**
+
+22. The four account statuses have no "rejected". What should a rejection set?
+23. Should registered-email self-signups stay automatically active as Principal Investigators?
+24. Figure L2 says "HAU-registered email", while the Scope section accepts any registered email. Which applies?
+25. The External form asks for an institution, but no column stores it. May one be added?
+26. When an admin creates an External account directly, should it start `active` or `pending`?
+27. Can users change their own department, or only the System Administrator? The database currently allows both.
+
+### For the team (Carla can bring IRB questions to the Chairperson)
+
+28. The plan says a sample of 305, but the manuscript's Table 12 says 323 (233 students and 90 faculty), plus 6 internal users for 329. Which is correct? The plan's "about 78 users each" also doesn't match 329.
+29. Will the team record in the paper that External approval now happens inside the system? The manuscript says it happens outside.
+30. Will the paper add the Public Account ID, the department list and any new tables or fields? The plan has Carla keep a change log.
+31. The plan's GitHub Actions task includes a "test suite", but you chose Postman and no test runner is installed. Should the Action run only the type check and ESLint?
+32. The email service must be chosen by November 15, and the scheduler by November 20. Which will the team use?
+33. Does the student UAT need ethics review? If it does, it must be submitted by November 15.
+34. Which results does the adviser require at the defense? The defense date isn't announced yet.
+
+Later questions are listed under their sprints.
 
 ## How we work
 
-1. You start one sprint by saying so. Nothing from a later sprint gets built early.
-2. Claude inspects the existing code and database, then asks about anything unclear.
-3. You answer that sprint's open questions before the affected work starts.
-4. Claude builds the sprint backlog and runs the checks.
-5. Sprint review: Claude reports results, you test the feature, and we update this file.
-6. You decide whether to commit, merge and start the next sprint.
+1. Claude follows **Alex's tasks** first in each sprint.
+2. You start a sprint by saying so. Nothing from a later sprint gets built early.
+3. Claude inspects the existing code and database, then asks about anything unclear instead of assuming.
+4. Claude builds the tasks, runs the checks, and you test the result.
+5. When Alex's tasks for a sprint are done, Claude asks whether to move on to another member's tasks, such as Carla's.
+6. You decide when to commit, merge, push and start the next sprint.
 
-Sprint 1 is about 3 days. Later sprint lengths are not set yet.
+This file is updated whenever new information arrives and after every sprint. New problems go under the affected sprint and in the questions above.
 
-This file is updated after each sprint, and whenever a new problem or question comes up. Answered questions are removed.
+## Schedule
+
+| Phase | Dates | Scrum Master | What happens |
+|---|---|---|---|
+| Sprint 0 | Done | | Setup, roles, auth and account administration |
+| Sprint 1 | Nov 9 to 15 | Chean | Foundation, submission and intake |
+| Sprint 2 | Nov 16 to 22 | Ericka | Routing, assignment and review |
+| Sprint 3 | Nov 23 to 29 | Chean | Decision, post-approval, reports and admin; feature freeze |
+| Sprint 4 | Nov 30 to Dec 6 | Ericka | Test plan, test cases, cross-testing and Postman access tests |
+| Sprint 5 | Dec 7 to 13 | Chean | Cross-testing finishes, bug fixes, performance and backup tests |
+| Sprint 6 | Dec 14 to 20 | Ericka | Regression, evaluation build live on Hostinger, UAT prep |
+| Holiday break | Dec 21 to Jan 3 | | Build frozen; blocking bugs only |
+| Evaluation | Jan 4 to 15 | | UAT, expert and internal sessions |
+| Final paper | Jan 11 to 22, 2027 | | Results, conclusions and defense prep |
+
+## Team
+
+- **Alex:** backend lead, and a smaller set of screens.
+- **Chean:** most screens, and the tablet layout pass (1024).
+- **Ericka:** most screens, and the mobile layout pass (440).
+- **Carla:** Product Owner proxy, the paper, a smaller set of screens, and the desktop layout pass (1440).
+
+**Ceremonies:** planning on Monday; stand-ups on Monday, Wednesday and Friday; demo and retrospective on Sunday.
+
+**Typical week:** Monday, backend and dependent screens begin. Tuesday to Wednesday, function and flow are built. Thursday, screens are merged and layout passes begin. Friday to Saturday, layouts and integration fixes finish. Sunday, demo and gate check.
+
+**Layout passes:** small per-screen pull requests, merged in order: desktop, tablet, mobile.
 
 ## Definition of Done
 
-A backlog item is done only when all of these are true:
+For development sprints, a task is done only when all of these are true:
 
-- It works in the running app for the intended role.
-- Permissions are enforced in Supabase, and both an allowed and a blocked attempt have been tested.
+- It works in the running app for the intended role, at 1440, 1024 and 440 px where it has a screen.
+- Row-level security is in place, with one allowed and one blocked user checked.
+- State changes write an audit entry.
+- The paper change log is updated.
 - ESLint and the production build pass.
 - Source code contains no comments.
 - Database changes are non-destructive, approved first, and saved as migrations.
 - The UI matches the existing maroon and gold design.
 - No dependency was added or upgraded without approval.
-- From Sprint 3 onward, actions that change a protocol or account are written to the audit log.
+
+Test cases and cross-testing belong to Sprints 4 to 6. There, screens are tested by someone who didn't build them, using Carla's test cases.
 
 ## Decisions already made
 
 | Decision | Result |
 |---|---|
+| Sprint plan | The official Capstone Plan sets the sprints and dates. Earlier roadmap items were merged into it |
+| Sprint length | One week, Monday to Sunday |
+| Supabase region | Stay in Singapore |
+| Browser tab title | HAU Institutional Review Board |
 | Backend logic | Lives in Supabase: row-level security, database functions, triggers and Edge Functions |
 | API layer | No custom API. Pages use the generated API through `supabase.from()` and `supabase.rpc()` |
 | `src/features/` | Shared hooks, components and types only, with folders created only when a sprint needs them |
@@ -71,352 +145,305 @@ A backlog item is done only when all of these are true:
 | Minimum roles | Every account keeps at least 1 role, enforced in the database |
 | Account Page | The System Administrator can view account details and edit the department there. Roles are edited on the accounts list |
 
-## Sprint overview
+## Manuscript check
 
-Size is a rough relative estimate (S, M, L), not a time commitment.
+All 30 functional requirements appear in the Capstone Plan, and its roles, UAT tasks, expert count and retention rules match the manuscript. These differences need attention:
 
-| Sprint | Goal | Requirements | Size | Status |
-|---|---|---|---|---|
-| 1 | Finish the foundation | FR-29 (verify), part of FR-24 | S | Complete |
-| 2 | Accounts and access | Rest of FR-24, FR-27 | M | Not started |
-| 3 | Audit log, settings and notifications | FR-25, part of FR-03, NFR-03, NFR-11 | L | Not started |
-| 4 | Official documents and public page | FR-01, FR-26 | S | Not started |
-| 5 | Protocol submission | FR-02, FR-06, FR-07, FR-28, parts of FR-03 and FR-08 | L | Not started |
-| 6 | Secretariat intake | FR-09, FR-10, FR-11 | M | Not started |
-| 7 | Classification and assignment | FR-19, FR-20 | M | Not started |
-| 8 | Ethical review | FR-15, FR-16, FR-17, FR-18 | L | Not started |
-| 9 | Full Board | FR-22 | M | Not started |
-| 10 | Decisions and modifications | FR-04, FR-21 | L | Not started |
-| 11 | Post-approval and clearance | FR-05 | L | Not started |
-| 12 | Monitoring, reports and archive | FR-12, FR-13, FR-14, FR-23, FR-30 | L | Not started |
-| 13 | Hardening | NFR-01 to NFR-11 | M | Not started |
-| 14 | Deployment and evaluation | Evaluation plan | M | Not started |
+| Finding | Capstone Plan | Manuscript | Status |
+|---|---|---|---|
+| Sample size | 305 | 323 applicant-side, 329 end users (Tables 12 and 13) | Question 28 |
+| Screen numbers | L1 to L41 | Figures L1 to L23, numbered differently | Question 1 |
+| Reminder requirement | Lists reminders under FR-12 and FR-13 | FR-13 is stakeholder communication. Reminders are FR-03 and NFR-07 | Corrected in this file |
+| Audit timing | Definition of Done requires it from Sprint 1; triggers in Sprint 2 | FR-02 requires an audit entry on submission | Question 5 |
+| Required-file rules | Four flags | Four flags, but Figures L3 and L9 also use "human participants" | Question 7 |
+| Protocol code timing | At logging | FR-09 at logging, but Figure L5 at completeness confirmation | Question 13 |
+| External approval | Status Pending | Handled outside the system | Your decision applied; question 29 |
+| Database design | Match the data dictionary | Live database already differs | Question 6 |
+| Non-functional requirements | NFR-04, NFR-10 and NFR-11 have no build task | All are required | Assigned below |
+| Official forms on the landing page | FR-01 in Sprint 1, FR-26 uploads in Sprint 3 | FR-01 needs downloadable documents | Sprint 1 and Sprint 3 notes |
+| Test suite | GitHub Actions runs a test suite | Names GitHub Actions and Postman | Question 31 |
 
-## Sprint 1: Finish the foundation
+Requirements not named in the manuscript but needed by it are also flagged: Full Board meetings, messages, the payment check and review form answers.
 
-**Goal:** Close out the existing work so feature development starts from a clean, documented base.
+## Sprint 0: Setup (done)
 
-**Completed**
+The earlier foundation sprint is part of this sprint.
 
+- [x] Packages and tech stack
 - [x] Supabase client, sign in, registered-email sign up and password reset
-- [x] Dashboard routing, role tabs and role navigation
-- [x] `users`, `roles` and `user_roles` tables with row-level security on the hosted project
-- [x] `admin-create-user` Edge Function deployed, with its real errors shown on the User Accounts page
-- [x] Migrations restored, template files removed and README replaced
-- [x] Repeated profile loading and slow sign in fixed; the wrong-password error now shows
-- [x] shadcn loading modal replaces the loading text and blank page
-- [x] Public Account ID on every account (migration `20261106055450`)
-- [x] Department enum, with the signup and admin forms using the same list
-- [x] System Administrator can filter accounts by role and school together, and search by Public Account ID
-- [x] Accounts list shows the Public Account ID and department, with no department for External accounts
-- [x] Account Page, including department editing
-- [x] Every account must keep at least 1 role
+- [x] Dashboard routing, role tabs and role navigation (FR-29)
+- [x] `users`, `roles` and `user_roles` tables with row-level security
+- [x] `admin-create-user` Edge Function
+- [x] Account filters, search, Account Page, department editing and the one-role minimum (part of FR-24)
+- [x] Public Account ID and department enum
+- [x] Faster sign in and the shadcn loading modal
+- [x] Migrations and README
 
-**Testing:** you confirmed the filters, search, Account Page, department editing, role rules and new-account IDs with your real account.
+**Plan correction:** the plan assumes Sprint 0 covered the full schema. Only 3 of the 20 tables exist, so the remaining 17 are in Sprint 1.
 
-## Sprint 2: Accounts and access
+## Sprint 1: Foundation, submission, intake (Nov 9 to 15)
 
-**Goal:** Every account has the correct status, and only active accounts can use the system.
+**Goal:** A Principal Investigator can sign up and submit a protocol, and the Secretariat can log it and check completeness.
 
-**Backlog**
+**Requirements:** FR-29, FR-01, FR-02, FR-07, FR-09, FR-10, FR-27, NFR-01, NFR-02, and the start of NFR-10.
 
-- [ ] As an External applicant, I can sign up with my Control Number and signed MOA
-- [ ] As a pending user, I am blocked from dashboards and data, including by direct URL or API call
-- [ ] As a System Administrator, I can review External sign-ups and approve or reject them
-- [ ] As a System Administrator, I can edit an account's name and contact number, and deactivate accounts
-- [ ] As any user, I can view my account in My Account, including my Public Account ID
-- [ ] As an External user, my navigation includes the post-approval and group functions
+**Screens:** 11 (Chean 5, Carla 4, Ericka 2)
 
-**Backend:** private MOA storage bucket, server-side status and role rules, updated signup trigger, row-level security that checks account status.
+### Alex: backend
 
-**Open questions**
+- [ ] Finish the remaining 17 tables as migrations, matching the data dictionary (Monday and Tuesday)
+- [ ] Replace the hand-written database types with generated types, with comments removed, and share them
+- [ ] Row-level security on every table: Secretariat sees all protocols; Co-Investigators are read-only on group protocols; reviewers can't see each other's comments before consolidation
+- [x] Auth with the registered email
+- [ ] Storage buckets and policies for protocol files, MOA scans, board documents and decision letters
+- [ ] Seed one test account per role, with the Chairperson account also holding System Administrator
+- [ ] Completeness verification: required files from the flags, plus proof of payment or a waiver, with Secretariat confirm or override with justification (FR-10)
+- [ ] Protocol code generator in the SOP format, such as `2026-045` (FR-09)
+- [ ] External sign-up with Control Number and MOA scan, status Pending (FR-27)
+- [ ] Pending accounts blocked in the app and in the database, including by direct URL or API call
+- [ ] Document versioning that keeps superseded versions (FR-07)
 
-1. The four account statuses have no "rejected". What should a rejection set?
-2. Should registered-email self-signups stay automatically active as Principal Investigators?
-3. Figure L2 says "HAU-registered email", while the Scope section accepts any registered email. Which applies?
-4. The manuscript places External approval outside the system; the current decision places it inside. Confirm this for the paper.
-5. The External signup form asks for an institution, but External accounts have no department and no institution column exists. May a new column store it?
-6. When an admin creates an External account directly, should it start `active` or `pending`?
-7. Can users change their own department, or only the System Administrator? The database currently allows both, though the app has no screen for users yet.
-8. The manuscript's data dictionary doesn't include the Public Account ID or the new department list. Will your team update the paper?
+### Chean: shell and Principal Investigator screens
 
-**Done when:** a pending account is blocked in the UI and at the database, and an approved account reaches the External tab.
+- [ ] Theme tokens
+- [x] App shell, role tabs (FR-29), route guards and typed Supabase client (existing; question 3)
+- [ ] NAV01 menu
+- [ ] L5 my protocols, L6 and L7 submission steps, L8 submission received, L9 protocol status
+- [ ] Tablet layout pass on all Sprint 1 screens
 
-## Sprint 3: Audit log, settings and notifications
+### Ericka: shared components and Secretariat intake
 
-**Goal:** Build the shared services that every later workflow depends on.
+- [ ] Shared table with stacked mobile records, file upload, completeness panel, status badge and timeline, form patterns and view-only mode
+- [ ] L16 receive and log, L17 verify completeness
+- [ ] Mobile layout pass on all Sprint 1 screens
 
-**Backlog**
+### Carla: public screens and the paper
 
-- [ ] As a System Administrator, I can filter the audit log and export it as CSV
-- [ ] Audit entries cannot be edited or deleted by any role
-- [ ] Account, role and department changes are recorded in the audit log
-- [ ] Multiple role changes save as one operation, so a failure can't leave them half-applied
-- [ ] As a System Administrator, I can change system settings
-- [ ] As a user, I can see in-app notifications and mark them as read
-- [ ] The system can send email notifications within the 5-minute target
+- [ ] L1 landing page, L2 sign-in and L3 create account (existing; layouts still need review)
+- [ ] L4 External sign-up (the form exists but isn't connected)
+- [ ] Desktop layout pass on all Sprint 1 screens
+- [ ] Apply the panel's post-defense comments; update User Roles, Table 1 and Scope; redraw Figure E1 with the 6 missing fields
+- [ ] Ask the adviser about ethics review for the student UAT, and settle the email service
 
-**Backend:** `AuditLogs`, `SystemSettings` and `Notifications` tables, audit triggers, email Edge Function.
+**Note:** L1 can link official forms in Sprint 1 only if the files are loaded, because the upload screen (L22) is in Sprint 3.
 
-**Open questions**
+**Gate 1 (Sunday):** schema, row-level security and app shell are ready. A PI can sign up and submit a protocol with required files, and the Secretariat can log it and see the completeness result. All 11 screens work at the three widths.
 
-1. Which email service should we use?
-2. Figure L17 shows an acting role that the data dictionary lacks. May it be added?
-3. Which settings must the System Administrator be able to change? Some password rules live in Supabase Auth, not a table.
+## Sprint 2: Routing, assignment, review (Nov 16 to 22)
 
-**Done when:** a role change creates a permanent audit entry, and a test notification arrives in the app and by email.
+**Goal:** A logged protocol can be classified, assigned, reviewed and tracked, with notifications going out.
 
-## Sprint 4: Official documents and public page
+**Requirements:** FR-03, FR-04, FR-06, FR-08, FR-11, FR-12, FR-15, FR-16, FR-17, FR-18, FR-19, FR-20, FR-28, NFR-03, NFR-07.
 
-**Goal:** Visitors can read the requirements and download the current HAU-IRB forms.
+**Screens:** 15 (Chean 6, Ericka 6, Carla 3). Owners start on Monday against Alex's stubbed endpoints.
 
-**Backlog**
+### Alex: backend
 
-- [ ] As a Secretariat member, I can upload and update official forms and keep previous versions
-- [ ] As a visitor, I can download the current forms without signing in
-- [ ] Only the current version of each document appears publicly
+- [ ] Status changes written to `ProtocolStatusHistory`, including the compliance check stage and who performed it (FR-04, FR-11)
+- [ ] Classification with four outcomes, where Exempt assigns a member (FR-19); the system offers no suggested result
+- [ ] Assignment rules with a deadline of about two weeks, and reviewer workload data (FR-20)
+- [ ] PI groups and Co-Investigator access (FR-06, FR-28)
+- [ ] Notifications saved in the system and emailed within 5 minutes (FR-03, NFR-07)
+- [ ] Audit log triggers on every state-changing action, including account, role and department changes (NFR-03)
+- [ ] Multiple role changes saved as one operation
+- [ ] Conflict of interest required before a review form is accepted (FR-15)
+- [ ] Review forms, consultant opinion, modification request and response (FR-16, FR-17, FR-18, FR-04)
+- [ ] Reviewers reach only their assigned protocols, and applicants can't see reviewer names (FR-08)
 
-**Backend:** `BoardDocuments` table and a storage bucket.
+### Chean
 
-**Needed from the team:** the current HAU-IRB form files.
+- [ ] L10 respond to modification request, L15 Secretariat dashboard, L18 routing, L19 review timelines, L33 consultant opinion, L40 notifications
+- [ ] Tablet layout pass on all Sprint 2 screens
 
-**Done when:** a form update appears on the landing page, and the earlier version is still kept.
+### Ericka
 
-## Sprint 5: Protocol submission
+- [ ] L24 Chairperson dashboard, L25 classify, L26 assign reviewers, L30 my reviews, L31 conflict of interest, L32 review form
+- [ ] Mobile layout pass on all Sprint 2 screens
 
-**Goal:** A Principal Investigator or External user can prepare and submit a complete protocol.
+### Carla
 
-**Backlog**
-
-- [ ] As a PI, I can answer the screening questions and save a draft
-- [ ] As a PI, I can upload required files with a version number and date
-- [ ] As a PI, I can see which files are required through the rule-based Required-Files Check
-- [ ] As a PI, I can submit a protocol
-- [ ] As a PI, I can create a group and add Co-Investigators, or work alone
-- [ ] As a PI, I can see My Protocols and the status page
-- [ ] As a Co-Investigator, I can view assigned protocols and files without changing them
-- [ ] As an External user, I can do the same through the External tab
-
-**Backend:** `Protocols`, `ProtocolCoInvestigators`, `Documents`, `ProtocolStatusHistory` and `CompletenessChecks` tables, a private protocol bucket, a submission function and status history triggers.
+- [ ] L12 my groups, L13 Co-Investigator assigned protocols, L14 Co-Investigator protocol files
+- [ ] Desktop layout pass on all Sprint 2 screens
+- [ ] Update the paper change log, and add the email service to Development Tools
 
 **Open questions**
 
-1. The landing page lists 8 basic documents, but Figure L3 lists 6. Which is correct?
-2. Are version and date typed by the PI, or read from the file?
-3. Can a PI submit while required files are missing?
-4. What is the complete list of protocol stages? The manuscript only gives examples.
+1. Table G3 has the Secretariat routing to reviewers, while FR-20 has the Chairperson assigning. Which applies?
+2. Can the Secretariat issue modification requests? Table G1 says yes; FR-04 says reviewers or the Chairperson.
 
-**Done when:** a PI submits a protocol, the check runs automatically, and other applicants cannot see it.
+**If this sprint slips:** move L40 notifications and L19 review timelines to Sprint 3.
 
-## Sprint 6: Secretariat intake
+**Gate 2 (Sunday):** a Sprint 1 protocol can be classified, assigned, reviewed and given a modification request, with status history, notifications and audit entries recorded. All 15 screens work at the three widths.
 
-**Goal:** The Secretariat can receive, verify and route submissions.
+## Sprint 3: Decision, post-approval, reports, admin (Nov 23 to 29)
 
-**Backlog**
+**Goal:** Every functional requirement is built, and the feature freeze starts.
 
-- [ ] As a Secretariat member, I can see all submissions in a queue
-- [ ] As a Secretariat member, I can assign the protocol code (format `2026-045`, from Figure L9)
-- [ ] As a Secretariat member, I can confirm the check, or override it with a justification
-- [ ] As a Secretariat member, I can record proof of payment or an approved waiver
-- [ ] As a Secretariat member, I can return an incomplete protocol to the PI
-- [ ] As a Secretariat member, I can route a confirmed protocol to the next stage
-- [ ] Each action records the individual member who performed it
+**Requirements:** FR-05, FR-13, FR-14, FR-21, FR-22, FR-23, FR-24, FR-25, FR-26, FR-30, NFR-03, NFR-09, NFR-11.
 
-**Open questions**
+**Screens:** 15 (Alex 5, Ericka 5, Chean 3, Carla 2), plus the final layout sweep of all 41 screens.
 
-1. The data dictionary has no payment check field. May one be added?
-2. Figure L9 shows "Handled by" and "Unclaimed", which also have no field. May one be added?
+### Alex: backend and admin screens
 
-**Done when:** only a confirmed-complete protocol can move forward, and the record shows who confirmed it.
+- [ ] Full Board votes, including Abstain, with quorum confirmed by the Chairperson and not calculated by the system (FR-22)
+- [ ] Decision with the approved period and a generated decision letter file (FR-21)
+- [ ] Compliance check routing after a modification response (FR-04)
+- [ ] Scheduled jobs: reviewer deadline reminders, clearance reminder 6 to 8 weeks before expiry, notice on expiry, and overdue flags (FR-03, FR-12)
+- [ ] Post-approval submissions backend for the seven forms, with the Early Termination and Final Report rules (FR-05)
+- [ ] Protocol messages backend (FR-13)
+- [ ] Official documents backend that keeps previous versions (FR-26)
+- [ ] Retention: Active for 3 years from acceptance, then Inactive, then Archive, never deleted (FR-30)
+- [ ] Audit log made append-only (NFR-03)
+- [ ] Report views for administrative reports (FR-14) and performance (FR-23)
+- [ ] Backup and restore script (NFR-09)
+- [ ] L35 users and roles: add editing of name and contact number, and deactivation (mostly built)
+- [ ] L36 External sign-ups, with approve and reject
+- [ ] L37 settings (FR-25, NFR-11)
+- [ ] L38 audit log, with filters and CSV export
+- [ ] L39 system performance
 
-## Sprint 7: Classification and assignment
+### Chean
 
-**Goal:** Authorized people classify protocols and assign the right reviewers.
+- [ ] L11 post-approval reports, L20 messages, L34 Full Board Member vote
+- [ ] Tablet sweep of all 41 screens
 
-**Backlog**
+### Ericka
 
-- [ ] As the Chairperson or Secretariat, I can record the Preliminary Assessment (FM-AAC-IRB-2048)
-- [ ] As the Chairperson or Secretariat, I can assign a member to make the full Exempt determination
-- [ ] As the Chairperson, I can assign reviewers, consultants and Board members with deadlines
-- [ ] As the Chairperson, I can see reviewer workload
-- [ ] Assigned people are notified of their deadline
+- [ ] L22 official documents, L23 records and archive, L27 Full Board meeting, L28 issue decision, L29 review performance reports
+- [ ] Mobile sweep of all 41 screens
 
-**Backend:** `ReviewerAssignments` table.
+### Carla
 
-**Open questions**
-
-1. Please provide the full FM-AAC-IRB-2048 form. Figure L10 only has placeholder criteria.
-2. How should "Return for Clarification" and the Exempt designee be stored? Neither fits the documented fields.
-3. Table G3 has the Secretariat routing to reviewers, while FR-20 has the Chairperson assigning. Which applies?
-
-**Done when:** the system offers no suggested classification, and an assigned reviewer can reach the protocol.
-
-## Sprint 8: Ethical review
-
-**Goal:** Reviewers and consultants can complete their assessments independently.
-
-**Backlog**
-
-- [ ] As a reviewer, I must declare any conflict of interest before reviewing
-- [ ] As a reviewer, I can complete the electronic review form and state my classification
-- [ ] As a reviewer, I can submit a recommended action
-- [ ] As a consultant, I can read the request and submit an advisory opinion, with no vote
-- [ ] Reviewers cannot see each other's comments before consolidation
-- [ ] Reviewers can only reach protocols assigned to them
-
-**Backend:** `ConflictOfInterestDeclarations`, `Reviews` and `ConsultantOpinions` tables.
-
-**Open questions**
-
-1. Please provide the full FM-AAC-IRB-2028 and FM-AAC-IRB-2029 items.
-2. Where should form answers be stored? The `Reviews` table has no fields for them.
-
-**Done when:** a review can't start without a declaration, and a blocked reviewer can't read another's review.
-
-## Sprint 9: Full Board
-
-**Goal:** Full Board protocols can be scheduled, discussed and voted on.
-
-**Backlog**
-
-- [ ] As the Chairperson, I can set up a meeting and its agenda
-- [ ] As a Board member, I can see the scheduled protocols and the assigned reviewers' comments
-- [ ] As a Board member, I can add comments before and during the meeting
-- [ ] As a Board member, I can declare a conflict and record my vote or abstention
-- [ ] As the Chairperson, I can confirm quorum, which the system records but does not calculate
-
-**Backend:** `BoardDeliberations` table, plus a meetings table if approved.
-
-**Open questions**
-
-1. The manuscript has no meetings table. May one be added?
-
-**Done when:** vote totals appear on the Chairperson's decision page.
-
-## Sprint 10: Decisions and modifications
-
-**Goal:** The Chairperson can issue decisions, and the PI can respond until the protocol is compliant.
-
-**Backlog**
-
-- [ ] As the Chairperson, I can consolidate recommendations and issue one of the four decisions
-- [ ] As the Chairperson, I can record the approved period on approval
-- [ ] The system generates the decision letter
-- [ ] As a PI, I can download the letter and respond to each requested modification
-- [ ] As a PI, I can upload revised files as new versions and resubmit
-- [ ] The compliance check records who performed it
-- [ ] Applicants cannot see reviewer names
-
-**Backend:** `Decisions` and `ModificationRequests` tables, decision function, letter generation.
+- [ ] L21 administrative reports, L41 my account, including the Public Account ID
+- [ ] Desktop sweep of all 41 screens
+- [ ] Update the change log, add the scheduler to Development Tools, and reconcile the paper with the built system
 
 **Open questions**
 
 1. Flowchart B1 shows "Deferred" and an appeal, but the manuscript lists four decisions. Are they in scope?
 2. Please provide the letter templates (they appear to be FM-AAC-IRB-2036 to 2038; please confirm).
-3. May a PDF library be added if one is needed?
-4. Can the Secretariat issue modification requests? Table G1 says yes; FR-04 says reviewers or the Chairperson.
-5. What final outcome does an Exempt protocol receive?
+3. May a PDF library be added if one is needed for decision letters?
+4. What final outcome does an Exempt protocol receive?
+5. Who reviews each post-approval report type?
+6. What exactly closes a protocol?
+7. What does "application accepted" mean for the 3-year retention start?
+8. How should the paused review clock in Figure L5 work?
+9. Which settings must the System Administrator be able to change? Some password rules live in Supabase Auth, not a table.
+10. Is the Supabase Free plan's lack of automatic backups acceptable if the backup script covers NFR-09 during evaluation?
 
-**Done when:** a protocol can go from modification through resubmission to approval with a complete history.
+**First to cut if time runs short:** scheduled jobs and report views.
 
-## Sprint 11: Post-approval and clearance
+**Gate 3 (Sunday):** feature freeze. One synthetic protocol runs from submission to decision, and every FR has a working screen and backend. No sample data remains on the dashboards. Only bug fixes after this point.
 
-**Goal:** Approved protocols can be monitored through to closure.
+## Sprint 4: Test plan and cross-testing begin (Nov 30 to Dec 6)
 
-**Backlog**
+**Goal:** Testing starts on the frozen build. Only bug fixes change the code.
 
-- [ ] As a PI, I can submit each of the seven post-approval forms
-- [ ] As a PI, I can apply for continuing review
-- [ ] Early Termination and Final Report rules follow the manuscript
-- [ ] The system sends a reminder 6 to 8 weeks before clearance expires
-- [ ] The system sends a warning when clearance expires
-- [ ] A completed protocol can be closed
+- [ ] **Alex:** fix bugs from GitHub issues, each logged with the FR number and steps to reproduce
+- [ ] **Carla:** test plan; test cases for FR-01 to FR-30 and NFR-01 to NFR-11; first rows of the traceability matrix
+- [ ] **Ericka:** synthetic protocol data for every flag combination; Postman collection per role with allowed and blocked requests (NFR-01); start cross-testing Chean's and Alex's screens
+- [ ] **Chean:** GitHub Actions on every pull request; start cross-testing Carla's and Ericka's screens
+- [ ] **Carla and Chean:** ask the adviser about UAT ethics review, if not already answered
 
-**Backend:** `PostApprovalSubmissions` table, scheduled jobs (`pg_cron` is not enabled yet).
+**Test cases must include:** completeness rules, role tabs, Secretariat attribution, both clearance notices, the reviewer deadline notice, External sign-up seen by the Admin, archiving, and Co-Investigator view-only access.
 
-**Open questions**
+**Gate (Sunday):** test plan and cases exist for all FRs, the Postman collection covers every role, and cross-testing has covered at least half of the screens.
 
-1. Who reviews each post-approval report type?
-2. What exactly closes a protocol?
-3. The manuscript excludes site visits (SOP 8). Confirm they stay out of scope.
+## Sprint 5: Cross-testing, fixes, performance (Dec 7 to 13)
 
-**Done when:** both expiry notices fire on test dates, and a Final Report can close a protocol.
+**Goal:** Cross-testing finishes, and the objective tests run.
 
-## Sprint 12: Monitoring, reports and archive
+- [ ] **Alex:** fix bugs; run backup and restore with Chean (NFR-09)
+- [ ] **Alex:** performance and safety fixes found earlier: main bundle size, accounts list paging, the `HydrateFallback` warning, leaked password protection, and the remaining Supabase security warnings
+- [ ] **Alex:** decide whether icons keep loading from `api.iconify.design`, and confirm Edge Function code can be recovered from Supabase
+- [ ] **Carla:** finish the traceability matrix; log test results; draw the stratified sample; draft the UAT invitation, consent form and briefing script
+- [ ] **Ericka:** finish cross-testing, including Full Board Member, Independent Consultant and System Administrator screens; compatibility matrix (NFR-05); full Postman pass (NFR-01)
+- [ ] **Chean:** 3 to 5 second response test (NFR-06), 5-minute notification test (NFR-07), and the uptime log (NFR-08)
+- [ ] **All four:** triage open GitHub issues at stand-ups; no new features
 
-**Goal:** IRB staff can see performance, communicate on protocols and retain records.
+**Gate (Sunday):** every screen has been tested by someone who didn't build it, and no blocking bugs are open.
 
-**Backlog**
+## Sprint 6: Regression and release (Dec 14 to 20)
 
-- [ ] As a Secretariat member, I can track deadlines and see overdue protocols
-- [ ] As a Secretariat member, I can send protocol-specific messages
-- [ ] As a Secretariat member, I can generate administrative reports
-- [ ] As the Chairperson or System Administrator, I can view performance reports
-- [ ] Records become Inactive after 3 years and are archived, never deleted
-- [ ] All dashboards show real data in place of sample numbers and badges
+**Goal:** The evaluation build goes live on Hostinger.
 
-**Open questions**
+- [ ] **Alex:** fix the remaining bugs; keep the Supabase project active, because the Free plan pauses after a week without activity
+- [ ] **Chean:** regression run; uptime log; deploy to Hostinger with Supabase keys as environment variables
+- [ ] **Ericka:** retest every fixed bug and rerun the Postman pass on the final build
+- [ ] **Carla:** test accounts and task checklists per role (Tables G1 to G5); invite the 3 experts and 6 internal role holders; book rooms; confirm the January schedule; print consent forms and questionnaires
 
-1. Messaging has no table in the manuscript. May one be added?
-2. What does "application accepted" mean for the 3-year retention start?
-3. How should the paused review clock in Figure L5 work?
+**Gate (Dec 20):** the build is live, no blocking bugs are open, and UAT logistics are ready.
 
-**Done when:** no sample data remains, and the reports match the database.
+## Holiday break, evaluation and final paper
 
-## Sprint 13: Hardening
+**Holiday break (Dec 21 to Jan 3)**
 
-**Goal:** The complete system meets the non-functional requirements.
+- **Alex and Chean:** fix blocking bugs only, and keep the Supabase project active.
+- **Carla:** set up the Results and Discussion tables.
+- **All four:** run expert and internal sessions if those people are available.
 
-**Backlog**
+**Evaluation (Jan 4 to 15)**
 
-- [ ] Tablet and mobile layouts (Figures L18 to L23)
-- [ ] Allowed and blocked access tests for all nine account roles
-- [ ] Measure the 3 to 5 second response and 5-minute notification targets
-- [ ] Test backup and restore
-- [ ] Reduce the main bundle size
-- [ ] Clear the remaining Supabase security warnings, including leaked password protection
-- [ ] Record the browser and device compatibility matrix
-- [ ] Decide whether icons should keep loading from `api.iconify.design` while the app runs
-- [ ] Resolve the missing `HydrateFallback` warning on lazy-loaded pages
-- [ ] Confirm Edge Function code can be recovered, since it is only stored in Supabase
-- [ ] Load the accounts list in pages, since filtering currently happens in the browser after loading every account
-- [ ] Decide whether to replace the hand-written `src/lib/supabase.types.ts` with generated types
+- **All four:** run UAT sessions, grouped by stratum where a lab is free, and finish any remaining expert or internal sessions.
+- **Carla:** check and encode questionnaires daily, and track the response rate per stratum.
+- **Chean:** watch uptime during sessions, and fix blocking issues with Alex.
 
-**Done when:** every NFR has a recorded test result.
+**Final paper and defense prep (Jan 11 to 22, 2027)**
 
-## Sprint 14: Deployment and evaluation
+- **Alex:** update the design sections to the system as built: ERD, Data Dictionary and Development Tools.
+- **Carla:** statistics, Results and Discussion, Conclusions and Recommendations, abstract, references and final formatting.
+- **Chean:** write up performance, uptime and backup results.
+- **Ericka:** write up functional, row-level security and compatibility results.
+- **All four:** defense slides and one full rehearsal.
 
-**Goal:** Deploy the system and complete the study's evaluation.
+## If the defense date moves
 
-**Backlog**
+Development finishes November 29 and the build is live December 20 in every case. Only evaluation and write-up move.
 
-- [ ] Deploy the frontend to Hostinger and connect production settings
-- [ ] Move to the Supabase Pro plan if approved
-- [ ] Run the requirement-based technical tests
-- [ ] Run UAT with role tasks G1 to G5 and questionnaire G6 (329 end users)
-- [ ] Run the expert evaluation with instrument H1 (3 evaluators)
-- [ ] Fix issues found and record results for the paper
+| If the defense lands | What changes |
+|---|---|
+| Late December | Student UAT can't run first. Present the technical tests, expert panel and 6 internal role holders, if the adviser accepts |
+| Early January | Run UAT in one week with group sessions by stratum, and write results the same week |
+| Late January | Plan as written |
 
-**Open questions**
+## Risks
 
-1. Will the university fund the Supabase Pro plan? The Free plan pauses after a week of inactivity and has no backups.
-
-**Done when:** the deployed system passes evaluation and the results are recorded.
+1. Sprint 1 needs the database design answers above by Monday, because the tables are due Tuesday.
+2. Teammates can't build on the current code until it's pushed to GitHub.
+3. The email service is due November 15 and the scheduler November 20.
+4. Ethics review, if needed, takes about four weeks and must be submitted by November 15.
+5. Sprint 2 is the heaviest week for screens, and Sprint 3 for the backend.
+6. Carla's load is heavy: the paper, Product Owner proxy, 9 screens and the desktop pass on all 41 screens.
+7. Three layout passes on the same screens can cause merge conflicts.
 
 ## Requirement coverage
 
 | Requirement | Sprint | Requirement | Sprint | Requirement | Sprint |
 |---|---|---|---|---|---|
-| FR-01 | 4 | FR-11 | 6 | FR-21 | 10 |
-| FR-02 | 5 | FR-12 | 12 | FR-22 | 9 |
-| FR-03 | 3, 5, 7, 11 | FR-13 | 12 | FR-23 | 12 |
-| FR-04 | 10 | FR-14 | 12 | FR-24 | 2 |
-| FR-05 | 11 | FR-15 | 8 | FR-25 | 3 |
-| FR-06 | 5 | FR-16 | 8 | FR-26 | 4 |
-| FR-07 | 5 | FR-17 | 8 | FR-27 | 2 |
-| FR-08 | 5, 7, 8, 9 | FR-18 | 8 | FR-28 | 5 |
-| FR-09 | 6 | FR-19 | 7 | FR-29 | 1 |
-| FR-10 | 6 | FR-20 | 7 | FR-30 | 12 |
+| FR-01 | 1 | FR-11 | 2 | FR-21 | 3 |
+| FR-02 | 1 | FR-12 | 2, 3 | FR-22 | 3 |
+| FR-03 | 2, 3 | FR-13 | 3 | FR-23 | 3 |
+| FR-04 | 2, 3 | FR-14 | 3 | FR-24 | 0, 3 |
+| FR-05 | 3 | FR-15 | 2 | FR-25 | 3 |
+| FR-06 | 2 | FR-16 | 2 | FR-26 | 3 |
+| FR-07 | 1 | FR-17 | 2 | FR-27 | 1 |
+| FR-08 | 2 | FR-18 | 2 | FR-28 | 2 |
+| FR-09 | 1 | FR-19 | 2 | FR-29 | 0, 1 |
+| FR-10 | 1 | FR-20 | 2 | FR-30 | 3 |
+
+| Requirement | Built | Measured |
+|---|---|---|
+| NFR-01 Access control | 1 | 4, 5, 6 |
+| NFR-02 Encryption and authentication | 1 | 4, 5 |
+| NFR-03 Audit logging | 2, 3 | 4, 5 |
+| NFR-04 Role-specific interfaces | 0 to 3 | 4, 5 |
+| NFR-05 Browsers and devices | 1 to 3 | 5 |
+| NFR-06 Response time | 1 to 3 | 5 |
+| NFR-07 Notification delivery | 2 | 5 |
+| NFR-08 Availability | 6 | 5, 6 |
+| NFR-09 Integrity and backup | 3 | 5 |
+| NFR-10 Modular design | 1 to 3 | 4, 5 |
+| NFR-11 Configurable settings | 3 | 4, 5 |
 
 ## Out of scope (from the manuscript)
 
