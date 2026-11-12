@@ -40,10 +40,10 @@ function DashboardNavbar({ roleKey, role, roles }: DashboardNavbarProps) {
       <header className="fixed inset-x-0 top-0 z-20 flex h-12 bg-white">
         <Link
           to={dashboardRolePaths[roleKey]}
-          className="flex w-50 shrink-0 items-center gap-2.5 bg-[#4a0f1b] px-4 text-white"
+          className="flex w-50 shrink-0 items-center gap-2.5 bg-sidebar px-4 text-white"
           aria-label="HAU-IRB dashboard"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-[#d4a31b] text-[#4a0f1b]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gold text-sidebar">
             <Icon noobserver icon="mdi:shield-check" className="text-lg" />
           </span>
           <span className="flex flex-col gap-1">
@@ -53,7 +53,7 @@ function DashboardNavbar({ roleKey, role, roles }: DashboardNavbarProps) {
         </Link>
 
         <div className="flex min-w-0 flex-1 items-center justify-between px-6">
-          <div className="flex min-w-0 items-center gap-3 text-sm text-slate-500">
+          <div className="flex min-w-0 items-center gap-3 text-sm text-gray-500">
             {roles.length > 1 ? <span className="shrink-0">Dashboard tabs</span> : <span className="shrink-0">Signed in as</span>}
             <div className="flex items-center gap-2 overflow-x-auto">
               {roles.map((assignedRole) => (
@@ -63,8 +63,8 @@ function DashboardNavbar({ roleKey, role, roles }: DashboardNavbarProps) {
                   className={({ isActive }) =>
                     `shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold ${
                       isActive
-                        ? 'border-[#f0c3c8] bg-[#fff5f6] text-[#921f32]'
-                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        ? 'border-brand-200 bg-brand-50 text-brand'
+                        : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
                     }`
                   }
                 >
@@ -77,24 +77,24 @@ function DashboardNavbar({ roleKey, role, roles }: DashboardNavbarProps) {
             <button
               type="button"
               aria-label="Notifications"
-              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 text-gray-600"
             >
               <Icon noobserver icon="mdi:bell-outline" className="text-lg" />
               <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-red-500" />
             </button>
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#fff0f1] text-xs font-semibold text-[#921f32]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand">
               {initials}
             </span>
             <span className="hidden flex-col sm:flex">
-              <span className="text-sm font-semibold leading-4 text-slate-800">{profile?.full_name ?? 'User'}</span>
-              <span className="text-xs leading-4 text-slate-500">{role.label}</span>
+              <span className="text-sm font-semibold leading-4 text-gray-800">{profile?.full_name ?? 'User'}</span>
+              <span className="text-xs leading-4 text-gray-500">{role.label}</span>
             </span>
-            <Icon noobserver icon="mdi:chevron-down" className="text-sm text-slate-500" />
+            <Icon noobserver icon="mdi:chevron-down" className="text-sm text-gray-500" />
           </div>
         </div>
       </header>
 
-      <aside className="fixed bottom-0 left-0 top-12 z-10 flex w-50 flex-col bg-[#4a0f1b] px-2 pb-5 pt-4 text-white">
+      <aside className="fixed bottom-0 left-0 top-12 z-10 flex w-50 flex-col bg-sidebar px-2 pb-5 pt-4 text-white">
         <p className="mb-3 px-2 text-sm font-semibold uppercase tracking-wide text-white/55">
           {role.label}
         </p>
@@ -107,7 +107,7 @@ function DashboardNavbar({ roleKey, role, roles }: DashboardNavbarProps) {
               className={({ isActive }) =>
                 `flex min-h-10 items-center gap-2.5 rounded-md px-2.5 text-base transition-colors ${
                   isActive
-                    ? 'bg-[#781d30] font-semibold text-white'
+                    ? 'bg-sidebar-accent font-semibold text-white'
                     : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`
               }

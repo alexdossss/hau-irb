@@ -14,7 +14,7 @@ type FileUploaderProps = {
 
 type Phase = 'idle' | 'uploading' | 'reading' | 'review' | 'saving'
 
-const inputClass = 'mt-1.5 h-10 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15'
+const inputClass = 'mt-1.5 h-10 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 function FileUploader({ protocolId, documentType, documentId, label, onSaved }: FileUploaderProps) {
   const [phase, setPhase] = useState<Phase>('idle')
@@ -117,9 +117,9 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved }: 
   }
 
   return (
-    <div className="rounded-md border border-dashed border-slate-300 p-3">
+    <div className="rounded-md border border-dashed border-gray-300 p-3">
       {phase === 'idle' && (
-        <label htmlFor={inputId} className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-[#921f32]">
+        <label htmlFor={inputId} className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-brand">
           <Icon noobserver icon="mdi:upload-outline" className="shrink-0 text-lg" />
           <span className="min-w-0">{label}</span>
           <input
@@ -138,8 +138,8 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved }: 
       {(phase === 'uploading' || phase === 'reading') && (
         <div className="space-y-2" aria-live="polite">
           <div className="flex items-center justify-between gap-3 text-sm">
-            <span className="min-w-0 truncate font-semibold text-slate-800">{fileName}</span>
-            <span className="shrink-0 text-xs text-slate-500">{formatFileSize(fileSize)}</span>
+            <span className="min-w-0 truncate font-semibold text-gray-800">{fileName}</span>
+            <span className="shrink-0 text-xs text-gray-500">{formatFileSize(fileSize)}</span>
           </div>
           <div
             role="progressbar"
@@ -147,11 +147,11 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved }: 
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={Math.round(progress * 100)}
-            className="h-2 overflow-hidden rounded-full bg-slate-100"
+            className="h-2 overflow-hidden rounded-full bg-gray-100"
           >
-            <div className="h-full rounded-full bg-[#921f32] transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="h-full rounded-full bg-brand transition-[width]" style={{ width: `${Math.round(progress * 100)}%` }} />
           </div>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-gray-500">
             {phase === 'uploading' ? `Uploading… ${Math.round(progress * 100)}%` : 'Uploaded. Reading the version and date from the footer…'}
           </p>
         </div>
@@ -159,21 +159,21 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved }: 
 
       {(phase === 'review' || phase === 'saving') && (
         <div className="space-y-3">
-          <p className="text-sm text-slate-700">
+          <p className="text-sm text-gray-700">
             <span className="font-semibold break-all">{fileName}</span> uploaded ({formatFileSize(fileSize)}). {parsed ? 'Version and date were read from the file; check them before saving.' : ''}
           </p>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             {needsTitle && (
-              <label className="text-sm font-medium text-slate-700">
+              <label className="text-sm font-medium text-gray-700">
                 File name to show
                 <input value={title} onChange={(event) => setTitle(event.target.value)} className={inputClass} />
               </label>
             )}
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-gray-700">
               Version number
               <input value={version} onChange={(event) => setVersion(event.target.value)} placeholder="1.0" aria-invalid={Boolean(fieldError)} className={inputClass} />
             </label>
-            <label className="text-sm font-medium text-slate-700">
+            <label className="text-sm font-medium text-gray-700">
               Version date
               <input type="date" value={date} onChange={(event) => setDate(event.target.value)} aria-invalid={Boolean(fieldError)} className={inputClass} />
             </label>
@@ -184,11 +184,11 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved }: 
               type="button"
               disabled={busy}
               onClick={() => void save()}
-              className="rounded-md bg-[#921f32] px-4 py-2 text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
+              className="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
             >
               {phase === 'saving' ? 'Saving…' : 'Save file'}
             </button>
-            <button type="button" disabled={busy} onClick={reset} className="rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            <button type="button" disabled={busy} onClick={reset} className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">
               Cancel
             </button>
           </div>

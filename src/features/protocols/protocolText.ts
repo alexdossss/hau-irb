@@ -28,7 +28,7 @@ export const statusLabels: Record<ProtocolStatus, string> = {
 }
 
 export const statusTones: Record<ProtocolStatus, string> = {
-  draft: 'border-slate-200 bg-slate-100 text-slate-700',
+  draft: 'border-gray-200 bg-gray-100 text-gray-700',
   submitted: 'border-blue-200 bg-blue-50 text-blue-800',
   returned_incomplete: 'border-red-200 bg-red-50 text-red-700',
   for_classification: 'border-green-200 bg-green-50 text-green-800',
@@ -40,8 +40,8 @@ export const statusTones: Record<ProtocolStatus, string> = {
   approved: 'border-green-200 bg-green-50 text-green-800',
   disapproved: 'border-red-200 bg-red-50 text-red-700',
   under_appeal: 'border-amber-200 bg-amber-50 text-amber-800',
-  closed: 'border-slate-200 bg-slate-100 text-slate-700',
-  archived: 'border-slate-200 bg-slate-100 text-slate-700',
+  closed: 'border-gray-200 bg-gray-100 text-gray-700',
+  archived: 'border-gray-200 bg-gray-100 text-gray-700',
 }
 
 export const figmaStages: Array<{ label: string; statuses: ProtocolStatus[] }> = [

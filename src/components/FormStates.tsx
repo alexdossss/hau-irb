@@ -26,8 +26,8 @@ export function Notice({ tone, title, children }: { tone: NoticeTone; title?: st
 
 export function LoadingState({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-2 p-6 text-sm text-slate-600">
-      <Spinner className="size-4 text-[#921f32]" />
+    <div className="flex items-center gap-2 p-6 text-sm text-gray-600">
+      <Spinner className="size-4 text-brand" />
       <span>{label}</span>
     </div>
   )
@@ -36,8 +36,8 @@ export function LoadingState({ label }: { label: string }) {
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="p-6">
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
-      {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+      <p className="text-sm font-semibold text-gray-800">{title}</p>
+      {description && <p className="mt-1 text-sm text-gray-600">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -54,7 +54,7 @@ export function FieldError({ id, message }: { id: string; message: string | null
 
 export function RequiredMark() {
   return (
-    <span className="text-[#921f32]" aria-hidden="true">
+    <span className="text-brand" aria-hidden="true">
       {' '}*
     </span>
   )

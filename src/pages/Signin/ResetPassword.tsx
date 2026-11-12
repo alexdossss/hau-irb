@@ -92,16 +92,16 @@ function ResetPassword() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 md:min-w-5xl md:px-10 md:py-12 font-sans text-slate-900">
-      <section className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-10">
-        <Link to="/signin" className="inline-flex items-center gap-2 text-sm font-semibold text-[#921f32] hover:underline">
+    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-8 md:min-w-5xl md:px-10 md:py-12 font-sans text-gray-900">
+      <section className="w-full max-w-xl rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-10">
+        <Link to="/signin" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
           <Icon noobserver icon="mdi:arrow-left" className="text-lg" />
           Back to sign in
         </Link>
         <h1 className="mt-8 text-3xl font-bold tracking-tight">
           {recoveryReady ? 'Set a new password' : 'Reset your password'}
         </h1>
-        <p className="mt-3 text-base leading-6 text-slate-600">
+        <p className="mt-3 text-base leading-6 text-gray-600">
           {recoveryReady
             ? 'Choose a new password for your HAU-IRB account.'
             : 'Enter the email address associated with your account and we will send a reset link.'}
@@ -120,32 +120,32 @@ function ResetPassword() {
 
         {!successMessage && (recoveryReady ? (
           <form className="mt-6 space-y-4" onSubmit={(event) => void updatePassword(event)}>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="password">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="password">
               New password
-              <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className="mt-2 h-12 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+              <input id="password" name="password" type="password" autoComplete="new-password" minLength={12} required className="mt-2 h-12 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
             </label>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="confirm-password">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="confirm-password">
               Confirm new password
-              <input id="confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={12} required className="mt-2 h-12 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+              <input id="confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={12} required className="mt-2 h-12 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
             </label>
-            <button type="submit" disabled={submitting} className="h-12 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70">
+            <button type="submit" disabled={submitting} className="h-12 w-full rounded-md bg-brand text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70">
               {submitting ? 'Updating password…' : 'Update password'}
             </button>
           </form>
         ) : !successMessage ? (
           <form className="mt-6 space-y-4" onSubmit={(event) => void requestRecovery(event)}>
-            <label className="block text-sm font-medium text-slate-700" htmlFor="email">
+            <label className="block text-sm font-medium text-gray-700" htmlFor="email">
               Registered email
-              <input id="email" name="email" type="email" autoComplete="email" required className="mt-2 h-12 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+              <input id="email" name="email" type="email" autoComplete="email" required className="mt-2 h-12 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
             </label>
-            <button type="submit" disabled={submitting} className="h-12 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70">
+            <button type="submit" disabled={submitting} className="h-12 w-full rounded-md bg-brand text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70">
               {submitting ? 'Sending reset link…' : 'Send reset link'}
             </button>
           </form>
         ) : null)}
 
         {successMessage && (
-          <Link to="/signin" className="mt-6 inline-flex font-semibold text-[#921f32] hover:underline">
+          <Link to="/signin" className="mt-6 inline-flex font-semibold text-brand hover:underline">
             Continue to sign in
           </Link>
         )}

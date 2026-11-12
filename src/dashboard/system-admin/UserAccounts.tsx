@@ -156,8 +156,8 @@ function UserAccounts() {
   return (
     <section className="mx-auto max-w-[1400px] space-y-8 pb-10">
       <header>
-        <h1 className="text-3xl font-bold text-slate-900">User accounts and roles</h1>
-        <p className="mt-2 text-base text-slate-600">Create accounts and manage one or more dashboard roles for each user.</p>
+        <h1 className="text-3xl font-bold text-gray-900">User accounts and roles</h1>
+        <p className="mt-2 text-base text-gray-600">Create accounts and manage one or more dashboard roles for each user.</p>
       </header>
 
       {errorMessage && (
@@ -167,31 +167,31 @@ function UserAccounts() {
         <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{successMessage}</p>
       )}
 
-      <form onSubmit={(event) => void createAccount(event)} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-slate-900">Create an account</h2>
+      <form onSubmit={(event) => void createAccount(event)} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-semibold text-gray-900">Create an account</h2>
         <div className="mt-5 grid grid-cols-2 gap-4">
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Full name
-            <input name="full-name" required autoComplete="name" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+            <input name="full-name" required autoComplete="name" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Email
-            <input name="email" type="email" required autoComplete="email" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+            <input name="email" type="email" required autoComplete="email" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Temporary password
-            <input name="password" type="password" required minLength={12} autoComplete="new-password" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+            <input name="password" type="password" required minLength={12} autoComplete="new-password" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Contact number
-            <input name="contact-number" type="tel" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
+            <input name="contact-number" type="tel" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
           </label>
-          <label className="col-span-2 text-sm font-medium text-slate-700">
+          <label className="col-span-2 text-sm font-medium text-gray-700">
             Department
             {creatingExternal ? (
-              <p className="mt-1.5 flex h-11 items-center rounded-md border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-slate-500">External accounts do not have a department</p>
+              <p className="mt-1.5 flex h-11 items-center rounded-md border border-gray-200 bg-gray-50 px-3 text-sm font-normal text-gray-500">External accounts do not have a department</p>
             ) : (
-              <select name="institutional-affiliation" required defaultValue="" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+              <select name="institutional-affiliation" required defaultValue="" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15">
                 <option value="" disabled>Select a department</option>
                 {departments.map((department) => (
                   <option key={department} value={department}>{department}</option>
@@ -201,85 +201,85 @@ function UserAccounts() {
           </label>
         </div>
         <fieldset className="mt-5">
-          <legend className="text-sm font-semibold text-slate-700">Dashboard roles</legend>
+          <legend className="text-sm font-semibold text-gray-700">Dashboard roles</legend>
           <div className="mt-3 grid grid-cols-3 gap-x-5 gap-y-3">
             {dashboardRoleKeys.map((role) => (
-              <label key={role} className="flex items-center gap-2 text-sm text-slate-700">
+              <label key={role} className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   name={`role-${role}`}
                   type="checkbox"
                   onChange={role === 'external' ? (event) => setCreatingExternal(event.target.checked) : undefined}
-                  className="h-4 w-4 accent-[#921f32]"
+                  className="h-4 w-4 accent-brand"
                 />
                 {dashboardRoleLabels[role]}
               </label>
             ))}
           </div>
         </fieldset>
-        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-[#921f32] px-5 text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70">
+        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70">
           <Icon noobserver icon="mdi:account-plus-outline" className="text-lg" />
           Create account
         </button>
       </form>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-slate-900">Existing accounts</h2>
-          <button type="button" onClick={refreshAccounts} disabled={loading} className="text-sm font-semibold text-[#921f32] hover:underline disabled:opacity-60">
+          <h2 className="text-xl font-semibold text-gray-900">Existing accounts</h2>
+          <button type="button" onClick={refreshAccounts} disabled={loading} className="text-sm font-semibold text-brand hover:underline disabled:opacity-60">
             Refresh
           </button>
         </div>
         <div className="mt-5 grid grid-cols-3 gap-4">
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Filter by role
-            <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+            <select value={roleFilter} onChange={(event) => setRoleFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15">
               <option value="">All roles</option>
               {dashboardRoleKeys.map((role) => (
                 <option key={role} value={role}>{dashboardRoleLabels[role]}</option>
               ))}
             </select>
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Filter by school
-            <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15">
+            <select value={departmentFilter} onChange={(event) => setDepartmentFilter(event.target.value)} className="mt-1.5 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15">
               <option value="">All schools</option>
               {departments.map((department) => (
                 <option key={department} value={department}>{department}</option>
               ))}
             </select>
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Search Public Account ID
-            <input type="search" value={accountIdSearch} onChange={(event) => setAccountIdSearch(event.target.value)} placeholder="HAU-2026-000001" className="mt-1.5 h-11 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15 font-normal" />
+            <input type="search" value={accountIdSearch} onChange={(event) => setAccountIdSearch(event.target.value)} placeholder="HAU-2026-000001" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 font-normal" />
           </label>
         </div>
         {loading ? (
-          <p className="mt-5 text-sm text-slate-600">Loading accounts…</p>
+          <p className="mt-5 text-sm text-gray-600">Loading accounts…</p>
         ) : accounts.length === 0 ? (
-          <p className="mt-5 text-sm text-slate-600">No accounts are available.</p>
+          <p className="mt-5 text-sm text-gray-600">No accounts are available.</p>
         ) : filteredAccounts.length === 0 ? (
-          <p className="mt-5 text-sm text-slate-600">No accounts match these filters.</p>
+          <p className="mt-5 text-sm text-gray-600">No accounts match these filters.</p>
         ) : (
           <div className="mt-5 space-y-4">
             {filteredAccounts.map((account) => {
               const draft = roleDrafts[account.profile.id] ?? []
               const hasChanges = dashboardRoleKeys.some((role) => account.roles.includes(role) !== draft.includes(role))
               return (
-                <article key={account.profile.id} className="rounded-lg border border-slate-200 p-4">
+                <article key={account.profile.id} className="rounded-lg border border-gray-200 p-4">
                   <div className="flex items-start justify-between gap-6">
                     <div className="min-w-0">
-                      <h3 className="truncate text-base font-semibold text-slate-900">{account.profile.full_name}</h3>
-                      <p className="mt-1 text-sm text-slate-600">{account.profile.email}</p>
-                      <p className="mt-1 text-xs text-slate-500">Public Account ID: {account.profile.public_account_id}</p>
+                      <h3 className="truncate text-base font-semibold text-gray-900">{account.profile.full_name}</h3>
+                      <p className="mt-1 text-sm text-gray-600">{account.profile.email}</p>
+                      <p className="mt-1 text-xs text-gray-500">Public Account ID: {account.profile.public_account_id}</p>
                       {!account.roles.includes('external') && (
-                        <p className="mt-1 text-xs text-slate-500">Department: {account.profile.institutional_affiliation ?? 'Not set'}</p>
+                        <p className="mt-1 text-xs text-gray-500">Department: {account.profile.institutional_affiliation ?? 'Not set'}</p>
                       )}
-                      <p className="mt-1 text-xs capitalize text-slate-500">Account status: {account.profile.account_status}</p>
+                      <p className="mt-1 text-xs capitalize text-gray-500">Account status: {account.profile.account_status}</p>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       <Link
                         to={`${dashboardRolePaths['system-admin']}/user-accounts/${account.profile.public_account_id}`}
-                        className="rounded-md border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                        className="rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                       >
                         View account
                       </Link>
@@ -287,7 +287,7 @@ function UserAccounts() {
                         type="button"
                         disabled={!hasChanges || submitting}
                         onClick={() => void saveRoles(account)}
-                        className="rounded-md border border-[#921f32] px-3 py-2 text-sm font-semibold text-[#921f32] hover:bg-[#921f32]/5 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-md border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Save roles
                       </button>
@@ -295,13 +295,13 @@ function UserAccounts() {
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-x-5 gap-y-3">
                     {dashboardRoleKeys.map((role) => (
-                      <label key={role} className="flex items-center gap-2 text-sm text-slate-700">
+                      <label key={role} className="flex items-center gap-2 text-sm text-gray-700">
                         <input
                           type="checkbox"
                           checked={draft.includes(role)}
                           disabled={draft.length === 1 && draft.includes(role)}
                           onChange={(event) => toggleRole(account.profile.id, role, event.target.checked)}
-                          className="h-4 w-4 accent-[#921f32]"
+                          className="h-4 w-4 accent-brand"
                         />
                         {dashboardRoleLabels[role]}
                       </label>
