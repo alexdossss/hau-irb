@@ -19,7 +19,7 @@ function RoleDashboardPage({ roleKey, section }: RoleDashboardPageProps) {
     : role.description
 
   return (
-    <section className="mx-auto max-w-[1400px] py-6">
+    <section className="mx-auto max-w-[1400px] pb-6">
       <h1 className="text-[28px] font-bold leading-9 tracking-tight text-gray-900">{title}</h1>
       <p className="mt-1 max-w-3xl text-[11px] leading-5 text-gray-500">{description}</p>
       {section && !navItem ? (

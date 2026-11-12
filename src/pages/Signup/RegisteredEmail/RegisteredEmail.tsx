@@ -106,7 +106,7 @@ function RegisteredEmail() {
   };
 
   return (
-    <main className="grid min-h-screen grid-cols-1 md:min-w-5xl md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
+    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
       <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
         <div className="w-full max-w-81">
           <a

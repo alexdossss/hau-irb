@@ -140,7 +140,7 @@ const postApprovalForms = [
 
 function Landing() {
   return (
-    <main className="bg-white md:min-w-5xl font-sans text-gray-900">
+    <main className="bg-white font-sans text-gray-900">
       <header className="border-b py-3 md:h-19 md:py-0 border-gray-100 bg-white">
         <div className="mx-auto flex h-full max-w-298.5 items-center justify-between gap-3 px-4 md:px-6">
           <a href="#top" className="flex items-center gap-3" aria-label="HAU-IRB home">

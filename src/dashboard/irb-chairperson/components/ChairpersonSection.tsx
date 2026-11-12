@@ -45,7 +45,7 @@ function ChairpersonSection() {
 
   if (!content) {
     return (
-      <section className="mx-auto max-w-[1400px] py-10">
+      <section className="mx-auto max-w-[1400px] pb-10 pt-4">
         <h1 className="text-xl font-bold text-gray-900">Page not found</h1>
         <p className="mt-2 text-sm text-gray-500">This chairperson dashboard page is not available.</p>
         <Link to={dashboardRolePaths['irb-chairperson']} className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">
@@ -56,7 +56,7 @@ function ChairpersonSection() {
   }
 
   return (
-    <section className="mx-auto max-w-[1400px] py-6">
+    <section className="mx-auto max-w-[1400px] pb-6">
       <h1 className="text-[28px] font-bold leading-9 tracking-tight text-gray-900">{content.title}</h1>
       <p className="mt-1 max-w-3xl text-[11px] leading-5 text-gray-500">{content.description}</p>
       <div className="mt-4 rounded-xl border border-gray-200 bg-white p-6">

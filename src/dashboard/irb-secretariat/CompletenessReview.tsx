@@ -133,7 +133,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
 
   if (!protocol) {
     return (
-      <section className="mx-auto max-w-[1400px] py-6">
+      <section className="mx-auto max-w-[1400px] pb-6">
         <Notice tone="error">{errorMessage ?? 'Submission not found.'}</Notice>
       </section>
     )

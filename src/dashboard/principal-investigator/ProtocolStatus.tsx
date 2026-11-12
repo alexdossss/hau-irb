@@ -53,7 +53,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
 
   if (!protocol) {
     return (
-      <section className="mx-auto max-w-[1400px] py-6">
+      <section className="mx-auto max-w-[1400px] pb-6">
         <Notice tone="error">{errorMessage ?? 'Protocol not found.'}</Notice>
         <Link to={`${basePath}/my-protocols`} className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">Back to my protocols</Link>
       </section>
@@ -83,7 +83,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         <div className="mt-5"><StatusTimeline status={protocol.status} history={history} /></div>
       </section>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
           <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Study details</h2>
           <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2">

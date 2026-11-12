@@ -312,7 +312,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="order-2 space-y-4 lg:order-1">
+            <div className="order-2 min-w-0 space-y-4 lg:order-1">
               {[...requiredTypes, ...optionalTypes].map((type) => {
                 const typeDocuments = documents.filter((document) => document.document_type === type)
                 return (

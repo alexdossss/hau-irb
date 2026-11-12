@@ -47,7 +47,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
         <SidebarNav roleKey={roleKey} role={role} unreadCount={notifications.unreadCount} placement="drawer" onNavigate={closeMenu} />
       </NavDrawer>
 
-      <main className="min-h-screen px-4 pb-8 pt-16 md:px-8 xl:ml-50 xl:px-6 xl:pt-12">{children}</main>
+      <main className="min-h-screen px-4 pb-8 pt-22 md:px-8 xl:ml-50 xl:px-6 xl:pt-18">{children}</main>
     </div>
   )
 }
