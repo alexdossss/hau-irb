@@ -20,6 +20,8 @@ export type AuthContextValue = {
     institutionalAffiliation: string
     contactNumber: string
   }) => Promise<{ confirmationRequired: boolean }>
+  verifySignUpCode: (email: string, code: string) => Promise<void>
+  resendSignUpCode: (email: string) => Promise<void>
   signOut: () => Promise<void>
   refreshProfile: (forUser?: User) => Promise<void>
 }

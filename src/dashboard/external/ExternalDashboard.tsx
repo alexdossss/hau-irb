@@ -1,7 +1,7 @@
-import RoleDashboardPage from '../components/RoleDashboardPage'
+import { ApplicantSections } from '../principal-investigator/PrincipalInvestigatorDashboard'
 
 function ExternalDashboard({ section }: { section?: string }) {
-  return <RoleDashboardPage roleKey="external" section={section} />
+  return <ApplicantSections roleKey="external" section={section} />
 }
 
 export default ExternalDashboard

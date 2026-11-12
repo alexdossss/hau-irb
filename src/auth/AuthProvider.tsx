@@ -129,6 +129,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { confirmationRequired: false }
   }, [refreshProfile])
 
+  const verifySignUpCode = useCallback(async (email: string, code: string) => {
+    const client = requireSupabaseClient()
+    const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+    if (error) throw error
+    if (data.user) {
+      userRef.current = data.user
+      setUser(data.user)
+      await refreshProfile(data.user)
+    }
+  }, [refreshProfile])
+
+  const resendSignUpCode = useCallback(async (email: string) => {
+    const client = requireSupabaseClient()
+    const { error } = await client.auth.resend({ type: 'signup', email })
+    if (error) throw error
+  }, [])
+
   const signOut = useCallback(async () => {
     const client = requireSupabaseClient()
     const { error } = await client.auth.signOut({ scope: 'local' })
@@ -148,9 +165,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isConfigured: Boolean(supabase),
     signIn,
     signUp,
+    verifySignUpCode,
+    resendSignUpCode,
     signOut,
     refreshProfile,
-  }), [user, profile, roles, loading, profileError, supabase, signIn, signUp, signOut, refreshProfile])
+  }), [user, profile, roles, loading, profileError, supabase, signIn, signUp, verifySignUpCode, resendSignUpCode, signOut, refreshProfile])
 
   return <AuthContext.Provider value={{ ...value, loading: Boolean(supabase) && loading }}>{children}</AuthContext.Provider>
 }

@@ -42,6 +42,12 @@ export const routes: RouteObject[] = [
           Component: (await import('@/pages/Signup/ExternalEmail/ExternalEmail')).default,
         }),
       },
+      {
+        path: 'signup/status',
+        lazy: async () => ({
+          Component: (await import('@/pages/Signup/ExternalStatus/ExternalStatus')).default,
+        }),
+      },
     ],
   },
   {

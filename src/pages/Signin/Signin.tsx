@@ -137,6 +137,10 @@ function Signin() {
                 From outside HAU? Sign up with your Control Number
                 <Icon noobserver icon="mdi:chevron-right" className="text-base" />
               </a>
+              <a href="/signup/status" className="inline-flex items-center gap-1 text-sm font-semibold text-[#921f32] hover:underline">
+                Already signed up from outside HAU? Check your status
+                <Icon noobserver icon="mdi:chevron-right" className="text-base" />
+              </a>
             </div>
             <div className="mt-6 flex items-start gap-2.5 rounded-lg bg-slate-100 px-4 py-3.5 text-sm leading-normal text-slate-500">
               <Icon noobserver icon="mdi:information-outline" className="mt-0.5 shrink-0 text-lg" />

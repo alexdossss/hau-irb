@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Icon } from '@iconify-icon/react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Link } from 'react-router-dom'
-import { dashboardRoleKeys, dashboardRoleLabels, dashboardRolePaths, type DashboardRole } from '@/lib/dashboardRoles'
+import { dashboardRoleKeys, dashboardRoleLabels, dashboardRolePaths, isDashboardRole, type DashboardRole } from '@/lib/dashboardRoles'
 import { departments } from '@/lib/departments'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { Database } from '@/lib/supabase.types'
@@ -38,6 +38,7 @@ function UserAccounts() {
 
       const rolesByUser = new Map<string, DashboardRole[]>()
       for (const assignment of rolesResult.data) {
+        if (!isDashboardRole(assignment.role_key)) continue
         const assignments = rolesByUser.get(assignment.user_id) ?? []
         assignments.push(assignment.role_key)
         rolesByUser.set(assignment.user_id, assignments)

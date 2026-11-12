@@ -34,7 +34,7 @@ const submitterGroups = [
     title: 'Research teams',
     points: [
       'The Principal Investigator leads the team and is the HAU-IRB contact.',
-      'Co-Investigators can be added to a group with view-only access.',
+      'Co-Investigators added to a protocol group can help fill in forms and upload documents.',
       'You may also work alone.',
     ],
   },
@@ -44,7 +44,7 @@ const submitterGroups = [
     points: [
       'Your institution first processes a memorandum of agreement (MOA) with the University Research Office.',
       'You then sign up with the Control Number and a scanned copy of the signed MOA.',
-      'Account approval and any related fee are handled outside this system.',
+      'The System Administrator reviews your sign-up, and you can check its status with the code we email you.',
     ],
   },
 ]
@@ -158,6 +158,7 @@ function Landing() {
             <a className="transition-colors hover:text-[#921f32]" href="#review-types">Review types</a>
             <a className="transition-colors hover:text-[#921f32]" href="#after-approval">After approval</a>
             <a className="transition-colors hover:text-[#921f32]" href="#forms">Forms</a>
+            <a className="transition-colors hover:text-[#921f32]" href="/signup/status">Check External sign-up</a>
           </nav>
           <div className="flex items-center gap-3">
             <a href="/signin" className="rounded-lg border border-slate-300 px-4 py-2 text-[13px] font-semibold text-slate-800 transition-colors hover:bg-slate-50">

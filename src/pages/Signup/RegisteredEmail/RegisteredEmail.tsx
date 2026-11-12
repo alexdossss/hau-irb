@@ -6,11 +6,46 @@ import { dashboardRolePaths } from "@/lib/dashboardRoles";
 import { departments } from "@/lib/departments";
 
 function RegisteredEmail() {
-  const { signUp } = useAuth();
+  const { signUp, verifySignUpCode, resendSignUpCode } = useAuth();
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+
+  const handleVerify = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!pendingEmail) return;
+    setSubmitting(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+    const code = String(new FormData(event.currentTarget).get("code") ?? "").replace(/\s/g, "");
+
+    try {
+      await verifySignUpCode(pendingEmail, code);
+      navigate(dashboardRolePaths["principal-investigator"], { replace: true });
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "The code is not correct or has expired.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!pendingEmail) return;
+    setSubmitting(true);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+
+    try {
+      await resendSignUpCode(pendingEmail);
+      setSuccessMessage("A new code was sent to your email.");
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Unable to send a new code.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -21,6 +56,13 @@ function RegisteredEmail() {
     const formData = new FormData(form);
     const password = String(formData.get("password") ?? "");
     const confirmPassword = String(formData.get("confirm-password") ?? "");
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+
+    if (!["hau.edu.ph", "student.hau.edu.ph"].includes(email.split("@")[1] ?? "")) {
+      setErrorMessage("Use your @hau.edu.ph or @student.hau.edu.ph email. Outside researchers use the External sign-up.");
+      setSubmitting(false);
+      return;
+    }
 
     if (password.length < 12) {
       setErrorMessage("Password must be at least 12 characters.");
@@ -43,14 +85,15 @@ function RegisteredEmail() {
     try {
       const result = await signUp({
         fullName: String(formData.get("full-name") ?? "").trim(),
-        email: String(formData.get("email") ?? "").trim(),
+        email,
         institutionalAffiliation: String(formData.get("college-program") ?? ""),
         contactNumber: String(formData.get("contact-number") ?? "").trim(),
         password,
       });
 
       if (result.confirmationRequired) {
-        setSuccessMessage("Account created. Check your email to confirm your address before signing in.");
+        setPendingEmail(email);
+        setSuccessMessage(`We sent a code to ${email}. Enter it below to finish creating your account.`);
         form.reset();
       } else {
         navigate(dashboardRolePaths["principal-investigator"], { replace: true });
@@ -135,6 +178,53 @@ function RegisteredEmail() {
             instead.
           </p>
 
+          {pendingEmail ? (
+          <form className="mt-3" onSubmit={(event) => void handleVerify(event)}>
+            {errorMessage && (
+              <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {errorMessage}
+              </p>
+            )}
+            {successMessage && (
+              <p role="status" className="mb-3 rounded-md border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+                {successMessage}
+              </p>
+            )}
+            <label htmlFor="code" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
+              Email code <span className="text-[#921f32]">*</span>
+            </label>
+            <div className="flex h-11 items-center gap-2.5 rounded-md border border-slate-300 px-3.5 focus-within:border-[#921f32] focus-within:ring-2 focus-within:ring-[#921f32]/15">
+              <Icon noobserver icon="mdi:numeric" className="shrink-0 text-xl text-slate-500" />
+              <input
+                id="code"
+                name="code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                className="h-full min-w-0 flex-1 bg-transparent text-sm tracking-[0.3em] text-slate-800 outline-none"
+              />
+            </div>
+            <p className="mt-1 text-xs leading-4 text-slate-500">
+              Check your Outlook inbox for the code from HAU-IRB.
+            </p>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-4 h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
+            >
+              {submitting ? "Checking…" : "Confirm and finish"}
+            </button>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={() => void handleResend()}
+              className="mt-2 h-11 w-full rounded-md border border-slate-300 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
+            >
+              Send a new code
+            </button>
+          </form>
+          ) : (
           <form className="mt-3" onSubmit={(event) => void handleSubmit(event)}>
             {errorMessage && (
               <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -190,8 +280,8 @@ function RegisteredEmail() {
               />
             </div>
             <p className="mt-1 text-xs leading-4 text-slate-500">
-              Used for sign-in and notifications. An HAU email is accepted where
-              you have one.
+              Use your @hau.edu.ph or @student.hau.edu.ph email. It is used for
+              sign-in and notifications.
             </p>
 
             <label
@@ -319,6 +409,7 @@ function RegisteredEmail() {
               {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
+          )}
 
           <p className="mt-3 text-center text-sm font-semibold text-[#921f32]">
             Already have an account?{" "}
