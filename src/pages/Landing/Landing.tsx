@@ -143,7 +143,7 @@ function Landing() {
     <main className="bg-white font-sans text-gray-900">
       <header className="border-b py-3 md:h-19 md:py-0 border-gray-100 bg-white">
         <div className="mx-auto flex h-full max-w-298.5 items-center justify-between gap-3 px-4 md:px-6">
-          <a href="#top" className="flex items-center gap-3" aria-label="HAU-IRB home">
+          <a href="#top" className="flex shrink-0 items-center gap-3 whitespace-nowrap" aria-label="HAU-IRB home">
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
               <Icon noobserver icon="mdi:shield-check" className="text-2xl" />
             </span>
@@ -152,7 +152,7 @@ function Landing() {
               <span className="text-[10px] leading-3 text-gray-500">Ethics Review System</span>
             </span>
           </a>
-          <nav className="hidden items-center gap-8 text-[13px] lg:flex font-medium text-gray-700">
+          <nav className="hidden items-center gap-3 whitespace-nowrap text-[13px] lg:flex xl:gap-8 font-medium text-gray-700">
             <a className="transition-colors hover:text-brand" href="#requirements">Requirements</a>
             <a className="transition-colors hover:text-brand" href="#how-to-submit">How to submit</a>
             <a className="transition-colors hover:text-brand" href="#review-types">Review types</a>
@@ -160,11 +160,11 @@ function Landing() {
             <a className="transition-colors hover:text-brand" href="#forms">Forms</a>
             <a className="transition-colors hover:text-brand" href="/signup/status">Check External sign-up</a>
           </nav>
-          <div className="flex shrink-0 items-center gap-2 md:gap-3">
-            <a href="/signin" className="rounded-lg border border-gray-300 px-3 py-2 text-[13px] font-semibold text-gray-800 md:px-4 transition-colors hover:bg-gray-50">
+          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+            <a href="/signin" className="rounded-lg border border-gray-300 px-3 py-2 text-[13px] font-semibold text-gray-800 md:px-4 md:py-2.5 xl:py-2 transition-colors hover:bg-gray-50">
               Sign in
             </a>
-            <a href="/signup/registered-email" className="rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white md:px-4 transition-colors hover:bg-brand-dark">
+            <a href="/signup/registered-email" className="rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-white md:px-4 md:py-2.5 xl:py-2 transition-colors hover:bg-brand-dark">
               Create account
             </a>
           </div>
