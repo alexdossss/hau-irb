@@ -13,6 +13,7 @@ type DashboardHeaderProps = {
   roles: DashboardRole[]
   notifications: NotificationsState
   notificationsPath?: string
+  menuOpen: boolean
   onOpenMenu: () => void
 }
 
@@ -24,7 +25,7 @@ const initialsOf = (fullName: string | undefined) =>
     .map((part) => part[0]?.toUpperCase())
     .join('') || 'U'
 
-function DashboardHeader({ roleKey, role, roles, notifications, notificationsPath, onOpenMenu }: DashboardHeaderProps) {
+function DashboardHeader({ roleKey, role, roles, notifications, notificationsPath, menuOpen, onOpenMenu }: DashboardHeaderProps) {
   const { profile } = useAuth()
   const homePath = dashboardRolePaths[roleKey]
 
@@ -44,6 +45,8 @@ function DashboardHeader({ roleKey, role, roles, notifications, notificationsPat
             type="button"
             onClick={onOpenMenu}
             aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
             className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-gray-700 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand xl:hidden"
           >
             <Icon noobserver icon="mdi:menu" className="text-2xl" />

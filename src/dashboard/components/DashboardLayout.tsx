@@ -5,6 +5,7 @@ import type { DashboardRole, DashboardRoleConfig } from '../navigation'
 import { findNotificationsPath } from '../notificationsLink'
 import DashboardHeader from './DashboardHeader'
 import NavDrawer from './NavDrawer'
+import useCloseOnDesktop from './useCloseOnDesktop'
 import RoleTabs from './RoleTabs'
 import SidebarNav from './SidebarNav'
 
@@ -20,6 +21,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
   const notifications = useNotifications(user?.id)
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
+  useCloseOnDesktop(closeMenu)
   const notificationsPath = findNotificationsPath(role)
 
   return (
@@ -30,6 +32,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
         roles={roles}
         notifications={notifications}
         notificationsPath={notificationsPath}
+        menuOpen={menuOpen}
         onOpenMenu={() => setMenuOpen(true)}
       />
 

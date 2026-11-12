@@ -174,7 +174,7 @@ function Landing() {
       <section id="top" className="bg-sidebar text-white">
         <div className="mx-auto grid max-w-298.5 grid-cols-1 items-center gap-8 px-4 py-10 md:grid-cols-[1.25fr_0.9fr] md:gap-16 md:px-6 md:py-19">
           <div>
-            <p className="mb-5 inline-flex rounded-full bg-[#fff4d6] px-3 py-1 text-[11px] font-medium text-[#75531b]">
+            <p className="mb-5 inline-flex rounded-full bg-warning-bg px-3 py-1 text-[11px] font-medium text-warning">
               Holy Angel University Institutional Review Board
             </p>
             <h1 className="max-w-165 text-3xl md:text-[42px] font-bold leading-[1.16] tracking-tight">
@@ -184,7 +184,7 @@ function Landing() {
               Upload the required HAU-IRB files, follow your protocol through review and decision, and submit your post-approval reports in one place.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <a href="/signup/registered-email" className="rounded-lg bg-gold px-5 py-3 text-sm font-semibold text-[#291912] transition-colors hover:bg-[#e4b42d]">
+              <a href="/signup/registered-email" className="rounded-lg bg-gold px-5 py-3 text-sm font-semibold text-sidebar transition-colors hover:bg-gold/90">
                 Create an account
               </a>
               <a href="/signin" className="rounded-lg bg-white px-5 py-3 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-100">

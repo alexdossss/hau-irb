@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   countUnreadNotifications,
   fetchRecentNotifications,
@@ -23,20 +24,26 @@ export function useNotifications(userId: string | undefined): NotificationsState
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
+  const { pathname } = useLocation()
+  const latestRequest = useRef(0)
+
   const reload = useCallback(async () => {
+    const request = ++latestRequest.current
+    const isStale = () => request !== latestRequest.current
     if (!userId) return
-    setErrorMessage(null)
     try {
       const [items, count] = await Promise.all([
         fetchRecentNotifications(userId),
         countUnreadNotifications(userId),
       ])
+      if (isStale()) return
       setRecent(items)
       setUnreadCount(count)
+      setErrorMessage(null)
     } catch (error) {
-      setErrorMessage(errorText(error, 'Unable to load your notifications.'))
+      if (!isStale()) setErrorMessage(errorText(error, 'Unable to load your notifications.'))
     } finally {
-      setLoading(false)
+      if (!isStale()) setLoading(false)
     }
   }, [userId])
 
@@ -53,7 +60,14 @@ export function useNotifications(userId: string | undefined): NotificationsState
 
   useEffect(() => {
     void Promise.resolve().then(reload)
-  }, [reload])
+  }, [reload, pathname])
 
-  return { recent, unreadCount, loading, errorMessage, reload, markAllRead }
+  useEffect(
+    () => () => {
+      latestRequest.current++
+    },
+    [],
+  )
+
+  return { recent, unreadCount, loading: Boolean(userId) && loading, errorMessage, reload, markAllRead }
 }

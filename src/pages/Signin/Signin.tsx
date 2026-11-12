@@ -62,7 +62,7 @@ function Signin() {
         </div>
       </section>
 
-      <section className="flex justify-center bg-white px-6 py-8 md:px-12 md:py-10 max-h-3xl">
+      <section className="flex min-w-0 justify-center bg-white px-6 py-8 md:px-12 md:py-10 max-h-3xl">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">Sign in</h2>
           <p className="mt-4 text-sm leading-5 text-gray-500">

@@ -4,7 +4,7 @@ import { dashboardRolePaths } from '@/lib/dashboardRoles'
 
 function ChairpersonHome() {
   return (
-    <div className="mx-auto max-w-[1400px] py-6">
+    <div className="mx-auto max-w-[1400px] pb-6">
       <div className="mb-4">
         <h1 className="text-[28px] font-bold leading-9 tracking-tight text-gray-900">Chairperson dashboard</h1>
         <p className="mt-1 text-[11px] text-gray-500">
