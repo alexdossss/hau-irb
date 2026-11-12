@@ -132,8 +132,8 @@ function ExternalStatus() {
   const details = application ? statusDetails[application.status] : null
 
   return (
-    <main className="grid min-h-screen min-w-5xl grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
-      <section className="flex flex-col items-center bg-[#4A0F1B] px-12 pt-10.5 text-left text-white">
+    <main className="grid min-h-screen grid-cols-1 md:min-w-5xl md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
+      <section className="flex flex-col items-center bg-[#4A0F1B] px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
         <div className="w-full max-w-81">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d4a31b] text-[#4d101c]">
@@ -145,7 +145,7 @@ function ExternalStatus() {
             </span>
           </a>
 
-          <div className="mt-13.5">
+          <div className="mt-13.5 hidden md:block">
             <h1 className="text-3xl font-bold leading-tight tracking-tight">Check your External sign-up</h1>
             <p className="mt-4 text-sm leading-normal text-white/75">
               Use the email you signed up with and the status code we emailed to you.
@@ -168,7 +168,7 @@ function ExternalStatus() {
         </div>
       </section>
 
-      <section className="flex justify-center bg-white px-12 py-10">
+      <section className="flex justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">Sign-up status</h2>
           <p className="mt-2 text-sm leading-5 text-slate-500">
@@ -256,20 +256,20 @@ function ExternalStatus() {
               )}
 
               {!editing && (
-                <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                  <dt className="text-slate-500">Name</dt>
+                <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2">
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Name</dt>
                   <dd className="text-slate-800">{application.fullName}</dd>
-                  <dt className="text-slate-500">Institution</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Institution</dt>
                   <dd className="text-slate-800">{application.institution}</dd>
-                  <dt className="text-slate-500">Contact number</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Contact number</dt>
                   <dd className="text-slate-800">{application.contactNumber ?? 'Not given'}</dd>
-                  <dt className="text-slate-500">Control Number</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Control Number</dt>
                   <dd className="text-slate-800">{application.controlNumber}</dd>
-                  <dt className="text-slate-500">MOA scan</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">MOA scan</dt>
                   <dd className="text-slate-800">{application.moaFileName ?? 'Not uploaded'}</dd>
-                  <dt className="text-slate-500">Attempt</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Attempt</dt>
                   <dd className="text-slate-800">{application.attemptNumber}</dd>
-                  <dt className="text-slate-500">Last updated</dt>
+                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Last updated</dt>
                   <dd className="text-slate-800">{formatDateTime(application.updatedAt)}</dd>
                 </dl>
               )}
@@ -328,7 +328,7 @@ function ExternalStatus() {
                       : 'Leave empty to keep your current upload. PDF, JPG or PNG, up to 10 MB.'}
                   </p>
 
-                  <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
                       <label htmlFor="edit-password" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
                         New password

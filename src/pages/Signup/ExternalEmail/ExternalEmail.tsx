@@ -73,8 +73,8 @@ function ExternalEmail() {
   }
 
   return (
-    <main className="grid min-h-screen min-w-5xl grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
-      <section className="flex flex-col items-center bg-[#4A0F1B] px-12 pt-10.5 text-left text-white">
+    <main className="grid min-h-screen grid-cols-1 md:min-w-5xl md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
+      <section className="flex flex-col items-center bg-[#4A0F1B] px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
         <div className="w-full max-w-81">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d4a31b] text-[#4d101c]">
@@ -86,7 +86,7 @@ function ExternalEmail() {
             </span>
           </a>
 
-          <div className="mt-13.5">
+          <div className="mt-13.5 hidden md:block">
             <h1 className="text-3xl font-bold leading-tight tracking-tight">
               Sign up as an External applicant
             </h1>
@@ -111,7 +111,7 @@ function ExternalEmail() {
         </div>
       </section>
 
-      <section className="flex justify-center bg-white px-12 py-10">
+      <section className="flex justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">External sign-up</h2>
           <p className="mt-2 text-sm leading-5 text-slate-500">
@@ -263,7 +263,7 @@ function ExternalEmail() {
             </div>
             <p className="mt-1 text-xs leading-4 text-slate-500">PDF, JPG or PNG, up to 10 MB</p>
 
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="password" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
                   Password <span className="text-[#921f32]">*</span>

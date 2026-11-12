@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Icon } from '@iconify-icon/react'
+import { Notice } from '@/components/FormStates'
 import { openProtocolFile } from './protocolFiles'
 import { documentLabels, formatDate, formatDateTime, latestVersion, multiFileTypes, type DocumentVersion, type DocumentWithVersions } from './protocolText'
 
 function VersionLine({ version, onError }: { version: DocumentVersion; onError: (message: string) => void }) {
   return (
-    <div className="flex items-center justify-between gap-4 text-sm">
-      <div className="min-w-0">
-        <p className="truncate text-slate-800">
+    <div className="flex flex-col items-start gap-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <div className="min-w-0 max-w-full">
+        <p className="break-all text-slate-800 sm:truncate sm:break-normal">
           Upload {version.version_number}: {version.file_name}
         </p>
         <p className="text-xs text-slate-500">
@@ -39,9 +40,7 @@ function DocumentsList({ documents }: { documents: DocumentWithVersions[] }) {
 
   return (
     <div className="space-y-3">
-      {errorMessage && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage}</p>
-      )}
+      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {documents.map((document) => {
         const latest = latestVersion(document)
         const older = [...document.document_versions].sort((left, right) => right.version_number - left.version_number).slice(1)

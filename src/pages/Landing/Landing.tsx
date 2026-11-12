@@ -140,9 +140,9 @@ const postApprovalForms = [
 
 function Landing() {
   return (
-    <main className="min-w-5xl bg-white font-sans text-slate-900">
-      <header className="h-19 border-b border-slate-100 bg-white">
-        <div className="mx-auto flex h-full max-w-298.5 items-center justify-between px-6">
+    <main className="bg-white md:min-w-5xl font-sans text-slate-900">
+      <header className="border-b py-3 md:h-19 md:py-0 border-slate-100 bg-white">
+        <div className="mx-auto flex h-full max-w-298.5 items-center justify-between gap-3 px-4 md:px-6">
           <a href="#top" className="flex items-center gap-3" aria-label="HAU-IRB home">
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#921f32] text-white">
               <Icon noobserver icon="mdi:shield-check" className="text-2xl" />
@@ -152,7 +152,7 @@ function Landing() {
               <span className="text-[10px] leading-3 text-slate-500">Ethics Review System</span>
             </span>
           </a>
-          <nav className="flex items-center gap-8 text-[13px] font-medium text-slate-700">
+          <nav className="hidden items-center gap-8 text-[13px] lg:flex font-medium text-slate-700">
             <a className="transition-colors hover:text-[#921f32]" href="#requirements">Requirements</a>
             <a className="transition-colors hover:text-[#921f32]" href="#how-to-submit">How to submit</a>
             <a className="transition-colors hover:text-[#921f32]" href="#review-types">Review types</a>
@@ -160,11 +160,11 @@ function Landing() {
             <a className="transition-colors hover:text-[#921f32]" href="#forms">Forms</a>
             <a className="transition-colors hover:text-[#921f32]" href="/signup/status">Check External sign-up</a>
           </nav>
-          <div className="flex items-center gap-3">
-            <a href="/signin" className="rounded-lg border border-slate-300 px-4 py-2 text-[13px] font-semibold text-slate-800 transition-colors hover:bg-slate-50">
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <a href="/signin" className="rounded-lg border border-slate-300 px-3 py-2 text-[13px] font-semibold text-slate-800 md:px-4 transition-colors hover:bg-slate-50">
               Sign in
             </a>
-            <a href="/signup/registered-email" className="rounded-lg bg-[#921f32] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#781827]">
+            <a href="/signup/registered-email" className="rounded-lg bg-[#921f32] px-3 py-2 text-[13px] font-semibold text-white md:px-4 transition-colors hover:bg-[#781827]">
               Create account
             </a>
           </div>
@@ -172,18 +172,18 @@ function Landing() {
       </header>
 
       <section id="top" className="bg-[#4d101c] text-white">
-        <div className="mx-auto grid max-w-298.5 grid-cols-[1.25fr_0.9fr] items-center gap-16 px-6 py-19">
+        <div className="mx-auto grid max-w-298.5 grid-cols-1 items-center gap-8 px-4 py-10 md:grid-cols-[1.25fr_0.9fr] md:gap-16 md:px-6 md:py-19">
           <div>
             <p className="mb-5 inline-flex rounded-full bg-[#fff4d6] px-3 py-1 text-[11px] font-medium text-[#75531b]">
               Holy Angel University Institutional Review Board
             </p>
-            <h1 className="max-w-165 text-[42px] font-bold leading-[1.16] tracking-tight">
+            <h1 className="max-w-165 text-3xl md:text-[42px] font-bold leading-[1.16] tracking-tight">
               Submit your research for ethics review online
             </h1>
             <p className="mt-6 max-w-162.5 text-base leading-6 text-white/90">
               Upload the required HAU-IRB files, follow your protocol through review and decision, and submit your post-approval reports in one place.
             </p>
-            <div className="mt-6 flex items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <a href="/signup/registered-email" className="rounded-lg bg-[#d4a31b] px-5 py-3 text-sm font-semibold text-[#291912] transition-colors hover:bg-[#e4b42d]">
                 Create an account
               </a>
@@ -191,7 +191,7 @@ function Landing() {
                 Sign in
               </a>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-xs text-[#d5a720]">
+            <p className="mt-6 flex items-start gap-2 text-xs text-[#d5a720]">
               <Icon noobserver icon="mdi:card-account-details-outline" className="text-base" />
               For users outside HAU with an approved MOA? Sign up with your Control Number.
             </p>
@@ -224,13 +224,13 @@ function Landing() {
         </div>
       </section>
 
-      <section className="border-b border-slate-100 bg-white py-16">
-        <div className="mx-auto max-w-298.5 px-6">
+      <section className="border-b border-slate-100 bg-white py-10 md:py-16">
+        <div className="mx-auto max-w-298.5 px-4 md:px-6">
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight">Who can submit</h2>
             <p className="mt-1 text-[13px] text-slate-500">The HAU-IRB reviews research involving human participants</p>
           </div>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {submitterGroups.map((group) => (
               <article key={group.title} className="rounded-xl border border-slate-200 p-6">
                 <div className="mb-4 flex items-center gap-3">
@@ -253,13 +253,13 @@ function Landing() {
         </div>
       </section>
 
-      <section id="how-to-submit" className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-298.5 px-6">
+      <section id="how-to-submit" className="bg-slate-50 py-10 md:py-16">
+        <div className="mx-auto max-w-298.5 px-4 md:px-6">
           <div className="mb-7">
             <h2 className="text-xl font-bold tracking-tight">How to submit</h2>
             <p className="mt-1 text-[13px] text-slate-500">Submission is done by uploading the required files</p>
           </div>
-          <div className="grid grid-cols-3 gap-x-10 gap-y-7">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-7 md:grid-cols-3">
             {submissionSteps.map((step) => (
               <article key={step.number} className="flex items-start gap-4">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#f3d9dd] bg-[#fbf0f1] text-sm font-semibold text-[#9a1c30]">
@@ -275,12 +275,12 @@ function Landing() {
         </div>
       </section>
 
-      <section id="requirements" className="bg-white py-16">
-        <div className="mx-auto max-w-298.5 px-6">
+      <section id="requirements" className="bg-white py-10 md:py-16">
+        <div className="mx-auto max-w-298.5 px-4 md:px-6">
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight">Required files</h2>
           </div>
-          <div className="grid grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <article className="rounded-xl border border-slate-200 p-6">
               <h3 className="text-[15px] font-bold">Basic documents</h3>
               <p className="mt-1 text-[13px] text-slate-500">Required for every protocol</p>
@@ -318,13 +318,13 @@ function Landing() {
         </div>
       </section>
 
-      <section id="review-types" className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-298.5 px-6">
+      <section id="review-types" className="bg-slate-50 py-10 md:py-16">
+        <div className="mx-auto max-w-298.5 px-4 md:px-6">
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight">Review types and timelines</h2>
             <p className="mt-1 text-[13px] text-slate-500">Counted from the date the IRB Secretariat confirms a complete submission</p>
           </div>
-          <div className="grid grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {reviewTypes.map((type) => (
               <article key={type.title} className={`rounded-xl border bg-white p-6 ${type.title === 'Expedited' ? 'border-blue-200' : type.title === 'Full Board' ? 'border-violet-200' : 'border-slate-200'}`}>
                 <div className="flex items-center gap-3">
@@ -349,13 +349,13 @@ function Landing() {
         </div>
       </section>
 
-      <section id="after-approval" className="bg-white py-16">
-        <div className="mx-auto max-w-298.5 px-6">
+      <section id="after-approval" className="bg-white py-10 md:py-16">
+        <div className="mx-auto max-w-298.5 px-4 md:px-6">
           <div className="mb-6">
             <h2 className="text-xl font-bold tracking-tight">After approval</h2>
             <p className="mt-1 text-[13px] text-slate-500">Data collection may take place only within the approved period</p>
           </div>
-          <div className="grid grid-cols-[0.8fr_1.2fr] items-start gap-6">
+          <div className="grid grid-cols-1 items-start gap-6 md:grid-cols-[0.8fr_1.2fr]">
             <article className="rounded-xl border border-slate-200 p-6">
               <div className="flex items-center gap-3">
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#fbf0f1] text-[#a41e33]">
@@ -418,7 +418,7 @@ function Landing() {
       </section>
 
       <footer className="bg-[#4d101c] py-8 text-white">
-        <div className="mx-auto flex max-w-298.5 items-center justify-between px-6">
+        <div className="mx-auto flex max-w-298.5 flex-col items-start gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-6">
           <a href="#top" className="flex items-center gap-3" aria-label="HAU-IRB home">
             <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#d4a31b] text-[#4d101c]">
               <Icon noobserver icon="mdi:shield-check" className="text-[23px]" />
@@ -428,7 +428,7 @@ function Landing() {
               <span className="text-[10px] leading-3 text-white/70">Ethics Review System</span>
             </span>
           </a>
-          <p className="max-w-122.5 text-right text-[11px] leading-4 text-white/70">
+          <p className="max-w-122.5 text-left text-[11px] md:text-right leading-4 text-white/70">
             HAU Institutional Review Board, 4th Floor, San Francisco de Javier Building
             <br />
             1 Holy Angel Avenue, Santo Rosario, Angeles City 2009 · irb@hau.edu.ph

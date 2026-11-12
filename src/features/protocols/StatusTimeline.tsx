@@ -11,14 +11,14 @@ function StatusTimeline({ status, history }: StatusTimelineProps) {
 
   return (
     <div>
-      <ol className="grid grid-cols-7 gap-2">
+      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-7 sm:gap-2">
         {figmaStages.map((stage, index) => {
           const done = currentStage > index
           const current = currentStage === index
           return (
-            <li key={stage.label} className="flex flex-col items-center text-center">
+            <li key={stage.label} aria-current={current ? 'step' : undefined} className="flex items-center gap-3 text-left sm:flex-col sm:gap-0 sm:text-center">
               <span
-                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-bold ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${
                   done
                     ? 'border-[#921f32] bg-[#921f32] text-white'
                     : current
@@ -28,7 +28,7 @@ function StatusTimeline({ status, history }: StatusTimelineProps) {
               >
                 {done ? <Icon noobserver icon="mdi:check" className="text-base" /> : index + 1}
               </span>
-              <span className={`mt-2 text-xs leading-4 ${current ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{stage.label}</span>
+              <span className={`text-sm leading-4 sm:mt-2 sm:text-xs ${current ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>{stage.label}</span>
             </li>
           )
         })}

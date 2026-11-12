@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { EmptyState, LoadingState, Notice } from '@/components/FormStates'
+import ResponsiveTable, { type TableColumn } from '@/components/ResponsiveTable'
 import StatusBadge from '@/features/protocols/StatusBadge'
 import { formatDateTime, type ProtocolStatus } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
@@ -23,6 +25,61 @@ type LogbookRow = {
 
 const completenessPath = `${dashboardRolePaths['irb-secretariat']}/completeness`
 
+const queueColumns: TableColumn<QueueRow>[] = [
+  {
+    key: 'title',
+    header: 'Study title',
+    className: 'max-w-md font-semibold text-slate-800',
+    cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+  },
+  {
+    key: 'proponent',
+    header: 'Proponent',
+    className: 'text-slate-700',
+    cell: (row) => (
+      <>
+        {row.proponent?.full_name ?? 'Unknown'}
+        <span className="block break-all text-xs text-slate-500">{row.proponent?.email}</span>
+      </>
+    ),
+  },
+  { key: 'submitted', header: 'Submitted', className: 'text-slate-600', cell: (row) => formatDateTime(row.submitted_at) },
+  { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
+  {
+    key: 'action',
+    header: 'Action',
+    align: 'right',
+    mobileLabel: false,
+    cell: (row) => (
+      <Link
+        to={`${completenessPath}/${row.id}`}
+        className="inline-flex w-full justify-center rounded-md bg-[#921f32] px-3 py-2 text-sm font-semibold text-white hover:bg-[#781827] md:w-auto"
+      >
+        Verify completeness
+      </Link>
+    ),
+  },
+]
+
+const logbookColumns: TableColumn<LogbookRow>[] = [
+  {
+    key: 'code',
+    header: 'Code',
+    className: 'font-semibold text-slate-800',
+    cell: (row) => (row.protocol ? <Link to={`${completenessPath}/${row.protocol.id}`} className="hover:underline">{row.protocol.protocol_code}</Link> : '—'),
+  },
+  {
+    key: 'title',
+    header: 'Study title',
+    className: 'max-w-md text-slate-800',
+    cell: (row) => <span className="md:block md:truncate">{row.protocol?.study_title}</span>,
+  },
+  { key: 'proponent', header: 'Proponent', className: 'text-slate-700', cell: (row) => row.protocol?.proponent?.full_name ?? 'Unknown' },
+  { key: 'received', header: 'Date of submission', className: 'text-slate-600', cell: (row) => formatDateTime(row.received_at) },
+  { key: 'receiver', header: 'Received by', className: 'text-slate-700', cell: (row) => row.receiver?.full_name ?? 'Unknown' },
+  { key: 'entry', header: 'Entry', className: 'text-slate-600', cell: (row) => <span className="capitalize">{row.entry_type}</span> },
+]
+
 function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
   const [queue, setQueue] = useState<QueueRow[]>([])
   const [logbook, setLogbook] = useState<LogbookRow[]>([])
@@ -31,6 +88,8 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
 
   const load = useCallback(async () => {
     const client = requireSupabaseClient()
+    setLoading(true)
+    setErrorMessage(null)
     try {
       const [queueResult, logbookResult] = await Promise.all([
         client
@@ -64,94 +123,39 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
       <header>
-        <h1 className="text-3xl font-bold text-slate-900">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
-        <p className="mt-2 text-base text-slate-600">
+        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
+        <p className="mt-2 text-sm text-slate-600 sm:text-base">
           {showLogbook
             ? 'Submissions waiting for the completeness check, and the logbook of protocols already coded.'
             : 'Open a submission to check its files, then confirm it as complete or return it to the PI.'}
         </p>
       </header>
 
-      {errorMessage && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>
-      )}
+      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex items-center justify-between px-6 pt-5">
-          <h2 className="text-xl font-semibold text-slate-900">Waiting for completeness check</h2>
-          <button type="button" onClick={() => void load()} disabled={loading} className="text-sm font-semibold text-[#921f32] hover:underline disabled:opacity-60">
+        <div className="flex items-center justify-between gap-4 px-4 pt-5 sm:px-6">
+          <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">Waiting for completeness check</h2>
+          <button type="button" onClick={() => void load()} disabled={loading} className="shrink-0 text-sm font-semibold text-[#921f32] hover:underline disabled:opacity-60">
             Refresh
           </button>
         </div>
         {loading ? (
-          <p className="p-6 text-sm text-slate-600">Loading submissions…</p>
+          <LoadingState label="Loading submissions…" />
         ) : queue.length === 0 ? (
-          <p className="p-6 text-sm text-slate-600">No submissions are waiting.</p>
+          <EmptyState title="No submissions are waiting." description="New submissions appear here as soon as a PI submits them." />
         ) : (
-          <table className="mt-3 w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-              <tr>
-                <th className="px-6 py-3 font-semibold">Study title</th>
-                <th className="px-6 py-3 font-semibold">Proponent</th>
-                <th className="px-6 py-3 font-semibold">Submitted</th>
-                <th className="px-6 py-3 font-semibold">Status</th>
-                <th className="px-6 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {queue.map((row) => (
-                <tr key={row.id}>
-                  <td className="max-w-md truncate px-6 py-4 font-semibold text-slate-800">{row.study_title}</td>
-                  <td className="px-6 py-4 text-slate-700">
-                    {row.proponent?.full_name ?? 'Unknown'}
-                    <span className="block text-xs text-slate-500">{row.proponent?.email}</span>
-                  </td>
-                  <td className="px-6 py-4 text-slate-600">{formatDateTime(row.submitted_at)}</td>
-                  <td className="px-6 py-4"><StatusBadge status={row.status} /></td>
-                  <td className="px-6 py-4 text-right">
-                    <Link to={`${completenessPath}/${row.id}`} className="rounded-md bg-[#921f32] px-3 py-2 text-sm font-semibold text-white hover:bg-[#781827]">
-                      Verify completeness
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ResponsiveTable label="Submissions waiting for completeness check" className="mt-3" rows={queue} rowKey={(row) => row.id} columns={queueColumns} />
         )}
       </section>
 
-      {showLogbook && (
+      {showLogbook && !loading && (
         <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h2 className="px-6 pt-5 text-xl font-semibold text-slate-900">Logbook</h2>
+          <h2 className="px-4 pt-5 text-lg font-semibold text-slate-900 sm:px-6 sm:text-xl">Logbook</h2>
           {logbook.length === 0 ? (
-            <p className="p-6 text-sm text-slate-600">No protocols have been logged yet.</p>
+            <EmptyState title="No protocols have been logged yet." />
           ) : (
-            <table className="mt-3 w-full text-left text-sm">
-              <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
-                <tr>
-                  <th className="px-6 py-3 font-semibold">Code</th>
-                  <th className="px-6 py-3 font-semibold">Study title</th>
-                  <th className="px-6 py-3 font-semibold">Proponent</th>
-                  <th className="px-6 py-3 font-semibold">Date of submission</th>
-                  <th className="px-6 py-3 font-semibold">Received by</th>
-                  <th className="px-6 py-3 font-semibold">Entry</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {logbook.map((row) => (
-                  <tr key={row.id}>
-                    <td className="px-6 py-4 font-semibold text-slate-800">
-                      {row.protocol ? <Link to={`${completenessPath}/${row.protocol.id}`} className="hover:underline">{row.protocol.protocol_code}</Link> : '—'}
-                    </td>
-                    <td className="max-w-md truncate px-6 py-4 text-slate-800">{row.protocol?.study_title}</td>
-                    <td className="px-6 py-4 text-slate-700">{row.protocol?.proponent?.full_name ?? 'Unknown'}</td>
-                    <td className="px-6 py-4 text-slate-600">{formatDateTime(row.received_at)}</td>
-                    <td className="px-6 py-4 text-slate-700">{row.receiver?.full_name ?? 'Unknown'}</td>
-                    <td className="px-6 py-4 capitalize text-slate-600">{row.entry_type}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <ResponsiveTable label="Logbook" className="mt-3" rows={logbook} rowKey={(row) => row.id} columns={logbookColumns} />
           )}
         </section>
       )}

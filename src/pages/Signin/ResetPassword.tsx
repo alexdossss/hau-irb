@@ -92,8 +92,8 @@ function ResetPassword() {
   }
 
   return (
-    <main className="flex min-h-screen min-w-5xl items-center justify-center bg-slate-50 px-10 py-12 font-sans text-slate-900">
-      <section className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-10 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8 md:min-w-5xl md:px-10 md:py-12 font-sans text-slate-900">
+      <section className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-10">
         <Link to="/signin" className="inline-flex items-center gap-2 text-sm font-semibold text-[#921f32] hover:underline">
           <Icon noobserver icon="mdi:arrow-left" className="text-lg" />
           Back to sign in

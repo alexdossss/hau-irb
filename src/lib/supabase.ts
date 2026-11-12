@@ -3,9 +3,15 @@ import type { Database } from './supabase.types'
 
 let client: SupabaseClient<Database> | null = null
 
+export function getSupabaseConfig() {
+  return {
+    url: import.meta.env.VITE_SUPABASE_URL as string | undefined,
+    anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
+  }
+}
+
 export function getSupabaseClient() {
-  const url = import.meta.env.VITE_SUPABASE_URL
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  const { url, anonKey } = getSupabaseConfig()
 
   if (!url || !anonKey) {
     return null
