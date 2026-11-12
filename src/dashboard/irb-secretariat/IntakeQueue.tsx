@@ -136,7 +136,7 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-4 px-4 pt-5 sm:px-6">
           <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Waiting for completeness check</h2>
-          <button type="button" onClick={() => void load()} disabled={loading} className="shrink-0 text-sm font-semibold text-brand hover:underline disabled:opacity-60">
+          <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-brand hover:underline disabled:opacity-60 xl:min-h-0">
             Refresh
           </button>
         </div>

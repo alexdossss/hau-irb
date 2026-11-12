@@ -22,7 +22,7 @@ function VersionLine({ version, onError }: { version: DocumentVersion; onError: 
       <button
         type="button"
         onClick={() => void openProtocolFile(version.file_path).catch((error: unknown) => onError(error instanceof Error ? error.message : 'Unable to open the file.'))}
-        className="shrink-0 rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+        className="inline-flex min-h-10 shrink-0 items-center rounded-md border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 xl:min-h-0"
       >
         Open
       </button>
@@ -58,7 +58,7 @@ function DocumentsList({ documents }: { documents: DocumentWithVersions[] }) {
                   <button
                     type="button"
                     onClick={() => setExpanded(expanded === document.id ? null : document.id)}
-                    className="mt-2 text-xs font-semibold text-brand hover:underline"
+                    className="mt-2 inline-flex min-h-10 items-center text-xs font-semibold text-brand hover:underline xl:min-h-0"
                   >
                     {expanded === document.id ? 'Hide earlier uploads' : `Show ${older.length} earlier upload${older.length > 1 ? 's' : ''}`}
                   </button>
