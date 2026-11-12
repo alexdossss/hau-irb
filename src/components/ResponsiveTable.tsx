@@ -24,7 +24,7 @@ function ResponsiveTable<T>({ rows, columns, rowKey, label, className = '' }: Re
         <thead className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
           <tr>
             {columns.map((column) => (
-              <th key={column.key} scope="col" className={`px-6 py-3 font-semibold ${column.align === 'right' ? 'text-right' : ''}`}>
+              <th key={column.key} scope="col" className={`px-4 py-3 font-semibold lg:px-6 ${column.align === 'right' ? 'text-right' : ''}`}>
                 {column.header}
               </th>
             ))}
@@ -34,7 +34,7 @@ function ResponsiveTable<T>({ rows, columns, rowKey, label, className = '' }: Re
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((column) => (
-                <td key={column.key} className={`px-6 py-4 ${column.align === 'right' ? 'text-right' : ''} ${column.className ?? ''}`}>
+                <td key={column.key} className={`px-4 py-4 lg:px-6 ${column.align === 'right' ? 'text-right' : ''} ${column.className ?? ''}`}>
                   {column.cell(row)}
                 </td>
               ))}

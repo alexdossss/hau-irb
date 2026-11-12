@@ -75,7 +75,7 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
         return (
           <Link
             to={editable ? `${basePath}/new-protocol/${protocol.id}` : `${basePath}/my-protocols/${protocol.id}`}
-            className="inline-flex w-full justify-center rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 md:w-auto"
+            className="inline-flex min-h-10 w-full items-center justify-center whitespace-nowrap rounded-md border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 md:w-auto xl:min-h-0"
           >
             {editable ? 'Continue' : 'View status'}
           </Link>
