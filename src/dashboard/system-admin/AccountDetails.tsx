@@ -70,7 +70,7 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
 
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
-      <Link to={userAccountsPath} className="inline-flex items-center gap-2 text-sm font-semibold text-[#921f32] hover:underline">
+      <Link to={userAccountsPath} className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
         <Icon noobserver icon="mdi:arrow-left" className="text-lg" />
         Back to user accounts
       </Link>
@@ -83,60 +83,60 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
       )}
 
       {loading ? (
-        <p className="text-sm text-slate-600">Loading account…</p>
+        <p className="text-sm text-gray-600">Loading account…</p>
       ) : !profile ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h1 className="text-xl font-semibold text-slate-900">Account not found</h1>
-          <p className="mt-2 text-sm text-slate-600">No account uses the Public Account ID {publicAccountId}.</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <h1 className="text-xl font-semibold text-gray-900">Account not found</h1>
+          <p className="mt-2 text-sm text-gray-600">No account uses the Public Account ID {publicAccountId}.</p>
         </div>
       ) : (
         <>
           <header>
-            <h1 className="text-3xl font-bold text-slate-900">{profile.full_name}</h1>
-            <p className="mt-2 text-base text-slate-600">{profile.public_account_id}</p>
+            <h1 className="text-3xl font-bold text-gray-900">{profile.full_name}</h1>
+            <p className="mt-2 text-base text-gray-600">{profile.public_account_id}</p>
           </header>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-slate-900">Account details</h2>
+          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <h2 className="text-xl font-semibold text-gray-900">Account details</h2>
             <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
               <div>
-                <dt className="font-medium text-slate-500">Public Account ID</dt>
-                <dd className="mt-1 text-slate-900">{profile.public_account_id}</dd>
+                <dt className="font-medium text-gray-500">Public Account ID</dt>
+                <dd className="mt-1 text-gray-900">{profile.public_account_id}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-500">Email</dt>
-                <dd className="mt-1 text-slate-900">{profile.email}</dd>
+                <dt className="font-medium text-gray-500">Email</dt>
+                <dd className="mt-1 text-gray-900">{profile.email}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-500">Contact number</dt>
-                <dd className="mt-1 text-slate-900">{profile.contact_number ?? 'Not provided'}</dd>
+                <dt className="font-medium text-gray-500">Contact number</dt>
+                <dd className="mt-1 text-gray-900">{profile.contact_number ?? 'Not provided'}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-500">Account status</dt>
-                <dd className="mt-1 capitalize text-slate-900">{profile.account_status}</dd>
+                <dt className="font-medium text-gray-500">Account status</dt>
+                <dd className="mt-1 capitalize text-gray-900">{profile.account_status}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-500">Created</dt>
-                <dd className="mt-1 text-slate-900">{new Date(profile.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}</dd>
+                <dt className="font-medium text-gray-500">Created</dt>
+                <dd className="mt-1 text-gray-900">{new Date(profile.created_at).toLocaleDateString('en-PH', { dateStyle: 'long' })}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-500">Dashboard roles</dt>
-                <dd className="mt-1 text-slate-900">{roles.map((role) => dashboardRoleLabels[role]).join(', ')}</dd>
+                <dt className="font-medium text-gray-500">Dashboard roles</dt>
+                <dd className="mt-1 text-gray-900">{roles.map((role) => dashboardRoleLabels[role]).join(', ')}</dd>
               </div>
             </dl>
           </section>
 
           {!isExternal && (
-            <form onSubmit={(event) => void saveDepartment(event)} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-900">Department</h2>
+            <form onSubmit={(event) => void saveDepartment(event)} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-gray-900">Department</h2>
               <div className="mt-5 flex items-end gap-3">
-                <label className="min-w-0 flex-1 text-sm font-medium text-slate-700">
+                <label className="min-w-0 flex-1 text-sm font-medium text-gray-700">
                   School or program
                   <select
                     required
                     value={departmentDraft}
                     onChange={(event) => setDepartmentDraft(event.target.value)}
-                    className="mt-1.5 h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15"
+                    className="mt-1.5 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
                   >
                     <option value="" disabled>Select a department</option>
                     {departments.map((department) => (
@@ -147,7 +147,7 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
                 <button
                   type="submit"
                   disabled={submitting || departmentDraft === (profile.institutional_affiliation ?? '')}
-                  className="h-11 shrink-0 rounded-md bg-[#921f32] px-5 text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-11 shrink-0 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Save department
                 </button>

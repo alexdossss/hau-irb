@@ -47,9 +47,9 @@ const statusDetails: Record<ApplicationStatus, { label: string; icon: string; to
   },
 }
 
-const fieldClass = 'flex h-11 items-center gap-2.5 rounded-md border border-slate-300 px-3.5 focus-within:border-[#921f32] focus-within:ring-2 focus-within:ring-[#921f32]/15'
-const inputClass = 'h-full min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none'
-const labelClass = 'mb-1 mt-3 block text-sm font-medium leading-5 text-slate-600'
+const fieldClass = 'flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15'
+const inputClass = 'h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none'
+const labelClass = 'mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600'
 
 async function callExternalApplication<T>(body: FormData | Record<string, unknown>) {
   const client = requireSupabaseClient()
@@ -132,11 +132,11 @@ function ExternalStatus() {
   const details = application ? statusDetails[application.status] : null
 
   return (
-    <main className="grid min-h-screen grid-cols-1 md:min-w-5xl md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-slate-900">
-      <section className="flex flex-col items-center bg-[#4A0F1B] px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
+    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
+      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
         <div className="w-full max-w-81">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d4a31b] text-[#4d101c]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-sidebar">
               <Icon noobserver icon="mdi:shield-check" className="text-xl" />
             </span>
             <span className="flex flex-col">
@@ -152,15 +152,15 @@ function ExternalStatus() {
             </p>
             <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80">
               <li className="flex items-start gap-2">
-                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-[#d4a31b]" />
+                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
                 <span>Your status code stays the same. Use "Email my code again" if you lost it.</span>
               </li>
               <li className="flex items-start gap-2">
-                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-[#d4a31b]" />
+                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
                 <span>You can edit your application while it is submitted, and update it after a rejection.</span>
               </li>
               <li className="flex items-start gap-2">
-                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-[#d4a31b]" />
+                <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
                 <span>Once the review starts, your application can no longer be edited.</span>
               </li>
             </ul>
@@ -168,10 +168,10 @@ function ExternalStatus() {
         </div>
       </section>
 
-      <section className="flex justify-center bg-white px-6 py-8 md:px-12 md:py-10">
+      <section className="flex min-w-0 justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">Sign-up status</h2>
-          <p className="mt-2 text-sm leading-5 text-slate-500">
+          <p className="mt-2 text-sm leading-5 text-gray-500">
             Enter your email and status code to see where your application is.
           </p>
 
@@ -188,11 +188,11 @@ function ExternalStatus() {
 
           {!application && (
             <form className="mt-4" onSubmit={handleLookup}>
-              <label htmlFor="status-email" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
-                Email address <span className="text-[#921f32]">*</span>
+              <label htmlFor="status-email" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+                Email address <span className="text-brand">*</span>
               </label>
               <div className={fieldClass}>
-                <Icon noobserver icon="mdi:email-outline" className="shrink-0 text-xl text-slate-500" />
+                <Icon noobserver icon="mdi:email-outline" className="shrink-0 text-xl text-gray-500" />
                 <input
                   id="status-email"
                   type="email"
@@ -205,10 +205,10 @@ function ExternalStatus() {
               </div>
 
               <label htmlFor="status-code" className={labelClass}>
-                Status code <span className="text-[#921f32]">*</span>
+                Status code <span className="text-brand">*</span>
               </label>
               <div className={fieldClass}>
-                <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-slate-500" />
+                <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-gray-500" />
                 <input
                   id="status-code"
                   type="text"
@@ -223,7 +223,7 @@ function ExternalStatus() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-4 h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
+                className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
               >
                 {submitting ? 'Checking…' : 'Check status'}
               </button>
@@ -231,7 +231,7 @@ function ExternalStatus() {
                 type="button"
                 disabled={submitting}
                 onClick={handleResend}
-                className="mt-2 h-11 w-full rounded-md border border-slate-300 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-wait disabled:opacity-70"
+                className="mt-2 h-11 w-full rounded-md border border-gray-300 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-wait disabled:opacity-70"
               >
                 Email my code again
               </button>
@@ -249,46 +249,46 @@ function ExternalStatus() {
               </div>
 
               {application.status === 'rejected' && application.rejectionMessage && (
-                <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Message from the System Administrator</p>
-                  <p className="mt-1 whitespace-pre-line text-sm leading-5 text-slate-800">{application.rejectionMessage}</p>
+                <div className="mt-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Message from the System Administrator</p>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-5 text-gray-800">{application.rejectionMessage}</p>
                 </div>
               )}
 
               {!editing && (
                 <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2">
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Name</dt>
-                  <dd className="text-slate-800">{application.fullName}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Institution</dt>
-                  <dd className="text-slate-800">{application.institution}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Contact number</dt>
-                  <dd className="text-slate-800">{application.contactNumber ?? 'Not given'}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Control Number</dt>
-                  <dd className="text-slate-800">{application.controlNumber}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">MOA scan</dt>
-                  <dd className="text-slate-800">{application.moaFileName ?? 'Not uploaded'}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Attempt</dt>
-                  <dd className="text-slate-800">{application.attemptNumber}</dd>
-                  <dt className="mt-2 text-slate-500 first:mt-0 sm:mt-0">Last updated</dt>
-                  <dd className="text-slate-800">{formatDateTime(application.updatedAt)}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Name</dt>
+                  <dd className="text-gray-800">{application.fullName}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Institution</dt>
+                  <dd className="text-gray-800">{application.institution}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Contact number</dt>
+                  <dd className="text-gray-800">{application.contactNumber ?? 'Not given'}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Control Number</dt>
+                  <dd className="text-gray-800">{application.controlNumber}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">MOA scan</dt>
+                  <dd className="text-gray-800">{application.moaFileName ?? 'Not uploaded'}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Attempt</dt>
+                  <dd className="text-gray-800">{application.attemptNumber}</dd>
+                  <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Last updated</dt>
+                  <dd className="text-gray-800">{formatDateTime(application.updatedAt)}</dd>
                 </dl>
               )}
 
               {editing && (
                 <form className="mt-2" onSubmit={handleUpdate}>
                   <label htmlFor="edit-full-name" className={labelClass}>
-                    Full name <span className="text-[#921f32]">*</span>
+                    Full name <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:account-outline" className="shrink-0 text-xl text-slate-500" />
+                    <Icon noobserver icon="mdi:account-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-full-name" name="fullName" type="text" required defaultValue={application.fullName} className={inputClass} />
                   </div>
 
                   <label htmlFor="edit-institution" className={labelClass}>
-                    Institution <span className="text-[#921f32]">*</span>
+                    Institution <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:domain" className="shrink-0 text-xl text-slate-500" />
+                    <Icon noobserver icon="mdi:domain" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-institution" name="institution" type="text" required defaultValue={application.institution} className={inputClass} />
                   </div>
 
@@ -296,33 +296,33 @@ function ExternalStatus() {
                     Contact number
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:phone-outline" className="shrink-0 text-xl text-slate-500" />
+                    <Icon noobserver icon="mdi:phone-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-contact-number" name="contactNumber" type="tel" defaultValue={application.contactNumber ?? ''} className={inputClass} />
                   </div>
 
                   <label htmlFor="edit-control-number" className={labelClass}>
-                    Control Number <span className="text-[#921f32]">*</span>
+                    Control Number <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-slate-500" />
+                    <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-control-number" name="controlNumber" type="text" required defaultValue={application.controlNumber} className={inputClass} />
                   </div>
 
                   <label htmlFor="edit-moa" className={labelClass}>
-                    Scanned copy of the signed MOA {application.status === 'rejected' && <span className="text-[#921f32]">*</span>}
+                    Scanned copy of the signed MOA {application.status === 'rejected' && <span className="text-brand">*</span>}
                   </label>
-                  <div className="flex h-11 items-center gap-2 rounded-md border border-slate-300 px-2 focus-within:border-[#921f32] focus-within:ring-2 focus-within:ring-[#921f32]/15">
-                    <Icon noobserver icon="mdi:file-upload-outline" className="shrink-0 text-xl text-slate-500" />
+                  <div className="flex h-11 items-center gap-2 rounded-md border border-gray-300 px-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+                    <Icon noobserver icon="mdi:file-upload-outline" className="shrink-0 text-xl text-gray-500" />
                     <input
                       id="edit-moa"
                       name="moa"
                       type="file"
                       accept=".pdf,.jpg,.jpeg,.png"
                       required={application.status === 'rejected'}
-                      className="min-w-0 flex-1 text-xs text-slate-700 file:mr-2 file:rounded file:border-0 file:bg-slate-100 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-slate-700"
+                      className="min-w-0 flex-1 text-xs text-gray-700 file:mr-2 file:rounded file:border-0 file:bg-gray-100 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-gray-700"
                     />
                   </div>
-                  <p className="mt-1 text-xs leading-4 text-slate-500">
+                  <p className="mt-1 text-xs leading-4 text-gray-500">
                     {application.status === 'rejected'
                       ? 'Upload the MOA again. PDF, JPG or PNG, up to 10 MB. Your earlier upload is kept as history.'
                       : 'Leave empty to keep your current upload. PDF, JPG or PNG, up to 10 MB.'}
@@ -330,30 +330,30 @@ function ExternalStatus() {
 
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="edit-password" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
+                      <label htmlFor="edit-password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
                         New password
                       </label>
                       <div className={fieldClass}>
-                        <Icon noobserver icon="mdi:lock-outline" className="shrink-0 text-xl text-slate-500" />
+                        <Icon noobserver icon="mdi:lock-outline" className="shrink-0 text-xl text-gray-500" />
                         <input id="edit-password" name="password" type="password" autoComplete="new-password" minLength={12} className={inputClass} />
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="edit-confirm-password" className="mb-1 block text-sm font-medium leading-5 text-slate-600">
+                      <label htmlFor="edit-confirm-password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
                         Confirm new password
                       </label>
                       <div className={fieldClass}>
-                        <Icon noobserver icon="mdi:lock-check-outline" className="shrink-0 text-xl text-slate-500" />
+                        <Icon noobserver icon="mdi:lock-check-outline" className="shrink-0 text-xl text-gray-500" />
                         <input id="edit-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={12} className={inputClass} />
                       </div>
                     </div>
                   </div>
-                  <p className="mt-1 text-xs leading-4 text-slate-500">Leave empty to keep your password. At least 12 characters.</p>
+                  <p className="mt-1 text-xs leading-4 text-gray-500">Leave empty to keep your password. At least 12 characters.</p>
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="mt-4 h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
+                    className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
                   >
                     {submitting ? 'Saving…' : application.status === 'rejected' ? 'Send application again' : 'Save changes'}
                   </button>
@@ -361,7 +361,7 @@ function ExternalStatus() {
                     type="button"
                     disabled={submitting}
                     onClick={() => setEditing(false)}
-                    className="mt-2 h-11 w-full rounded-md border border-slate-300 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    className="mt-2 h-11 w-full rounded-md border border-gray-300 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
                   >
                     Cancel
                   </button>
@@ -374,7 +374,7 @@ function ExternalStatus() {
                     <button
                       type="button"
                       onClick={() => setEditing(true)}
-                      className="h-11 w-full rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827]"
+                      className="h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
                     >
                       {application.status === 'rejected' ? 'Update and send again' : 'Edit application'}
                     </button>
@@ -382,7 +382,7 @@ function ExternalStatus() {
                   {application.status === 'accepted' && (
                     <Link
                       to="/signin"
-                      className="flex h-11 w-full items-center justify-center rounded-md bg-[#921f32] text-sm font-semibold text-white transition-colors hover:bg-[#781827]"
+                      className="flex h-11 w-full items-center justify-center rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
                     >
                       Sign in
                     </Link>
@@ -394,7 +394,7 @@ function ExternalStatus() {
                       setSuccessMessage(null)
                       setErrorMessage(null)
                     }}
-                    className="h-11 w-full rounded-md border border-slate-300 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                    className="h-11 w-full rounded-md border border-gray-300 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
                   >
                     Check another application
                   </button>
@@ -403,7 +403,7 @@ function ExternalStatus() {
             </div>
           )}
 
-          <p className="mt-4 text-center text-sm font-semibold text-[#921f32]">
+          <p className="mt-4 text-center text-sm font-semibold text-brand">
             No application yet?{' '}
             <a href="/signup/external-email" className="hover:underline">
               External sign-up

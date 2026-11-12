@@ -29,21 +29,21 @@ const queueColumns: TableColumn<QueueRow>[] = [
   {
     key: 'title',
     header: 'Study title',
-    className: 'max-w-md font-semibold text-slate-800',
+    className: 'max-w-md font-semibold text-gray-800',
     cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
   },
   {
     key: 'proponent',
     header: 'Proponent',
-    className: 'text-slate-700',
+    className: 'text-gray-700',
     cell: (row) => (
       <>
         {row.proponent?.full_name ?? 'Unknown'}
-        <span className="block break-all text-xs text-slate-500">{row.proponent?.email}</span>
+        <span className="block break-all text-xs text-gray-500">{row.proponent?.email}</span>
       </>
     ),
   },
-  { key: 'submitted', header: 'Submitted', className: 'text-slate-600', cell: (row) => formatDateTime(row.submitted_at) },
+  { key: 'submitted', header: 'Submitted', className: 'text-gray-600', cell: (row) => formatDateTime(row.submitted_at) },
   { key: 'status', header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },
   {
     key: 'action',
@@ -53,7 +53,7 @@ const queueColumns: TableColumn<QueueRow>[] = [
     cell: (row) => (
       <Link
         to={`${completenessPath}/${row.id}`}
-        className="inline-flex w-full justify-center rounded-md bg-[#921f32] px-3 py-2 text-sm font-semibold text-white hover:bg-[#781827] md:w-auto"
+        className="inline-flex w-full justify-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark md:w-auto"
       >
         Verify completeness
       </Link>
@@ -65,19 +65,19 @@ const logbookColumns: TableColumn<LogbookRow>[] = [
   {
     key: 'code',
     header: 'Code',
-    className: 'font-semibold text-slate-800',
+    className: 'font-semibold text-gray-800',
     cell: (row) => (row.protocol ? <Link to={`${completenessPath}/${row.protocol.id}`} className="hover:underline">{row.protocol.protocol_code}</Link> : '—'),
   },
   {
     key: 'title',
     header: 'Study title',
-    className: 'max-w-md text-slate-800',
+    className: 'max-w-md text-gray-800',
     cell: (row) => <span className="md:block md:truncate">{row.protocol?.study_title}</span>,
   },
-  { key: 'proponent', header: 'Proponent', className: 'text-slate-700', cell: (row) => row.protocol?.proponent?.full_name ?? 'Unknown' },
-  { key: 'received', header: 'Date of submission', className: 'text-slate-600', cell: (row) => formatDateTime(row.received_at) },
-  { key: 'receiver', header: 'Received by', className: 'text-slate-700', cell: (row) => row.receiver?.full_name ?? 'Unknown' },
-  { key: 'entry', header: 'Entry', className: 'text-slate-600', cell: (row) => <span className="capitalize">{row.entry_type}</span> },
+  { key: 'proponent', header: 'Proponent', className: 'text-gray-700', cell: (row) => row.protocol?.proponent?.full_name ?? 'Unknown' },
+  { key: 'received', header: 'Date of submission', className: 'text-gray-600', cell: (row) => formatDateTime(row.received_at) },
+  { key: 'receiver', header: 'Received by', className: 'text-gray-700', cell: (row) => row.receiver?.full_name ?? 'Unknown' },
+  { key: 'entry', header: 'Entry', className: 'text-gray-600', cell: (row) => <span className="capitalize">{row.entry_type}</span> },
 ]
 
 function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
@@ -123,8 +123,8 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
+        <p className="mt-2 text-sm text-gray-600 sm:text-base">
           {showLogbook
             ? 'Submissions waiting for the completeness check, and the logbook of protocols already coded.'
             : 'Open a submission to check its files, then confirm it as complete or return it to the PI.'}
@@ -133,10 +133,10 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-4 px-4 pt-5 sm:px-6">
-          <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">Waiting for completeness check</h2>
-          <button type="button" onClick={() => void load()} disabled={loading} className="shrink-0 text-sm font-semibold text-[#921f32] hover:underline disabled:opacity-60">
+          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Waiting for completeness check</h2>
+          <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-brand hover:underline disabled:opacity-60 xl:min-h-0">
             Refresh
           </button>
         </div>
@@ -150,8 +150,8 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
       </section>
 
       {showLogbook && !loading && (
-        <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
-          <h2 className="px-4 pt-5 text-lg font-semibold text-slate-900 sm:px-6 sm:text-xl">Logbook</h2>
+        <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
+          <h2 className="px-4 pt-5 text-lg font-semibold text-gray-900 sm:px-6 sm:text-xl">Logbook</h2>
           {logbook.length === 0 ? (
             <EmptyState title="No protocols have been logged yet." />
           ) : (

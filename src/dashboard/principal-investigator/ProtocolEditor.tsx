@@ -27,7 +27,7 @@ import type { ApplicantRole } from './MyProtocols'
 
 type Answers = Partial<Record<ScreeningCondition, boolean>>
 
-const inputClass = 'mt-1.5 w-full rounded-md border border-slate-300 px-3 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15'
+const inputClass = 'mt-1.5 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
 
 function StepHeader({ step }: { step: 1 | 2 | 3 }) {
   const steps = ['Study details and screening', 'Required files', 'Submitted']
@@ -41,13 +41,13 @@ function StepHeader({ step }: { step: 1 | 2 | 3 }) {
           <li key={label} aria-current={active ? 'step' : undefined} className="flex items-center gap-2 sm:gap-3">
             <span
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                done ? 'bg-[#921f32] text-white' : active ? 'border-2 border-[#921f32] text-[#921f32]' : 'border-2 border-slate-300 text-slate-400'
+                done ? 'bg-brand text-white' : active ? 'border-2 border-brand text-brand' : 'border-2 border-gray-300 text-gray-400'
               }`}
             >
               {done ? <Icon noobserver icon="mdi:check" /> : number}
             </span>
-            <span className={`text-sm ${active ? 'font-semibold text-slate-900' : 'hidden text-slate-500 sm:inline'}`}>{label}</span>
-            {number < steps.length && <span className="h-px w-6 bg-slate-300 sm:w-10" />}
+            <span className={`text-sm ${active ? 'font-semibold text-gray-900' : 'hidden text-gray-500 sm:inline'}`}>{label}</span>
+            {number < steps.length && <span className="h-px w-6 bg-gray-300 sm:w-10" />}
           </li>
         )
       })}
@@ -196,22 +196,22 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           <div className="flex items-start gap-3">
             <Icon noobserver icon="mdi:check-decagram" className="mt-0.5 shrink-0 text-3xl text-green-700" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">Submission received</h1>
-              <p className="mt-2 text-sm leading-6 text-slate-700">
+              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Submission received</h1>
+              <p className="mt-2 text-sm leading-6 text-gray-700">
                 "{protocol.study_title}" was submitted on {formatDateTime(protocol.submitted_at)}. The IRB Secretariat will check it for completeness. When it is complete, it is logged with a protocol code and you receive the Acknowledgment Letter. Review timelines start from that date.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <StatusBadge status={protocol.status} />
-                {protocol.protocol_code && <span className="text-sm font-semibold text-slate-800">Protocol code {protocol.protocol_code}</span>}
+                {protocol.protocol_code && <span className="text-sm font-semibold text-gray-800">Protocol code {protocol.protocol_code}</span>}
               </div>
             </div>
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to={`${basePath}/my-protocols/${protocol.id}`} className="rounded-md bg-[#921f32] px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#781827]">
+          <Link to={`${basePath}/my-protocols/${protocol.id}`} className="rounded-md bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark">
             View protocol status
           </Link>
-          <Link to={`${basePath}/my-protocols`} className="rounded-md border border-slate-300 px-5 py-2.5 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          <Link to={`${basePath}/my-protocols`} className="rounded-md border border-gray-300 px-5 py-2.5 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50">
             Back to my protocols
           </Link>
         </div>
@@ -228,8 +228,8 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   return (
     <section className="mx-auto max-w-[1100px] space-y-6 pb-10">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-3xl">{protocol ? protocol.study_title || 'Untitled draft' : 'New protocol'}</h1>
-        <p className="mt-2 text-sm text-slate-600 sm:text-base">Fill in the study details and screening questions, upload the required files, then submit.</p>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">{protocol ? protocol.study_title || 'Untitled draft' : 'New protocol'}</h1>
+        <p className="mt-2 text-sm text-gray-600 sm:text-base">Fill in the study details and screening questions, upload the required files, then submit.</p>
         <div className="mt-4"><StepHeader step={protocol ? 2 : 1} /></div>
       </header>
 
@@ -237,56 +237,56 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      <form key={protocol?.updated_at ?? 'new'} onSubmit={(event) => void saveDetails(event)} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">Step 1: Study details and screening</h2>
-        <p className="mt-1 text-xs text-slate-500">Fields marked <span className="text-[#921f32]">*</span> are required.</p>
+      <form key={protocol?.updated_at ?? 'new'} onSubmit={(event) => void saveDetails(event)} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Step 1: Study details and screening</h2>
+        <p className="mt-1 text-xs text-gray-500">Fields marked <span className="text-brand">*</span> are required.</p>
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
             Study title<RequiredMark />
             <input name="study-title" required maxLength={255} defaultValue={protocol?.study_title ?? ''} className={`${inputClass} h-11`} />
           </label>
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
             Research objectives
             <textarea name="research-objectives" rows={3} defaultValue={protocol?.research_objectives ?? ''} className={`${inputClass} py-2`} />
           </label>
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
             Methodology summary
             <textarea name="methodology-summary" rows={3} defaultValue={protocol?.methodology_summary ?? ''} className={`${inputClass} py-2`} />
           </label>
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
             Target participants
             <textarea name="target-participants" rows={2} defaultValue={protocol?.target_participants ?? ''} className={`${inputClass} py-2`} />
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Sampling method
             <input name="sampling-method" maxLength={100} defaultValue={protocol?.sampling_method ?? ''} className={`${inputClass} h-11`} />
           </label>
-          <label className="text-sm font-medium text-slate-700">
+          <label className="text-sm font-medium text-gray-700">
             Sample size
             <input name="sample-size" type="number" min={0} defaultValue={protocol?.sample_size ?? ''} className={`${inputClass} h-11`} />
           </label>
-          <label className="text-sm font-medium text-slate-700 sm:col-span-2">
+          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
             Funding source
             <input name="funding-source" maxLength={150} defaultValue={protocol?.funding_source ?? ''} className={`${inputClass} h-11`} />
           </label>
         </div>
 
         <fieldset className="mt-6" aria-describedby="screening-help" aria-invalid={Boolean(screeningError)}>
-          <legend className="text-sm font-semibold text-slate-700">Screening questions<RequiredMark /></legend>
-          <p id="screening-help" className="mt-1 text-xs text-slate-500">Your answers decide which files are required.</p>
-          <div className={`mt-3 divide-y divide-slate-100 rounded-lg border ${screeningError ? 'border-red-300' : 'border-slate-200'}`}>
+          <legend className="text-sm font-semibold text-gray-700">Screening questions<RequiredMark /></legend>
+          <p id="screening-help" className="mt-1 text-xs text-gray-500">Your answers decide which files are required.</p>
+          <div className={`mt-3 divide-y divide-gray-100 rounded-lg border ${screeningError ? 'border-red-300' : 'border-gray-200'}`}>
             {screeningQuestions.map(({ condition, question }) => (
               <div key={condition} className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                <span className="text-slate-800">{question}</span>
+                <span className="text-gray-800">{question}</span>
                 <div className="flex shrink-0 gap-5">
                   {(['yes', 'no'] as const).map((value) => (
-                    <label key={value} className="flex items-center gap-2 capitalize text-slate-700">
+                    <label key={value} className="flex items-center gap-2 capitalize text-gray-700">
                       <input
                         type="radio"
                         name={`screening-${condition}`}
                         value={value}
                         defaultChecked={answers[condition] === undefined ? false : answers[condition] === (value === 'yes')}
-                        className="h-4 w-4 accent-[#921f32]"
+                        className="h-4 w-4 accent-brand"
                       />
                       {value}
                     </label>
@@ -298,28 +298,28 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           {screeningError && <p className="mt-1.5 text-xs font-medium text-red-700">{screeningError}</p>}
         </fieldset>
 
-        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#921f32] px-5 text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70 sm:w-auto">
+        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70 sm:w-auto">
           <Icon noobserver icon="mdi:content-save-outline" className="text-lg" />
           {submitting ? 'Saving…' : protocol ? 'Save study details' : 'Save and continue to files'}
         </button>
       </form>
 
       {protocol && (
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">Step 2: Required files</h2>
-          <p className="mt-1 text-sm text-slate-600">
+        <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Step 2: Required files</h2>
+          <p className="mt-1 text-sm text-gray-600">
             Upload PDF or DOCX files, up to 10 MB each. Proof of payment may also be a JPG or PNG. The version and date are read from each file's footer when possible; type them when they can't be read.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="order-2 space-y-4 lg:order-1">
+            <div className="order-2 min-w-0 space-y-4 lg:order-1">
               {[...requiredTypes, ...optionalTypes].map((type) => {
                 const typeDocuments = documents.filter((document) => document.document_type === type)
                 return (
                   <div key={type} className="space-y-2">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-gray-900">
                       {documentLabels[type]}
-                      {requiredTypes.includes(type) ? <RequiredMark /> : <span className="font-normal text-slate-500"> (optional)</span>}
+                      {requiredTypes.includes(type) ? <RequiredMark /> : <span className="font-normal text-gray-500"> (optional)</span>}
                     </p>
                     <DocumentsList documents={typeDocuments} />
                     {typeDocuments.map((document) => (
@@ -351,7 +351,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
                   type="button"
                   disabled={submitting || missing.length > 0}
                   onClick={() => setConfirmOpen(true)}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#921f32] text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Icon noobserver icon="mdi:send-outline" className="text-lg" />
                   {submitting ? 'Submitting…' : 'Submit protocol'}
@@ -359,7 +359,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
               ) : (
                 <Notice tone="info">You can edit details and upload files as a Co-Investigator. Only the Principal Investigator can submit this protocol.</Notice>
               )}
-              {canSubmit && missing.length > 0 && <p className="text-xs text-slate-500">Upload every required file to submit.</p>}
+              {canSubmit && missing.length > 0 && <p className="text-xs text-gray-500">Upload every required file to submit.</p>}
             </div>
           </div>
         </section>
