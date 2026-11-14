@@ -24,8 +24,9 @@ type LogbookRow = {
 }
 
 const completenessPath = `${dashboardRolePaths['irb-secretariat']}/completeness`
+const applicationsPath = `${dashboardRolePaths['irb-secretariat']}/applications`
 
-const queueColumns: TableColumn<QueueRow>[] = [
+const queueColumns = (showLogbook: boolean): TableColumn<QueueRow>[] => [
   {
     key: 'title',
     header: 'Study title',
@@ -52,10 +53,10 @@ const queueColumns: TableColumn<QueueRow>[] = [
     mobileLabel: false,
     cell: (row) => (
       <Link
-        to={`${completenessPath}/${row.id}`}
-        className="inline-flex w-full justify-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark md:w-auto"
+        to={`${showLogbook ? applicationsPath : completenessPath}/${row.id}`}
+        className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-brand px-3 py-2 text-sm font-bold text-white hover:bg-brand-dark md:w-auto xl:min-h-0"
       >
-        Verify completeness
+        {showLogbook ? 'Receive and log' : 'Verify completeness'}
       </Link>
     ),
   },
@@ -145,7 +146,7 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
         ) : queue.length === 0 ? (
           <EmptyState title="No submissions are waiting." description="New submissions appear here as soon as a PI submits them." />
         ) : (
-          <ResponsiveTable label="Submissions waiting for completeness check" className="mt-3" rows={queue} rowKey={(row) => row.id} columns={queueColumns} />
+          <ResponsiveTable label="Submissions waiting for completeness check" className="mt-3" rows={queue} rowKey={(row) => row.id} columns={queueColumns(showLogbook)} />
         )}
       </section>
 
