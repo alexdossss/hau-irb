@@ -6,7 +6,6 @@ import { findNotificationsPath } from '../notificationsLink'
 import { Link, useLocation } from 'react-router-dom'
 import { dashboardRolePaths } from '../navigation'
 import BrandMark from './BrandMark'
-import DashboardFooter from './DashboardFooter'
 import DashboardHeader from './DashboardHeader'
 import NavDrawer from './NavDrawer'
 import useCloseOnDesktop from './useCloseOnDesktop'
@@ -62,8 +61,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
         <SidebarNav roleKey={roleKey} role={role} unreadCount={notifications.unreadCount} placement="drawer" onNavigate={closeMenu} />
       </NavDrawer>
 
-      <main className="min-h-[60vh] px-4 pb-4 pt-6 md:px-6 xl:ml-64 xl:min-h-[calc(100vh-10rem)] xl:px-8 xl:pt-24">{children}</main>
-      <DashboardFooter />
+      <main className="min-h-screen px-4 pb-8 pt-6 md:px-6 xl:ml-64 xl:px-8 xl:pt-24">{children}</main>
     </div>
   )
 }
