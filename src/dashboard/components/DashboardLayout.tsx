@@ -3,9 +3,10 @@ import { useAuth } from '@/auth/useAuth'
 import { useNotifications } from '@/features/notifications/useNotifications'
 import type { DashboardRole, DashboardRoleConfig } from '../navigation'
 import { findNotificationsPath } from '../notificationsLink'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { dashboardRolePaths } from '../navigation'
 import BrandMark from './BrandMark'
+import DashboardFooter from './DashboardFooter'
 import DashboardHeader from './DashboardHeader'
 import NavDrawer from './NavDrawer'
 import useCloseOnDesktop from './useCloseOnDesktop'
@@ -26,6 +27,8 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
   const closeMenu = () => setMenuOpen(false)
   useCloseOnDesktop(closeMenu)
   const notificationsPath = findNotificationsPath(role)
+  const { pathname } = useLocation()
+  const pageTitle = [...role.navigation].sort((left, right) => right.path.length - left.path.length).find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))?.label ?? role.label
 
   return (
     <div className="min-h-screen bg-page font-sans text-gray-800">
@@ -36,6 +39,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
         notifications={notifications}
         notificationsPath={notificationsPath}
         menuOpen={menuOpen}
+        pageTitle={pageTitle}
         onOpenMenu={() => setMenuOpen(true)}
       />
 
@@ -58,7 +62,8 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
         <SidebarNav roleKey={roleKey} role={role} unreadCount={notifications.unreadCount} placement="drawer" onNavigate={closeMenu} />
       </NavDrawer>
 
-      <main className="min-h-screen px-4 pb-8 pt-22 md:px-8 xl:ml-64 xl:px-8 xl:pt-24">{children}</main>
+      <main className="min-h-[60vh] px-4 pb-4 pt-6 md:px-6 xl:ml-64 xl:min-h-[calc(100vh-10rem)] xl:px-8 xl:pt-24">{children}</main>
+      <DashboardFooter />
     </div>
   )
 }

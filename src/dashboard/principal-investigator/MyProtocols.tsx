@@ -160,11 +160,11 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:gap-4">
         {stats.map((stat) => (
-          <div key={stat.label} className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-5 py-4">
+          <div key={stat.label} className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-4 md:flex-col md:items-start md:justify-start md:gap-1 xl:px-5">
             <dt className="text-sm text-gray-600">{stat.label}</dt>
-            <dd className="text-[28px] font-bold leading-8 text-gray-900">{loading ? '–' : stat.value}</dd>
+            <dd className="text-[28px] font-bold leading-8 text-gray-900 md:order-2">{loading ? '–' : stat.value}</dd>
           </div>
         ))}
       </dl>
