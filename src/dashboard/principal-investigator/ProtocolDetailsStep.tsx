@@ -57,7 +57,7 @@ function ProtocolDetailsStep({
             <Icon noobserver icon="mdi:chevron-right" className="text-base" />
             <span className="text-gray-700">New submission</span>
           </nav>
-          <h1 className="mt-2 text-2xl font-bold text-gray-900 xl:text-[26px] xl:leading-8">New protocol submission</h1>
+          <h1 className="mt-2 text-2xl font-bold text-gray-900">New protocol submission</h1>
           <p className="mt-2 text-sm text-gray-600">Step 1 of 2. Fill in the basic details of the protocol. You will upload the required HAU-IRB files in the next step.</p>
         </div>
         <button

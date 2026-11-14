@@ -67,7 +67,7 @@ function ProtocolFilesStep({
             <Icon noobserver icon="mdi:chevron-right" className="text-base" />
             <span className="text-gray-700">New submission</span>
           </nav>
-          <h1 className="mt-2 text-2xl font-bold text-gray-900 xl:text-[26px] xl:leading-8">New protocol submission</h1>
+          <h1 className="mt-2 text-2xl font-bold text-gray-900">New protocol submission</h1>
           <p className="mt-2 text-sm text-gray-600">Step 2 of 2. Upload each required file. The list below was built from your screening answers.</p>
         </div>
         <button

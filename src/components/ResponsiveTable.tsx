@@ -21,7 +21,7 @@ function ResponsiveTable<T>({ rows, columns, rowKey, label, className = '' }: Re
   return (
     <div className={className}>
       <table aria-label={label} className="hidden w-full text-left text-sm md:table">
-        <thead className="border-b border-gray-200 text-xs uppercase tracking-wide text-gray-500">
+        <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
           <tr>
             {columns.map((column) => (
               <th key={column.key} scope="col" className={`px-4 py-3 font-semibold lg:px-6 ${column.align === 'right' ? 'text-right' : ''}`}>
