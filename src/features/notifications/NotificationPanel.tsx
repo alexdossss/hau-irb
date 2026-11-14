@@ -8,9 +8,10 @@ import type { NotificationsState } from './useNotifications'
 type NotificationPanelProps = {
   notifications: NotificationsState
   viewAllPath?: string
+  variant?: 'icon' | 'count'
 }
 
-function NotificationPanel({ notifications, viewAllPath }: NotificationPanelProps) {
+function NotificationPanel({ notifications, viewAllPath, variant = 'icon' }: NotificationPanelProps) {
   const [open, setOpen] = useState(false)
   const [marking, setMarking] = useState(false)
   const { recent, unreadCount, loading, errorMessage, reload, markAllRead } = notifications
@@ -35,10 +36,20 @@ function NotificationPanel({ notifications, viewAllPath }: NotificationPanelProp
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         aria-label={hasUnread ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand data-popup-open:bg-gray-100"
+        className={
+          variant === 'count'
+            ? 'flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold text-sidebar focus-visible:outline-2 focus-visible:outline-gold'
+            : 'relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 xl:border xl:border-gray-200 focus-visible:outline-2 focus-visible:outline-brand data-popup-open:bg-gray-100'
+        }
       >
-        <Icon noobserver icon="mdi:bell-outline" className="text-xl" />
-        {hasUnread && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger ring-2 ring-white" />}
+        {variant === 'count' ? (
+          unreadCount
+        ) : (
+          <>
+            <Icon noobserver icon="mdi:bell-outline" className="text-xl" />
+            {hasUnread && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger ring-2 ring-white" />}
+          </>
+        )}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="bottom" align="end" sideOffset={8} collisionPadding={16} className="z-50">

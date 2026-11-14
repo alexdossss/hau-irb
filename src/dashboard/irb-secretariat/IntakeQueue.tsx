@@ -24,8 +24,9 @@ type LogbookRow = {
 }
 
 const completenessPath = `${dashboardRolePaths['irb-secretariat']}/completeness`
+const applicationsPath = `${dashboardRolePaths['irb-secretariat']}/applications`
 
-const queueColumns: TableColumn<QueueRow>[] = [
+const queueColumns = (showLogbook: boolean): TableColumn<QueueRow>[] => [
   {
     key: 'title',
     header: 'Study title',
@@ -52,10 +53,10 @@ const queueColumns: TableColumn<QueueRow>[] = [
     mobileLabel: false,
     cell: (row) => (
       <Link
-        to={`${completenessPath}/${row.id}`}
-        className="inline-flex w-full justify-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-dark md:w-auto"
+        to={`${showLogbook ? applicationsPath : completenessPath}/${row.id}`}
+        className="inline-flex min-h-10 w-full items-center justify-center rounded-md bg-brand px-3 py-2 text-sm font-bold text-white hover:bg-brand-dark md:w-auto xl:min-h-0"
       >
-        Verify completeness
+        {showLogbook ? 'Receive and log' : 'Verify completeness'}
       </Link>
     ),
   },
@@ -123,8 +124,8 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
-        <p className="mt-2 text-sm text-gray-600 sm:text-base">
+        <h1 className="text-2xl font-bold text-gray-900">{showLogbook ? 'Receive and log submissions' : 'Verify completeness'}</h1>
+        <p className="mt-2 text-sm text-gray-600">
           {showLogbook
             ? 'Submissions waiting for the completeness check, and the logbook of protocols already coded.'
             : 'Open a submission to check its files, then confirm it as complete or return it to the PI.'}
@@ -135,7 +136,7 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
 
       <section className="rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-4 px-4 pt-5 sm:px-6">
-          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Waiting for completeness check</h2>
+          <h2 className="text-lg font-bold leading-6 text-gray-900">Waiting for completeness check</h2>
           <button type="button" onClick={() => void load()} disabled={loading} className="inline-flex min-h-10 shrink-0 items-center text-sm font-semibold text-brand hover:underline disabled:opacity-60 xl:min-h-0">
             Refresh
           </button>
@@ -145,7 +146,7 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
         ) : queue.length === 0 ? (
           <EmptyState title="No submissions are waiting." description="New submissions appear here as soon as a PI submits them." />
         ) : (
-          <ResponsiveTable label="Submissions waiting for completeness check" className="mt-3" rows={queue} rowKey={(row) => row.id} columns={queueColumns} />
+          <ResponsiveTable label="Submissions waiting for completeness check" className="mt-3" rows={queue} rowKey={(row) => row.id} columns={queueColumns(showLogbook)} />
         )}
       </section>
 

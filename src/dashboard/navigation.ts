@@ -35,15 +35,14 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
   'principal-investigator': {
     label: dashboardRoleLabels['principal-investigator'],
     description: 'Submit research protocols, follow review progress, and manage post-approval requirements.',
-    navigation: [
-      { label: 'Dashboard', path: dashboardRolePaths['principal-investigator'], icon: 'mdi:home-outline', end: true },
-      ...links('principal-investigator', [
-        ['My protocols', 'my-protocols', 'mdi:file-document-outline'],
-        ['New protocol', 'new-protocol', 'mdi:file-plus-outline'],
-        ['Post-approval reports', 'post-approval-reports', 'mdi:clipboard-text-outline'],
-        ['Notifications', 'notifications', 'mdi:bell-outline'],
-      ]),
-    ],
+    navigation: links('principal-investigator', [
+      ['My protocols', 'my-protocols', 'mdi:home-outline'],
+      ['New submission', 'new-protocol', 'mdi:file-plus-outline'],
+      ['Post-approval reports', 'post-approval-reports', 'mdi:clipboard-text-outline'],
+      ['My groups', 'my-groups', 'mdi:account-multiple-outline'],
+      ['Notifications', 'notifications', 'mdi:bell-outline'],
+      ['Forms and requirements', 'forms-and-requirements', 'mdi:file-document-multiple-outline'],
+    ]),
     accountNavigation: [],
   },
   'co-investigator': {
@@ -61,14 +60,11 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
   external: {
     label: dashboardRoleLabels.external,
     description: 'Submit research protocols and follow their review progress.',
-    navigation: [
-      { label: 'Dashboard', path: dashboardRolePaths.external, icon: 'mdi:home-outline', end: true },
-      ...links('external', [
-        ['My protocols', 'my-protocols', 'mdi:file-document-outline'],
-        ['New protocol', 'new-protocol', 'mdi:file-plus-outline'],
-        ['Notifications', 'notifications', 'mdi:bell-outline'],
-      ]),
-    ],
+    navigation: links('external', [
+      ['My protocols', 'my-protocols', 'mdi:home-outline'],
+      ['New submission', 'new-protocol', 'mdi:file-plus-outline'],
+      ['Notifications', 'notifications', 'mdi:bell-outline'],
+    ]),
     accountNavigation: [],
   },
   'irb-secretariat': {

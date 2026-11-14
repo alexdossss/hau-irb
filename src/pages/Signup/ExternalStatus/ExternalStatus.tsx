@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import SealLogo from '@/components/SealLogo'
 import { Icon } from '@iconify-icon/react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Link } from 'react-router-dom'
@@ -49,7 +50,7 @@ const statusDetails: Record<ApplicationStatus, { label: string; icon: string; to
 
 const fieldClass = 'flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15'
 const inputClass = 'h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none'
-const labelClass = 'mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600'
+const labelClass = 'mb-1.5 mt-5 block text-sm leading-5 text-gray-600'
 
 async function callExternalApplication<T>(body: FormData | Record<string, unknown>) {
   const client = requireSupabaseClient()
@@ -132,25 +133,23 @@ function ExternalStatus() {
   const details = application ? statusDetails[application.status] : null
 
   return (
-    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
-      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
-        <div className="w-full max-w-81">
+    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] xl:grid-cols-[560px_1fr] font-sans text-gray-900">
+      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5 xl:items-start xl:px-16 xl:pt-14">
+        <div className="w-full max-w-81 xl:max-w-108">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-sidebar">
-              <Icon noobserver icon="mdi:shield-check" className="text-xl" />
-            </span>
+            <SealLogo className="h-9 w-9" />
             <span className="flex flex-col">
               <span className="text-base font-bold leading-5">HAU-IRB</span>
-              <span className="text-sm leading-5 text-white/65">Ethics Review System</span>
+              <span className="text-xs leading-4 text-white/65">Ethics Review System</span>
             </span>
           </a>
 
-          <div className="mt-13.5 hidden md:block">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight">Check your External sign-up</h1>
-            <p className="mt-4 text-sm leading-normal text-white/75">
+          <div className="mt-13.5 hidden md:block xl:mt-17">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">Check your External sign-up</h1>
+            <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               Use the email you signed up with and the status code we emailed to you.
             </p>
-            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80">
+            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80 xl:mt-12 xl:space-y-3 xl:text-[15px] xl:leading-[21px]">
               <li className="flex items-start gap-2">
                 <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
                 <span>Your status code stays the same. Use "Email my code again" if you lost it.</span>
@@ -168,10 +167,10 @@ function ExternalStatus() {
         </div>
       </section>
 
-      <section className="flex min-w-0 justify-center bg-white px-6 py-8 md:px-12 md:py-10">
+      <section className="flex min-w-0 items-center justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">Sign-up status</h2>
-          <p className="mt-2 text-sm leading-5 text-gray-500">
+          <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
             Enter your email and status code to see where your application is.
           </p>
 
@@ -188,11 +187,10 @@ function ExternalStatus() {
 
           {!application && (
             <form className="mt-4" onSubmit={handleLookup}>
-              <label htmlFor="status-email" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+              <label htmlFor="status-email" className="mb-1.5 block text-sm leading-5 text-gray-600">
                 Email address <span className="text-brand">*</span>
               </label>
               <div className={fieldClass}>
-                <Icon noobserver icon="mdi:email-outline" className="shrink-0 text-xl text-gray-500" />
                 <input
                   id="status-email"
                   type="email"
@@ -208,7 +206,6 @@ function ExternalStatus() {
                 Status code <span className="text-brand">*</span>
               </label>
               <div className={fieldClass}>
-                <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-gray-500" />
                 <input
                   id="status-code"
                   type="text"
@@ -280,7 +277,6 @@ function ExternalStatus() {
                     Full name <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:account-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-full-name" name="fullName" type="text" required defaultValue={application.fullName} className={inputClass} />
                   </div>
 
@@ -288,7 +284,6 @@ function ExternalStatus() {
                     Institution <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:domain" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-institution" name="institution" type="text" required defaultValue={application.institution} className={inputClass} />
                   </div>
 
@@ -296,7 +291,6 @@ function ExternalStatus() {
                     Contact number
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:phone-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-contact-number" name="contactNumber" type="tel" defaultValue={application.contactNumber ?? ''} className={inputClass} />
                   </div>
 
@@ -304,7 +298,6 @@ function ExternalStatus() {
                     Control Number <span className="text-brand">*</span>
                   </label>
                   <div className={fieldClass}>
-                    <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-gray-500" />
                     <input id="edit-control-number" name="controlNumber" type="text" required defaultValue={application.controlNumber} className={inputClass} />
                   </div>
 
@@ -312,7 +305,6 @@ function ExternalStatus() {
                     Scanned copy of the signed MOA {application.status === 'rejected' && <span className="text-brand">*</span>}
                   </label>
                   <div className="flex h-11 items-center gap-2 rounded-md border border-gray-300 px-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-                    <Icon noobserver icon="mdi:file-upload-outline" className="shrink-0 text-xl text-gray-500" />
                     <input
                       id="edit-moa"
                       name="moa"
@@ -330,20 +322,18 @@ function ExternalStatus() {
 
                   <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="edit-password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+                      <label htmlFor="edit-password" className="mb-1.5 block text-sm leading-5 text-gray-600">
                         New password
                       </label>
                       <div className={fieldClass}>
-                        <Icon noobserver icon="mdi:lock-outline" className="shrink-0 text-xl text-gray-500" />
                         <input id="edit-password" name="password" type="password" autoComplete="new-password" minLength={12} className={inputClass} />
                       </div>
                     </div>
                     <div>
-                      <label htmlFor="edit-confirm-password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+                      <label htmlFor="edit-confirm-password" className="mb-1.5 block text-sm leading-5 text-gray-600">
                         Confirm new password
                       </label>
                       <div className={fieldClass}>
-                        <Icon noobserver icon="mdi:lock-check-outline" className="shrink-0 text-xl text-gray-500" />
                         <input id="edit-confirm-password" name="confirm-password" type="password" autoComplete="new-password" minLength={12} className={inputClass} />
                       </div>
                     </div>

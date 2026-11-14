@@ -6,6 +6,7 @@ type RoleTabsProps = {
   tone: 'onDark' | 'onLight'
   onNavigate?: () => void
   className?: string
+  compact?: boolean
 }
 
 const toneClasses = {
@@ -19,7 +20,7 @@ const toneClasses = {
   },
 }
 
-function RoleTabs({ roles, tone, onNavigate, className = '' }: RoleTabsProps) {
+function RoleTabs({ roles, tone, onNavigate, className = '', compact = false }: RoleTabsProps) {
   const classes = toneClasses[tone]
   return (
     <nav aria-label="Dashboard tabs" className={`flex items-center gap-2 ${className}`}>
@@ -29,7 +30,7 @@ function RoleTabs({ roles, tone, onNavigate, className = '' }: RoleTabsProps) {
           to={dashboardRolePaths[role]}
           onClick={onNavigate}
           className={({ isActive }) =>
-            `shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold ${isActive ? classes.active : classes.idle}`
+            `shrink-0 rounded-full border font-semibold ${compact ? 'px-3 py-0.5 text-xs' : 'px-3 py-1.5 text-sm'} ${isActive ? classes.active : classes.idle}`
           }
         >
           {dashboardRoleLabels[role]}

@@ -44,6 +44,30 @@ export const statusTones: Record<ProtocolStatus, string> = {
   archived: 'border-gray-200 bg-gray-100 text-gray-700',
 }
 
+export const nextStepLabels: Record<ProtocolStatus, string> = {
+  draft: 'Finish the details and upload the required files',
+  submitted: 'The IRB Secretariat checks the files and the proof of payment',
+  returned_incomplete: 'Upload the missing files, then submit again',
+  for_classification: 'The Chairperson or the Secretariat sets the review type',
+  returned_for_clarification: 'Respond to the clarification request',
+  under_review: 'Review is in progress',
+  exempt: 'No further review is needed',
+  for_modification: 'Upload revised files and your response',
+  resubmitted: 'The Secretariat checks your resubmission',
+  approved: 'Approved. Follow the clearance period',
+  disapproved: 'Disapproved. You may appeal',
+  under_appeal: 'The appeal is being reviewed',
+  closed: 'Closed',
+  archived: 'Inactive and archived',
+}
+
+export const progressGroups = {
+  draft: ['draft'],
+  inProgress: ['submitted', 'returned_incomplete', 'for_classification', 'returned_for_clarification', 'under_review', 'for_modification', 'resubmitted', 'under_appeal'],
+  approved: ['approved', 'exempt'],
+  closed: ['closed', 'archived', 'disapproved'],
+} as const satisfies Record<string, ProtocolStatus[]>
+
 export const figmaStages: Array<{ label: string; statuses: ProtocolStatus[] }> = [
   { label: 'Submitted', statuses: ['submitted', 'returned_incomplete'] },
   { label: 'Completeness confirmed', statuses: ['for_classification'] },
@@ -80,10 +104,17 @@ export const multiFileTypes: DocumentType[] = ['research_instruments', 'team_cvs
 export const screeningQuestions: Array<{ condition: ScreeningCondition; question: string }> = [
   { condition: 'human_participants', question: 'Does the study involve human participants?' },
   { condition: 'minors', question: 'Does the study involve minors (below 18 years old)?' },
-  { condition: 'personal_data', question: 'Will the study collect personal data?' },
-  { condition: 'incentives', question: 'Will participants receive incentives?' },
+  { condition: 'personal_data', question: 'Will the study collect personal data of participants?' },
+  { condition: 'incentives', question: 'Will participants receive incentives or compensation?' },
   { condition: 'vulnerable_population', question: 'Does the study involve a vulnerable population?' },
 ]
+
+export const screeningHints: Partial<Record<ScreeningCondition, string>> = {
+  human_participants: 'Informed consent forms in English and the local language will be required.',
+  minors: 'An assent form and a parental consent form will be required.',
+  personal_data: 'Privacy documentation will be required.',
+  vulnerable_population: 'Taken into account during classification and reviewer assignment.',
+}
 
 export function formatDate(value: string | null) {
   if (!value) return 'Not recorded'

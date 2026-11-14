@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import SealLogo from '@/components/SealLogo'
 import { Icon } from '@iconify-icon/react'
 import { Link } from 'react-router-dom'
 import { invokeFunction } from '@/features/protocols/protocolFiles'
@@ -73,27 +74,25 @@ function ExternalEmail() {
   }
 
   return (
-    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
-      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
-        <div className="w-full max-w-81">
+    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] xl:grid-cols-[560px_1fr] font-sans text-gray-900">
+      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5 xl:items-start xl:px-16 xl:pt-14">
+        <div className="w-full max-w-81 xl:max-w-108">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-sidebar">
-              <Icon noobserver icon="mdi:shield-check" className="text-xl" />
-            </span>
+            <SealLogo className="h-9 w-9" />
             <span className="flex flex-col">
               <span className="text-base font-bold leading-5">HAU-IRB</span>
-              <span className="text-sm leading-5 text-white/65">Ethics Review System</span>
+              <span className="text-xs leading-4 text-white/65">Ethics Review System</span>
             </span>
           </a>
 
-          <div className="mt-13.5 hidden md:block">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight">
+          <div className="mt-13.5 hidden md:block xl:mt-17">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">
               Sign up as an External applicant
             </h1>
-            <p className="mt-4 text-sm leading-normal text-white/75">
+            <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               For researchers from institutions with an approved memorandum of agreement (MOA) with Holy Angel University.
             </p>
-            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80">
+            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80 xl:mt-12 xl:space-y-3 xl:text-[15px] xl:leading-[21px]">
               <li className="flex items-start gap-2">
                 <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
                 <span>The MOA is processed with the University Research Office, outside this system.</span>
@@ -111,10 +110,10 @@ function ExternalEmail() {
         </div>
       </section>
 
-      <section className="flex min-w-0 justify-center bg-white px-6 py-8 md:px-12 md:py-10">
+      <section className="flex min-w-0 items-center justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">External sign-up</h2>
-          <p className="mt-2 text-sm leading-5 text-gray-500">
+          <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
             Enter your Control Number and upload a scanned copy of the signed MOA.
           </p>
 
@@ -141,17 +140,16 @@ function ExternalEmail() {
               </Link>
             </div>
           ) : (
-          <form className="mt-4" onSubmit={(event) => void handleSubmit(event)}>
+          <form className="mt-5 xl:mt-6" onSubmit={(event) => void handleSubmit(event)}>
             {errorMessage && (
               <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {errorMessage}
               </p>
             )}
-            <label htmlFor="full-name" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="full-name" className="mb-1.5 block text-sm leading-5 text-gray-600">
               Full name <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:account-outline" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="full-name"
                 required
@@ -162,11 +160,10 @@ function ExternalEmail() {
               />
             </div>
 
-            <label htmlFor="email-address" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="email-address" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
               Email address <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:email-outline" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="email-address"
                 required
@@ -176,17 +173,16 @@ function ExternalEmail() {
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">
               This becomes your login and receives the notifications.
             </p>
             {emailCodeRequired && (
               <>
-                <label htmlFor="email-code" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+                <label htmlFor="email-code" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
                   Email code <span className="text-brand">*</span>
                 </label>
                 <div className="flex gap-2">
                   <div className="flex h-11 flex-1 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-                    <Icon noobserver icon="mdi:numeric" className="shrink-0 text-xl text-gray-500" />
                     <input id="email-code" name="email-code" type="text" inputMode="numeric" autoComplete="one-time-code" required className="h-full min-w-0 flex-1 bg-transparent text-sm tracking-[0.3em] text-gray-800 outline-none" />
                   </div>
                   <button
@@ -201,11 +197,10 @@ function ExternalEmail() {
               </>
             )}
 
-            <label htmlFor="institution" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="institution" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
               Institution <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:domain" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="institution"
                 required
@@ -216,11 +211,10 @@ function ExternalEmail() {
               />
             </div>
 
-            <label htmlFor="contact-number" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="contact-number" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
               Contact number <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:phone-outline" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="contact-number"
                 name="contact-number"
@@ -230,11 +224,10 @@ function ExternalEmail() {
               />
             </div>
 
-            <label htmlFor="control-number" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="control-number" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
               Control Number <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:key-outline" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="control-number"
                 required
@@ -243,15 +236,14 @@ function ExternalEmail() {
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">
               Sent by the University Research Office after the MOA is approved.
             </p>
 
-            <label htmlFor="signed-moa" className="mb-1 mt-3 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="signed-moa" className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600">
               Scanned copy of the signed MOA <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2 rounded-md border border-gray-300 px-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:file-upload-outline" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="signed-moa"
                 required
@@ -261,15 +253,14 @@ function ExternalEmail() {
                 className="min-w-0 flex-1 text-xs text-gray-700 file:mr-2 file:rounded file:border-0 file:bg-gray-100 file:px-2 file:py-1.5 file:text-xs file:font-semibold file:text-gray-700"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">PDF, JPG or PNG, up to 10 MB</p>
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">PDF, JPG or PNG, up to 10 MB</p>
 
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+                <label htmlFor="password" className="mb-1.5 block text-sm leading-5 text-gray-600">
                   Password <span className="text-brand">*</span>
                 </label>
                 <div className="flex h-11 items-center gap-2 rounded-md border border-gray-300 px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-                  <Icon noobserver icon="mdi:lock-outline" className="shrink-0 text-xl text-gray-500" />
                   <input
                     id="password"
                 required
@@ -281,11 +272,10 @@ function ExternalEmail() {
                 </div>
               </div>
               <div>
-                <label htmlFor="confirm-password" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+                <label htmlFor="confirm-password" className="mb-1.5 block text-sm leading-5 text-gray-600">
                   Confirm password <span className="text-brand">*</span>
                 </label>
                 <div className="flex h-11 items-center gap-2 rounded-md border border-gray-300 px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-                  <Icon noobserver icon="mdi:lock-check-outline" className="shrink-0 text-xl text-gray-500" />
                   <input
                     id="confirm-password"
                 required
@@ -298,12 +288,12 @@ function ExternalEmail() {
               </div>
             </div>
 
-            <label htmlFor="privacy-consent" className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-gray-600">
+            <label htmlFor="privacy-consent" className="mt-6 flex cursor-pointer items-start gap-2.5 text-sm text-gray-600">
               <input
                 id="privacy-consent"
                 name="privacy-consent"
                 type="checkbox"
-                className="h-5 w-5 shrink-0 accent-brand"
+                className="h-4.5 w-4.5 shrink-0 accent-brand"
               />
               <span>
                 I agree to the processing of my personal data under the Data Privacy Act of 2012 (Republic Act No. 10173).
@@ -313,14 +303,14 @@ function ExternalEmail() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
+              className="mt-6 h-10 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
             >
               {submitting ? 'Sending…' : 'Submit sign-up'}
             </button>
           </form>
           )}
 
-          <div className="mt-4 flex items-start gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs leading-4 text-gray-600">
+          <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm leading-5 text-gray-600">
             <Icon noobserver icon="mdi:information-outline" className="mt-0.5 shrink-0 text-base text-blue-600" />
             <p>
               Your sign-up is sent to the System Administrator, who checks your MOA and Control Number. Already signed up? <Link to="/signup/status" className="font-semibold text-brand hover:underline">Check your status</Link>.

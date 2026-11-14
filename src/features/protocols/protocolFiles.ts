@@ -3,6 +3,7 @@ import { getSupabaseConfig, requireSupabaseClient } from '@/lib/supabase'
 import type { DocumentType } from './protocolText'
 
 const maxFileSize = 10 * 1024 * 1024
+export const maxFileSizeLabel = '10 MB'
 const documentMimeTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document']
 const paymentMimeTypes = ['application/pdf', 'image/jpeg', 'image/png']
 
@@ -10,13 +11,18 @@ export function acceptFor(documentType: DocumentType) {
   return documentType === 'proof_of_payment' ? '.pdf,.jpg,.jpeg,.png' : '.pdf,.docx'
 }
 
-export function checkFile(documentType: DocumentType, file: File) {
+export type FileProblem = { kind: 'type' | 'size'; message: string }
+
+export function checkFile(documentType: DocumentType, file: File): FileProblem | null {
   const allowed = documentType === 'proof_of_payment' ? paymentMimeTypes : documentMimeTypes
   if (!allowed.includes(file.type)) {
-    return documentType === 'proof_of_payment' ? 'Proof of payment must be a PDF, JPG or PNG file.' : 'Protocol documents must be PDF or DOCX files.'
+    return {
+      kind: 'type',
+      message: documentType === 'proof_of_payment' ? 'Proof of payment must be a PDF, JPG or PNG file.' : 'Protocol documents must be PDF or DOCX files.',
+    }
   }
   if (file.size > maxFileSize) {
-    return 'Files must be 10 MB or smaller.'
+    return { kind: 'size', message: `${file.name} is ${formatFileSize(file.size)}. Files must be up to ${maxFileSizeLabel}.` }
   }
   return null
 }
@@ -32,10 +38,12 @@ export async function invokeFunction<T>(name: string, body: FormData | Record<st
   return data as T
 }
 
-function sendWithProgress(url: string, headers: Record<string, string>, file: File, onProgress: (fraction: number) => void) {
+function sendWithProgress(url: string, headers: Record<string, string>, file: File, onProgress: (fraction: number) => void, signal?: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const request = new XMLHttpRequest()
     request.open('POST', url)
+    signal?.addEventListener('abort', () => request.abort())
+    request.onabort = () => reject(new DOMException('The upload was cancelled.', 'AbortError'))
     Object.entries(headers).forEach(([name, value]) => request.setRequestHeader(name, value))
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) onProgress(event.loaded / event.total)
@@ -60,7 +68,7 @@ function sendWithProgress(url: string, headers: Record<string, string>, file: Fi
   })
 }
 
-export async function uploadProtocolFile(protocolId: string, file: File, onProgress?: (fraction: number) => void) {
+export async function uploadProtocolFile(protocolId: string, file: File, onProgress?: (fraction: number) => void, signal?: AbortSignal) {
   const client = requireSupabaseClient()
   const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, '_').slice(-80) || 'file'
   const path = `${protocolId}/${crypto.randomUUID()}-${safeName}`
@@ -88,6 +96,7 @@ export async function uploadProtocolFile(protocolId: string, file: File, onProgr
     },
     file,
     onProgress,
+    signal,
   )
   return path
 }

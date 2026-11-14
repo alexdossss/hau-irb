@@ -1,20 +1,18 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '@iconify-icon/react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { LoadingState, Notice, RequiredMark } from '@/components/FormStates'
-import DocumentsList from '@/features/protocols/DocumentsList'
-import FileUploader from '@/features/protocols/FileUploader'
-import RequirementsPanel from '@/features/protocols/RequirementsPanel'
+import { LoadingState } from '@/components/FormStates'
+import { Toast } from '@/components/Toast'
+import { useToast } from '@/components/useToast'
 import StatusBadge from '@/features/protocols/StatusBadge'
+import SubmissionStepper from '@/features/protocols/SubmissionStepper'
 import {
   documentLabels,
   editableStatuses,
   formatDateTime,
-  multiFileTypes,
   screeningQuestions,
-  type DocumentType,
   type DocumentWithVersions,
   type Protocol,
   type Requirement,
@@ -24,74 +22,62 @@ import {
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { ApplicantRole } from './MyProtocols'
+import ProtocolDetailsStep from './ProtocolDetailsStep'
+import ProtocolFilesStep from './ProtocolFilesStep'
 
 type Answers = Partial<Record<ScreeningCondition, boolean>>
-
-const inputClass = 'mt-1.5 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15'
-
-function StepHeader({ step }: { step: 1 | 2 | 3 }) {
-  const steps = ['Study details and screening', 'Required files', 'Submitted']
-  return (
-    <ol className="flex flex-wrap items-center gap-2 sm:gap-3">
-      {steps.map((label, index) => {
-        const number = index + 1
-        const active = number === step
-        const done = number < step
-        return (
-          <li key={label} aria-current={active ? 'step' : undefined} className="flex items-center gap-2 sm:gap-3">
-            <span
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                done ? 'bg-brand text-white' : active ? 'border-2 border-brand text-brand' : 'border-2 border-gray-300 text-gray-400'
-              }`}
-            >
-              {done ? <Icon noobserver icon="mdi:check" /> : number}
-            </span>
-            <span className={`text-sm ${active ? 'font-semibold text-gray-900' : 'hidden text-gray-500 sm:inline'}`}>{label}</span>
-            {number < steps.length && <span className="h-px w-6 bg-gray-300 sm:w-10" />}
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
+type SaveOptions = { requireAnswers: boolean; next: 'stay' | 'files' }
 
 function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; protocolId?: string }) {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [searchParams] = useSearchParams()
   const basePath = dashboardRolePaths[roleKey]
+  const formRef = useRef<HTMLFormElement>(null)
+  const { toast, show: showToast, hide: hideToast } = useToast()
   const [protocol, setProtocol] = useState<Protocol | null>(null)
   const [answers, setAnswers] = useState<Answers>({})
   const [documents, setDocuments] = useState<DocumentWithVersions[]>([])
   const [requirements, setRequirements] = useState<Requirement[]>([])
   const [history, setHistory] = useState<StatusHistoryEntry[]>([])
+  const [coInvestigatorCount, setCoInvestigatorCount] = useState(0)
   const [loading, setLoading] = useState(Boolean(protocolId))
+  const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmChecked, setConfirmChecked] = useState(false)
+  const [missingOpen, setMissingOpen] = useState(false)
+  const [leaveOpen, setLeaveOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [screeningError, setScreeningError] = useState<string | null>(null)
+  const isExternal = roleKey === 'external'
+  const step = protocolId && searchParams.get('step') === 'files' ? 2 : 1
 
   const load = useCallback(async () => {
     if (!protocolId) return
     const client = requireSupabaseClient()
     try {
-      const [protocolResult, answersResult, documentsResult, requirementsResult, historyResult] = await Promise.all([
+      const [protocolResult, answersResult, documentsResult, requirementsResult, historyResult, teamResult] = await Promise.all([
         client.from('protocols').select('*').eq('id', protocolId).single(),
         client.from('protocol_screening_answers').select('*').eq('protocol_id', protocolId),
         client.from('documents').select('*, document_versions(*)').eq('protocol_id', protocolId).order('created_at'),
         client.rpc('get_protocol_requirements', { p_protocol_id: protocolId }),
         client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at'),
+        client.from('protocol_co_investigators').select('user_id').eq('protocol_id', protocolId),
       ])
       if (protocolResult.error) throw protocolResult.error
       if (answersResult.error) throw answersResult.error
       if (documentsResult.error) throw documentsResult.error
       if (requirementsResult.error) throw requirementsResult.error
       if (historyResult.error) throw historyResult.error
+      if (teamResult.error) throw teamResult.error
       setProtocol(protocolResult.data)
       setAnswers(Object.fromEntries(answersResult.data.map((answer) => [answer.condition, answer.answer])))
       setDocuments(documentsResult.data)
       setRequirements(requirementsResult.data)
       setHistory(historyResult.data)
+      setCoInvestigatorCount(teamResult.data.length)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load the protocol.')
     } finally {
@@ -103,29 +89,41 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     void Promise.resolve().then(load)
   }, [load])
 
-  const saveDetails = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!user) return
-    const form = new FormData(event.currentTarget)
-    const details = {
-      study_title: String(form.get('study-title') ?? '').trim(),
-      research_objectives: String(form.get('research-objectives') ?? '').trim() || null,
-      methodology_summary: String(form.get('methodology-summary') ?? '').trim() || null,
-      target_participants: String(form.get('target-participants') ?? '').trim() || null,
-      sampling_method: String(form.get('sampling-method') ?? '').trim() || null,
-      sample_size: form.get('sample-size') ? Number(form.get('sample-size')) : null,
-      funding_source: String(form.get('funding-source') ?? '').trim() || null,
+  useEffect(() => {
+    const flash = (location.state as { toast?: string } | null)?.toast
+    if (flash) {
+      showToast({ tone: 'success', message: flash })
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
     }
-    const chosen = screeningQuestions.map(({ condition }) => ({ condition, value: form.get(`screening-${condition}`) }))
-    if (chosen.some((item) => item.value === null)) {
-      setScreeningError('Answer all five screening questions.')
+  }, [location.pathname, location.search, location.state, navigate, showToast])
+
+  const draftSavedMessage = () => `Draft saved. Last saved ${formatDateTime(new Date().toISOString())}`
+
+  const saveDetails = async ({ requireAnswers, next }: SaveOptions) => {
+    const form = formRef.current
+    if (!user || !form) return
+    if (!form.reportValidity()) return
+    const data = new FormData(form)
+    const details = {
+      study_title: String(data.get('study-title') ?? '').trim(),
+      research_objectives: String(data.get('research-objectives') ?? '').trim() || null,
+      methodology_summary: String(data.get('methodology-summary') ?? '').trim() || null,
+      target_participants: String(data.get('target-participants') ?? '').trim() || null,
+      sampling_method: String(data.get('sampling-method') ?? '').trim() || null,
+      sample_size: data.get('sample-size') ? Number(data.get('sample-size')) : null,
+      funding_source: String(data.get('funding-source') ?? '').trim() || null,
+    }
+    const chosen = screeningQuestions
+      .map(({ condition }) => ({ condition, value: data.get(`screening-${condition}`) }))
+      .filter((item): item is { condition: ScreeningCondition; value: FormDataEntryValue } => item.value !== null)
+    if (requireAnswers && chosen.length < screeningQuestions.length) {
+      setScreeningError(`Answer all ${screeningQuestions.length} screening questions.`)
       return
     }
     setScreeningError(null)
 
-    setSubmitting(true)
+    setSaving(true)
     setErrorMessage(null)
-    setSuccessMessage(null)
     const client = requireSupabaseClient()
     try {
       let id = protocolId
@@ -133,9 +131,9 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         const { error } = await client.from('protocols').update(details).eq('id', id)
         if (error) throw error
       } else {
-        const { data, error } = await client.from('protocols').insert({ ...details, pi_user_id: user.id }).select('id').single()
+        const { data: created, error } = await client.from('protocols').insert({ ...details, pi_user_id: user.id }).select('id').single()
         if (error) throw error
-        id = data.id
+        id = created.id
       }
 
       for (const { condition, value } of chosen) {
@@ -149,24 +147,36 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         }
       }
 
-      if (protocolId) {
-        setSuccessMessage('Study details saved.')
+      if (next === 'files') {
+        navigate(`${basePath}/new-protocol/${id}?step=files`, { replace: !protocolId, state: protocolId ? null : { toast: draftSavedMessage() } })
+      } else if (protocolId) {
         await load()
+        showToast({ tone: 'success', message: draftSavedMessage() })
       } else {
-        navigate(`${basePath}/new-protocol/${id}`, { replace: true })
+        navigate(`${basePath}/new-protocol/${id}`, { replace: true, state: { toast: draftSavedMessage() } })
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to save the study details.')
     } finally {
-      setSubmitting(false)
+      setSaving(false)
     }
+  }
+
+  const missing = requirements.filter((item) => item.is_required && !item.is_present)
+
+  const requestSubmit = () => {
+    if (missing.length > 0) {
+      setMissingOpen(true)
+      return
+    }
+    setConfirmChecked(false)
+    setConfirmOpen(true)
   }
 
   const submit = async () => {
     if (!protocolId) return
     setSubmitting(true)
     setErrorMessage(null)
-    setSuccessMessage(null)
     try {
       const { error } = await requireSupabaseClient().rpc('submit_protocol', { p_protocol_id: protocolId })
       if (error) throw error
@@ -180,9 +190,11 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     }
   }
 
+  const goToDetails = () => navigate(`${basePath}/new-protocol/${protocolId}`)
+
   if (loading) {
     return (
-      <section className="mx-auto max-w-[1400px]">
+      <section className="mx-auto max-w-360">
         <LoadingState label="Loading protocol…" />
       </section>
     )
@@ -190,13 +202,13 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
 
   if (protocol && !editableStatuses.includes(protocol.status)) {
     return (
-      <section className="mx-auto max-w-[900px] space-y-6 pb-10">
-        <StepHeader step={3} />
+      <section className="mx-auto max-w-225 space-y-6 pb-10">
+        <SubmissionStepper step={3} />
         <div className="rounded-xl border border-green-200 bg-green-50 p-4 sm:p-6">
           <div className="flex items-start gap-3">
             <Icon noobserver icon="mdi:check-decagram" className="mt-0.5 shrink-0 text-3xl text-green-700" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Submission received</h1>
+              <h1 className="text-xl font-bold text-gray-900">Submission received</h1>
               <p className="mt-2 text-sm leading-6 text-gray-700">
                 "{protocol.study_title}" was submitted on {formatDateTime(protocol.submitted_at)}. The IRB Secretariat will check it for completeness. When it is complete, it is logged with a protocol code and you receive the Acknowledgment Letter. Review timelines start from that date.
               </p>
@@ -208,10 +220,10 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to={`${basePath}/my-protocols/${protocol.id}`} className="rounded-md bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark">
+          <Link to={`${basePath}/my-protocols/${protocol.id}`} className="rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark">
             View protocol status
           </Link>
-          <Link to={`${basePath}/my-protocols`} className="rounded-md border border-gray-300 px-5 py-2.5 text-center text-sm font-semibold text-gray-700 hover:bg-gray-50">
+          <Link to={`${basePath}/my-protocols`} className="rounded-md border border-gray-300 px-5 py-2.5 text-center text-sm font-bold text-gray-800 hover:bg-gray-50">
             Back to my protocols
           </Link>
         </div>
@@ -220,161 +232,101 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   }
 
   const returnedNote = protocol?.status === 'returned_incomplete' ? [...history].reverse().find((entry) => entry.status === 'returned_incomplete')?.note : null
-  const missing = requirements.filter((item) => item.is_required && !item.is_present)
-  const requiredTypes = requirements.filter((item) => item.is_required).map((item) => item.document_type)
-  const optionalTypes = (['other'] as DocumentType[]).filter((type) => !requiredTypes.includes(type))
   const canSubmit = protocol?.pi_user_id === user?.id
 
   return (
-    <section className="mx-auto max-w-[1100px] space-y-6 pb-10">
-      <header>
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">{protocol ? protocol.study_title || 'Untitled draft' : 'New protocol'}</h1>
-        <p className="mt-2 text-sm text-gray-600 sm:text-base">Fill in the study details and screening questions, upload the required files, then submit.</p>
-        <div className="mt-4"><StepHeader step={protocol ? 2 : 1} /></div>
-      </header>
-
-      {returnedNote && <Notice tone="error" title="Returned as incomplete by the IRB Secretariat">{returnedNote}</Notice>}
-      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
-      {successMessage && <Notice tone="success">{successMessage}</Notice>}
-
-      <form key={protocol?.updated_at ?? 'new'} onSubmit={(event) => void saveDetails(event)} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Step 1: Study details and screening</h2>
-        <p className="mt-1 text-xs text-gray-500">Fields marked <span className="text-brand">*</span> are required.</p>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-            Study title<RequiredMark />
-            <input name="study-title" required maxLength={255} defaultValue={protocol?.study_title ?? ''} className={`${inputClass} h-11`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-            Research objectives
-            <textarea name="research-objectives" rows={3} defaultValue={protocol?.research_objectives ?? ''} className={`${inputClass} py-2`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-            Methodology summary
-            <textarea name="methodology-summary" rows={3} defaultValue={protocol?.methodology_summary ?? ''} className={`${inputClass} py-2`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-            Target participants
-            <textarea name="target-participants" rows={2} defaultValue={protocol?.target_participants ?? ''} className={`${inputClass} py-2`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Sampling method
-            <input name="sampling-method" maxLength={100} defaultValue={protocol?.sampling_method ?? ''} className={`${inputClass} h-11`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Sample size
-            <input name="sample-size" type="number" min={0} defaultValue={protocol?.sample_size ?? ''} className={`${inputClass} h-11`} />
-          </label>
-          <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-            Funding source
-            <input name="funding-source" maxLength={150} defaultValue={protocol?.funding_source ?? ''} className={`${inputClass} h-11`} />
-          </label>
-        </div>
-
-        <fieldset className="mt-6" aria-describedby="screening-help" aria-invalid={Boolean(screeningError)}>
-          <legend className="text-sm font-semibold text-gray-700">Screening questions<RequiredMark /></legend>
-          <p id="screening-help" className="mt-1 text-xs text-gray-500">Your answers decide which files are required.</p>
-          <div className={`mt-3 divide-y divide-gray-100 rounded-lg border ${screeningError ? 'border-red-300' : 'border-gray-200'}`}>
-            {screeningQuestions.map(({ condition, question }) => (
-              <div key={condition} className="flex flex-col gap-2 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-                <span className="text-gray-800">{question}</span>
-                <div className="flex shrink-0 gap-5">
-                  {(['yes', 'no'] as const).map((value) => (
-                    <label key={value} className="flex items-center gap-2 capitalize text-gray-700">
-                      <input
-                        type="radio"
-                        name={`screening-${condition}`}
-                        value={value}
-                        defaultChecked={answers[condition] === undefined ? false : answers[condition] === (value === 'yes')}
-                        className="h-4 w-4 accent-brand"
-                      />
-                      {value}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          {screeningError && <p className="mt-1.5 text-xs font-medium text-red-700">{screeningError}</p>}
-        </fieldset>
-
-        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70 sm:w-auto">
-          <Icon noobserver icon="mdi:content-save-outline" className="text-lg" />
-          {submitting ? 'Saving…' : protocol ? 'Save study details' : 'Save and continue to files'}
-        </button>
-      </form>
-
-      {protocol && (
-        <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Step 2: Required files</h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Upload PDF or DOCX files, up to 10 MB each. Proof of payment may also be a JPG or PNG. The version and date are read from each file's footer when possible; type them when they can't be read.
-          </p>
-
-          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            <div className="order-2 min-w-0 space-y-4 lg:order-1">
-              {[...requiredTypes, ...optionalTypes].map((type) => {
-                const typeDocuments = documents.filter((document) => document.document_type === type)
-                return (
-                  <div key={type} className="space-y-2">
-                    <p className="text-sm font-semibold text-gray-900">
-                      {documentLabels[type]}
-                      {requiredTypes.includes(type) ? <RequiredMark /> : <span className="font-normal text-gray-500"> (optional)</span>}
-                    </p>
-                    <DocumentsList documents={typeDocuments} />
-                    {typeDocuments.map((document) => (
-                      <FileUploader
-                        key={document.id}
-                        protocolId={protocol.id}
-                        documentType={type}
-                        documentId={document.id}
-                        label={`Upload a new version of ${multiFileTypes.includes(type) ? document.title : 'this file'}`}
-                        onSaved={load}
-                      />
-                    ))}
-                    {(typeDocuments.length === 0 || multiFileTypes.includes(type)) && (
-                      <FileUploader
-                        protocolId={protocol.id}
-                        documentType={type}
-                        label={typeDocuments.length === 0 ? 'Upload file' : 'Add another file'}
-                        onSaved={load}
-                      />
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-            <div className="order-1 space-y-4 lg:order-2">
-              <RequirementsPanel requirements={requirements} />
-              {canSubmit ? (
-                <button
-                  type="button"
-                  disabled={submitting || missing.length > 0}
-                  onClick={() => setConfirmOpen(true)}
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-brand text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <Icon noobserver icon="mdi:send-outline" className="text-lg" />
-                  {submitting ? 'Submitting…' : 'Submit protocol'}
-                </button>
-              ) : (
-                <Notice tone="info">You can edit details and upload files as a Co-Investigator. Only the Principal Investigator can submit this protocol.</Notice>
-              )}
-              {canSubmit && missing.length > 0 && <p className="text-xs text-gray-500">Upload every required file to submit.</p>}
-            </div>
-          </div>
-        </section>
+    <>
+      {step === 2 && protocol ? (
+        <ProtocolFilesStep
+          protocol={protocol}
+          answers={answers}
+          documents={documents}
+          requirements={requirements}
+          isExternal={isExternal}
+          canSubmit={canSubmit}
+          submitting={submitting}
+          backPath={`${basePath}/my-protocols`}
+          returnedNote={returnedNote}
+          errorMessage={errorMessage}
+          onBack={goToDetails}
+          onSubmit={requestSubmit}
+          onSaveDraft={() => showToast({ tone: 'success', message: draftSavedMessage() })}
+          onSaved={load}
+        />
+      ) : (
+        <ProtocolDetailsStep
+          formRef={formRef}
+          protocol={protocol}
+          answers={answers}
+          coInvestigatorCount={coInvestigatorCount}
+          isExternal={isExternal}
+          backPath={`${basePath}/my-protocols`}
+          saving={saving}
+          errorMessage={errorMessage}
+          screeningError={screeningError}
+          onSaveDraft={() => void saveDetails({ requireAnswers: false, next: 'stay' })}
+          onContinue={(event: FormEvent<HTMLFormElement>) => {
+            event.preventDefault()
+            void saveDetails({ requireAnswers: true, next: 'files' })
+          }}
+          onCancel={() => setLeaveOpen(true)}
+        />
       )}
+
+      <Toast toast={toast} onClose={hideToast} />
+
+      <ConfirmDialog
+        open={leaveOpen}
+        onOpenChange={setLeaveOpen}
+        title={protocolId ? 'Leave this submission?' : 'Discard this submission?'}
+        description={
+          protocolId
+            ? 'Your saved draft stays in My protocols. Changes you have not saved will be lost.'
+            : 'The details you entered will be deleted. This cannot be undone.'
+        }
+        confirmLabel={protocolId ? 'Leave' : 'Discard'}
+        cancelLabel="Keep editing"
+        onConfirm={() => navigate(`${basePath}/my-protocols`)}
+      />
+
+      <ConfirmDialog
+        open={missingOpen}
+        onOpenChange={setMissingOpen}
+        title="Required files are missing"
+        description="Upload these files before you submit:"
+        confirmLabel="Go to files"
+        hideCancel
+        onConfirm={() => {
+          setMissingOpen(false)
+          document.getElementById('file-checklist')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }}
+      >
+        <ul className="space-y-1.5">
+          {missing.map((item) => (
+            <li key={item.document_type} className="flex items-start gap-2 text-sm text-gray-800">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gray-300" />
+              <span>{documentLabels[item.document_type]}</span>
+            </li>
+          ))}
+        </ul>
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Submit this protocol?"
-        description="After you submit, you can't edit the details or files until the IRB Secretariat returns the protocol to you. The Secretariat then checks it for completeness."
+        title="Submit protocol?"
+        description={`The IRB Secretariat will check the files${isExternal ? ' and the proof of payment' : ''}. You cannot change the files while the completeness check is in progress.`}
         confirmLabel="Submit protocol"
+        confirmDisabled={!confirmChecked}
         busy={submitting}
         onConfirm={() => void submit()}
-      />
-    </section>
+      >
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-gray-800">
+          <input type="checkbox" checked={confirmChecked} onChange={(event) => setConfirmChecked(event.target.checked)} className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-brand" />
+          I confirm the files are the current versions and the information is correct.
+        </label>
+      </ConfirmDialog>
+    </>
   )
 }
 

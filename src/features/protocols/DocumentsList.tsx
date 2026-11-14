@@ -51,7 +51,7 @@ function DocumentsList({ documents }: { documents: DocumentWithVersions[] }) {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-gray-900">
                   {documentLabels[document.document_type]}
-                  {multiFileTypes.includes(document.document_type) && <span className="font-normal text-gray-500"> · {document.title}</span>}
+                  {multiFileTypes.includes(document.document_type) && latest && !latest.file_name.startsWith(document.title ?? '') && <span className="font-normal text-gray-500"> · {document.title}</span>}
                 </p>
                 {latest && <div className="mt-2"><VersionLine version={latest} onError={setErrorMessage} /></div>}
                 {older.length > 0 && (

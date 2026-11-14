@@ -65,7 +65,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div>
           <Link to={`${basePath}/my-protocols`} className="text-sm font-semibold text-brand hover:underline">Back to my protocols</Link>
-          <h1 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">{protocol.study_title}</h1>
+          <h1 className="mt-2 text-2xl font-bold text-gray-900">{protocol.study_title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <StatusBadge status={protocol.status} />
             <span className="text-sm text-gray-600">{protocol.protocol_code ? `Protocol code ${protocol.protocol_code}` : 'Not yet coded'}</span>
@@ -79,13 +79,13 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       </header>
 
       <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Progress</h2>
+        <h2 className="text-lg font-bold leading-6 text-gray-900">Progress</h2>
         <div className="mt-5"><StatusTimeline status={protocol.status} history={history} /></div>
       </section>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Study details</h2>
+          <h2 className="text-lg font-bold leading-6 text-gray-900">Study details</h2>
           <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2">
             <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Submitted</dt>
             <dd className="text-gray-800">{formatDate(protocol.submitted_at)}</dd>
@@ -109,7 +109,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </ul>
         </section>
         <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-          <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Files</h2>
+          <h2 className="text-lg font-bold leading-6 text-gray-900">Files</h2>
           <div className="mt-4"><DocumentsList documents={documents} /></div>
         </section>
       </div>
