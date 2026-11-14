@@ -22,8 +22,8 @@ function GuestOnlyRoute() {
   if (!profile || profile.account_status !== 'active') {
     return (
       <main className="p-8">
-        <h1 className="text-xl font-bold text-slate-900">Account not active</h1>
-        <p className="mt-2 text-sm text-slate-600">Contact the System Administrator for help with your account.</p>
+        <h1 className="text-xl font-bold text-gray-900">Account not active</h1>
+        <p className="mt-2 text-sm text-gray-600">Contact the System Administrator for help with your account.</p>
       </main>
     )
   }
@@ -32,8 +32,8 @@ function GuestOnlyRoute() {
   if (!defaultRole) {
     return (
       <main className="p-8">
-        <h1 className="text-xl font-bold text-slate-900">No dashboard roles assigned</h1>
-        <p className="mt-2 text-sm text-slate-600">Your account is signed in, but it does not have a dashboard role yet.</p>
+        <h1 className="text-xl font-bold text-gray-900">No dashboard roles assigned</h1>
+        <p className="mt-2 text-sm text-gray-600">Your account is signed in, but it does not have a dashboard role yet.</p>
       </main>
     )
   }

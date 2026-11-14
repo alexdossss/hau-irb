@@ -1,14 +1,17 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Icon } from '@iconify-icon/react'
 import { Link } from 'react-router-dom'
-import DocumentsList from '@/features/protocols/DocumentsList'
-import RequirementsPanel from '@/features/protocols/RequirementsPanel'
+import { useAuth } from '@/auth/useAuth'
+import ConfirmDialog from '@/components/ConfirmDialog'
+import { LoadingState, Notice } from '@/components/FormStates'
 import StatusBadge from '@/features/protocols/StatusBadge'
-import StatusTimeline from '@/features/protocols/StatusTimeline'
-import { invokeFunction } from '@/features/protocols/protocolFiles'
+import { invokeFunction, openProtocolFile } from '@/features/protocols/protocolFiles'
 import {
+  documentLabels,
   formatDateTime,
+  latestVersion,
   screeningQuestions,
+  type DocumentType,
   type DocumentWithVersions,
   type Protocol,
   type Requirement,
@@ -28,7 +31,39 @@ type Proponent = {
   public_account_id: string
 }
 
+const basicTypes: DocumentType[] = [
+  'application_form',
+  'protocol_assessment_pi',
+  'icf_assessment_pi',
+  'study_protocol',
+  'research_instruments',
+  'workflow_diagram',
+  'team_cvs',
+  'proof_of_payment',
+]
+
+const studyReasons: Array<{ types: DocumentType[]; label: string; condition: string; key: string }> = [
+  { types: ['informed_consent_english'], label: 'Informed consent form, English', condition: 'human participants', key: 'human_participants' },
+  { types: ['informed_consent_local'], label: 'Informed consent form, local language', condition: 'human participants', key: 'human_participants' },
+  { types: ['privacy_documentation'], label: 'Privacy documentation', condition: 'personal data', key: 'personal_data' },
+  { types: ['incentive_documentation'], label: 'Incentive documentation', condition: 'incentives', key: 'incentives' },
+  { types: ['assent_form', 'parental_consent'], label: 'Assent and parental consent forms', condition: 'minors', key: 'minors' },
+]
+
+function Card({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-5 sm:px-6">
+      <div className="flex items-start justify-between gap-3">
+        <h2 className="text-lg font-bold leading-6 text-gray-900">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  )
+}
+
 function CompletenessReview({ protocolId }: { protocolId: string }) {
+  const { profile } = useAuth()
   const [protocol, setProtocol] = useState<Protocol | null>(null)
   const [proponent, setProponent] = useState<Proponent | null>(null)
   const [answers, setAnswers] = useState<Record<string, boolean>>({})
@@ -41,6 +76,12 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
+  const [reasonError, setReasonError] = useState<string | null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [confirmChecked, setConfirmChecked] = useState(false)
+  const [returnOpen, setReturnOpen] = useState(false)
+  const [unverified, setUnverified] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     const client = requireSupabaseClient()
@@ -82,24 +123,28 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
     void Promise.resolve().then(load)
   }, [load])
 
-  const decide = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const justification = String(new FormData(event.currentTarget).get('justification') ?? '').trim()
-    if (result === 'incomplete' && !justification) {
-      setErrorMessage('Give the reason the submission is incomplete. It is sent to the PI.')
+  const requestDecision = () => {
+    if (result === 'incomplete') {
+      setReasonError(null)
+      setReturnOpen(true)
       return
     }
+    setConfirmChecked(false)
+    setConfirmOpen(true)
+  }
+
+  const decide = async (decision: 'complete' | 'incomplete', justification: string) => {
     setSubmitting(true)
     setErrorMessage(null)
     setSuccessMessage(null)
     try {
       const { data: code, error } = await requireSupabaseClient().rpc('review_completeness', {
         p_protocol_id: protocolId,
-        p_result: result,
+        p_result: decision,
         p_justification: justification || undefined,
       })
       if (error) throw error
-      if (result === 'complete') {
+      if (decision === 'complete') {
         const letter = await invokeFunction<{ emailSent: boolean }>('send-acknowledgment-letter', { protocolId }).catch(() => ({ emailSent: false }))
         setSuccessMessage(
           `Logged as protocol ${code}. ${letter.emailSent ? 'The Acknowledgment Letter was emailed to the PI.' : 'The Acknowledgment Letter was not emailed because email is not set up yet; the PI sees an in-app notice.'}`,
@@ -107,22 +152,50 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
       } else {
         setSuccessMessage('The submission was returned to the PI as incomplete.')
       }
+      setReason('')
+      setConfirmOpen(false)
+      setReturnOpen(false)
       await load()
     } catch (error) {
+      setConfirmOpen(false)
+      setReturnOpen(false)
       setErrorMessage(error instanceof Error ? error.message : 'Unable to save the completeness check.')
     } finally {
       setSubmitting(false)
     }
   }
 
+  const returnToPi = () => {
+    if (!reason.trim()) {
+      setReasonError('Enter what is missing.')
+      return
+    }
+    void decide('incomplete', reason.trim())
+  }
+
+  const openFile = (document: DocumentWithVersions | undefined) => {
+    const latest = document ? latestVersion(document) : null
+    if (latest) {
+      void openProtocolFile(latest.file_path).catch((error: unknown) => setErrorMessage(error instanceof Error ? error.message : 'Unable to open the file.'))
+    }
+  }
+
+  const toggleVerified = (key: string) =>
+    setUnverified((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+
   if (loading) {
-    return <p className="mx-auto max-w-[1400px] py-6 text-sm text-slate-600">Loading submission…</p>
+    return <section className="mx-auto max-w-360"><LoadingState label="Loading submission…" /></section>
   }
 
   if (!protocol) {
     return (
-      <section className="mx-auto max-w-[1400px] py-6">
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage ?? 'Submission not found.'}</p>
+      <section className="mx-auto max-w-360 pb-6">
+        <Notice tone="error">{errorMessage ?? 'Submission not found.'}</Notice>
       </section>
     )
   }
@@ -130,142 +203,274 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
   const pendingCheck = checks.find((check) => check.secretariat_result === null)
   const latestCheck = checks[0]
   const isExternal = Boolean(proponent?.external_institution || proponent?.control_number)
+  const requiredCount = requirements.filter((item) => item.is_required).length
+  const presentCount = requirements.filter((item) => item.is_required && item.is_present).length
+  const documentOf = (type: DocumentType) => documents.find((document) => document.document_type === type && document.document_versions.length > 0)
+  const basicRequired = basicTypes.filter((type) => requirements.some((item) => item.document_type === type && item.is_required))
+  const basicPresent = basicRequired.filter((type) => documentOf(type)).length
+  const footerOf = (document: DocumentWithVersions | undefined) => {
+    const latest = document ? latestVersion(document) : null
+    if (!latest) return ''
+    return `${latest.file_name}${latest.footer_version ? ` · footer: Version ${latest.footer_version}` : ''}${latest.version_source === 'typed' ? ' (typed by the PI)' : ''}`
+  }
+  const canDecide = protocol.status === 'submitted' && Boolean(pendingCheck)
+  const automatedComplete = latestCheck?.automated_result === 'complete'
+  const proofDocument = documentOf('proof_of_payment')
+
+  const checkbox = (key: string) => (
+    <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-800">
+      <input type="checkbox" checked={!unverified.has(key)} onChange={() => toggleVerified(key)} className="h-4.5 w-4.5 accent-brand" />
+      Verified
+    </label>
+  )
+
+  const statusIcon = (ok: boolean) => (
+    <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${ok ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-300'}`}>
+      {ok && <Icon noobserver icon="mdi:check" className="text-base" />}
+    </span>
+  )
 
   return (
-    <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
+    <section className="mx-auto max-w-360 space-y-6 pb-10">
       <header>
-        <Link to={`${dashboardRolePaths['irb-secretariat']}/applications`} className="text-sm font-semibold text-[#921f32] hover:underline">Back to submissions</Link>
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">{protocol.study_title}</h1>
-        <div className="mt-3 flex items-center gap-3">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-gray-500">
+          <Link to={`${dashboardRolePaths['irb-secretariat']}/completeness`} className="hover:text-brand hover:underline">Completeness</Link>
+          <Icon noobserver icon="mdi:chevron-right" className="text-base" />
+          <span className="text-gray-700">{protocol.protocol_code ?? 'Not yet coded'}</span>
+        </nav>
+        <h1 className="mt-2 text-2xl font-bold text-gray-900">Verify completeness</h1>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          {latestCheck && (
+            <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold ${automatedComplete ? 'border-success/30 bg-success-bg text-success' : 'border-red-200 bg-danger-bg text-danger'}`}>
+              <span className="h-1.5 w-1.5 rounded-full bg-current" />
+              Automated result: {automatedComplete ? 'Complete' : 'Missing files'}
+            </span>
+          )}
           <StatusBadge status={protocol.status} />
-          <span className="text-sm text-slate-600">{protocol.protocol_code ? `Protocol code ${protocol.protocol_code}` : 'Code is assigned when completeness is confirmed'}</span>
         </div>
+        <p className="mt-2 text-sm text-gray-700">{protocol.study_title}</p>
       </header>
 
-      {errorMessage && (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{errorMessage}</p>
-      )}
-      {successMessage && (
-        <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{successMessage}</p>
-      )}
+      {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
+      {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      <div className="grid grid-cols-[1fr_380px] gap-6">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
         <div className="space-y-6">
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-slate-900">Proponent and study</h2>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-              <dt className="text-slate-500">Principal Investigator</dt>
-              <dd className="text-slate-800">{proponent?.full_name} · {proponent?.email}</dd>
-              <dt className="text-slate-500">Public Account ID</dt>
-              <dd className="text-slate-800">{proponent?.public_account_id}</dd>
-              <dt className="text-slate-500">{isExternal ? 'Institution' : 'Department'}</dt>
-              <dd className="text-slate-800">{(isExternal ? proponent?.external_institution : proponent?.institutional_affiliation) ?? 'Not set'}</dd>
-              {isExternal && (
-                <>
-                  <dt className="text-slate-500">MOA Control Number</dt>
-                  <dd className="text-slate-800">{proponent?.control_number ?? 'Not recorded'} (MOA checked when the account was approved)</dd>
-                </>
-              )}
-              <dt className="text-slate-500">Submitted</dt>
-              <dd className="text-slate-800">{formatDateTime(protocol.submitted_at)}</dd>
-              <dt className="text-slate-500">Research objectives</dt>
-              <dd className="whitespace-pre-line text-slate-800">{protocol.research_objectives ?? 'Not given'}</dd>
-              <dt className="text-slate-500">Methodology</dt>
-              <dd className="whitespace-pre-line text-slate-800">{protocol.methodology_summary ?? 'Not given'}</dd>
-              <dt className="text-slate-500">Target participants</dt>
-              <dd className="whitespace-pre-line text-slate-800">{protocol.target_participants ?? 'Not given'}</dd>
-              <dt className="text-slate-500">Sampling and size</dt>
-              <dd className="text-slate-800">{protocol.sampling_method ?? 'Not given'} · {protocol.sample_size ?? 'Not given'}</dd>
-              <dt className="text-slate-500">Funding source</dt>
-              <dd className="text-slate-800">{protocol.funding_source ?? 'Not given'}</dd>
-            </dl>
-            <h3 className="mt-6 text-sm font-semibold text-slate-900">Screening answers</h3>
-            <ul className="mt-2 space-y-1 text-sm">
-              {screeningQuestions.map(({ condition, question }) => (
-                <li key={condition} className="flex justify-between gap-4">
-                  <span className="text-slate-600">{question}</span>
-                  <span className="font-semibold text-slate-800">{answers[condition] ? 'Yes' : 'No'}</span>
-                </li>
-              ))}
+          <Card
+            title="Smart Completeness Verification"
+            aside={
+              <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${presentCount === requiredCount ? 'border-success/30 bg-success-bg text-success' : 'border-amber-200 bg-warning-bg text-warning'}`}>
+                {presentCount} of {requiredCount} present
+              </span>
+            }
+          >
+            {latestCheck && <p className="mt-1 text-sm text-gray-500">Run automatically at submission on {formatDateTime(latestCheck.created_at)}</p>}
+            <ul className="mt-4 divide-y divide-gray-100">
+              <li className="flex items-start gap-3 py-3">
+                {statusIcon(basicPresent === basicRequired.length)}
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-gray-900">Basic documents ({basicPresent} of {basicRequired.length})</p>
+                  <p className="text-sm text-gray-500">{basicRequired.map((type) => documentLabels[type].replace(/ \(FM.*\)$/, '')).join(', ')}</p>
+                </div>
+                {checkbox('basic')}
+              </li>
+              {studyReasons.map((item) => {
+                const required = item.types.some((type) => requirements.some((entry) => entry.document_type === type && entry.is_required))
+                const found = item.types.map(documentOf).filter((entry): entry is DocumentWithVersions => Boolean(entry))
+                const present = required && found.length === item.types.length
+                const answered = answers[item.key] ? 'Yes' : 'No'
+                return (
+                  <li key={item.label} className="flex items-start gap-3 py-3">
+                    {statusIcon(present)}
+                    <div className="min-w-0 flex-1">
+                      <p className={`text-sm ${required ? 'text-gray-900' : 'text-gray-500'}`}>{item.label}</p>
+                      <p className="break-words text-sm text-gray-500">
+                        {!required
+                          ? `Not required: ${item.condition} = ${answered}`
+                          : present
+                            ? `Required: ${item.condition} = ${answered} · ${footerOf(found[0])}`
+                            : `Required: ${item.condition} = ${answered} · missing`}
+                      </p>
+                    </div>
+                    {required && (
+                      <div className="flex shrink-0 items-center gap-4">
+                        {found[0] && (
+                          <button type="button" onClick={() => openFile(found[0])} className="inline-flex min-h-10 items-center text-sm font-bold text-brand hover:underline xl:min-h-0">View</button>
+                        )}
+                        {checkbox(item.label)}
+                      </div>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
-          </section>
+          </Card>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-slate-900">Files</h2>
-            <p className="mt-1 text-sm text-slate-600">Open each file to check its content, version and date. Versions typed by the PI are marked.</p>
-            <div className="mt-4"><DocumentsList documents={documents} /></div>
-          </section>
-
-          <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-slate-900">Status history</h2>
-            <div className="mt-5"><StatusTimeline status={protocol.status} history={history} /></div>
-          </section>
+          <Card title="Your decision">
+            {canDecide ? (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  requestDecision()
+                }}
+                className="mt-4"
+              >
+                <div className="space-y-4">
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input type="radio" name="result" checked={result === 'complete'} onChange={() => setResult('complete')} className="mt-0.5 h-4.5 w-4.5 accent-brand" />
+                    <span>
+                      <span className="block text-sm text-gray-900">Confirm complete</span>
+                      <span className="block text-sm text-gray-500">The review period starts today. The protocol code is assigned, the logbook entry is written and the Acknowledgment Letter is sent.</span>
+                    </span>
+                  </label>
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input type="radio" name="result" checked={result === 'incomplete'} onChange={() => setResult('incomplete')} className="mt-0.5 h-4.5 w-4.5 accent-brand" />
+                    <span>
+                      <span className="block text-sm text-gray-900">Override: mark as incomplete</span>
+                      <span className="block text-sm text-gray-500">The application is returned to the PI with your justification.</span>
+                    </span>
+                  </label>
+                </div>
+                <p className="mt-4 rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-600">
+                  Recorded as {profile?.full_name ?? 'you'}, IRB Secretariat, with the date and time of the decision.
+                </p>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-md bg-brand text-sm font-bold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
+                >
+                  {submitting ? 'Saving…' : result === 'complete' ? 'Confirm complete' : 'Return as incomplete'}
+                </button>
+              </form>
+            ) : (
+              <p className="mt-3 rounded-lg bg-gray-100 px-4 py-3 text-sm text-gray-600">
+                {protocol.status === 'returned_incomplete'
+                  ? 'Returned to the PI. It comes back here when the PI submits again.'
+                  : protocol.protocol_code
+                    ? `Logged as ${protocol.protocol_code} on ${formatDateTime(protocol.completeness_confirmed_at)}.`
+                    : 'This protocol is not waiting for a completeness check.'}
+                {latestCheck?.secretariat_result && ` Secretariat result: ${latestCheck.secretariat_result}.`}
+                {latestCheck?.override_justification && ` Reason: ${latestCheck.override_justification}`}
+              </p>
+            )}
+          </Card>
         </div>
 
-        <aside className="space-y-4">
-          <RequirementsPanel requirements={requirements} />
-
-          {latestCheck && (
-            <div className="rounded-lg border border-slate-200 p-4 text-sm">
-              <h3 className="font-semibold text-slate-900">Automated check</h3>
-              <p className="mt-1 flex items-center gap-2 text-slate-700">
-                <Icon noobserver icon={latestCheck.automated_result === 'complete' ? 'mdi:check-circle' : 'mdi:alert-circle-outline'} className="text-base text-green-600" />
-                {latestCheck.automated_result === 'complete' ? 'Every required file is present' : 'Files are missing'}
-              </p>
-              {latestCheck.secretariat_result && (
-                <p className="mt-2 text-slate-700">
-                  Secretariat result: <span className="font-semibold capitalize">{latestCheck.secretariat_result}</span>, {formatDateTime(latestCheck.checked_at)}
-                  {latestCheck.override_justification && <span className="mt-1 block text-slate-600">Reason: {latestCheck.override_justification}</span>}
-                </p>
-              )}
-            </div>
-          )}
-
-          {protocol.status === 'submitted' && pendingCheck ? (
-            <form onSubmit={(event) => void decide(event)} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <h3 className="text-base font-semibold text-slate-900">Completeness decision</h3>
-              <div className="mt-3 space-y-2 text-sm">
-                <label className="flex items-start gap-2">
-                  <input type="radio" name="result" checked={result === 'complete'} onChange={() => setResult('complete')} className="mt-0.5 h-4 w-4 accent-[#921f32]" />
-                  <span>
-                    <span className="font-semibold text-slate-900">Complete</span>
-                    <span className="block text-xs text-slate-500">Assigns the protocol code, writes the logbook entry with you as receiver, starts the review clock and sends the Acknowledgment Letter.</span>
-                  </span>
-                </label>
-                <label className="flex items-start gap-2">
-                  <input type="radio" name="result" checked={result === 'incomplete'} onChange={() => setResult('incomplete')} className="mt-0.5 h-4 w-4 accent-[#921f32]" />
-                  <span>
-                    <span className="font-semibold text-slate-900">Incomplete, return to the PI</span>
-                    <span className="block text-xs text-slate-500">Overrides the automated result. The reason is sent to the PI.</span>
-                  </span>
-                </label>
+        <div className="space-y-6">
+          <Card title="Protocol">
+            <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+              <div>
+                <dt className="text-xs text-gray-500">Protocol code</dt>
+                <dd className="mt-1 text-gray-900">{protocol.protocol_code ?? 'Assigned when completeness is confirmed'}</dd>
               </div>
-              {result === 'incomplete' && (
-                <label className="mt-3 block text-sm font-medium text-slate-700">
-                  Reason
-                  <textarea name="justification" rows={4} required className="mt-1.5 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#921f32] focus:ring-2 focus:ring-[#921f32]/15" />
-                </label>
+              <div>
+                <dt className="text-xs text-gray-500">Principal Investigator</dt>
+                <dd className="mt-1 break-words text-gray-900">{proponent?.full_name}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-500">{isExternal ? 'Institution' : 'Department'}</dt>
+                <dd className="mt-1 break-words text-gray-900">{(isExternal ? proponent?.external_institution : proponent?.institutional_affiliation) ?? 'Not set'}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-gray-500">Submitted</dt>
+                <dd className="mt-1 text-gray-900">{formatDateTime(protocol.submitted_at)}</dd>
+              </div>
+              {isExternal && (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs text-gray-500">MOA Control Number</dt>
+                  <dd className="mt-1 text-gray-900">{proponent?.control_number ?? 'Not recorded'}</dd>
+                </div>
               )}
-              <button
-                type="submit"
-                disabled={submitting}
-                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#921f32] text-sm font-semibold text-white hover:bg-[#781827] disabled:cursor-wait disabled:opacity-70"
-              >
-                <Icon noobserver icon={result === 'complete' ? 'mdi:book-check-outline' : 'mdi:undo-variant'} className="text-lg" />
-                {submitting ? 'Saving…' : result === 'complete' ? 'Confirm complete and log' : 'Return as incomplete'}
-              </button>
-            </form>
-          ) : (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-              {protocol.status === 'returned_incomplete'
-                ? 'Returned to the PI. It comes back here when the PI submits again.'
-                : protocol.protocol_code
-                  ? `Logged as ${protocol.protocol_code} on ${formatDateTime(protocol.completeness_confirmed_at)}.`
-                  : 'This protocol is not waiting for a completeness check.'}
-            </p>
+            </dl>
+            <p className="mt-4 text-xs text-gray-500">Screening answers</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {screeningQuestions.map(({ condition }) => {
+                const yes = answers[condition]
+                return (
+                  <li key={condition} className={`rounded-full border px-3 py-0.5 text-xs ${yes ? 'border-amber-200 bg-warning-bg text-warning' : 'border-gray-200 bg-gray-100 text-gray-600'}`}>
+                    {condition.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase())}: {yes ? 'Yes' : 'No'}
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+
+          {isExternal && (
+            <Card title="Proof of payment or waiver">
+              <p className="mt-1 text-sm text-gray-500">Required before the protocol is assigned for review</p>
+              {proofDocument ? (
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="break-all text-sm text-gray-900">{latestVersion(proofDocument)?.file_name}</p>
+                    <p className="text-xs text-gray-500">Uploaded by the PI · {formatDateTime(latestVersion(proofDocument)?.uploaded_at ?? null)}</p>
+                  </div>
+                  <button type="button" onClick={() => openFile(proofDocument)} className="inline-flex min-h-10 shrink-0 items-center text-sm font-bold text-brand hover:underline xl:min-h-0">View</button>
+                </div>
+              ) : (
+                <p className="mt-4 text-sm text-danger">No proof of payment or waiver has been uploaded.</p>
+              )}
+              <p className="mt-3 text-xs text-gray-500">Payment is not processed in the system. Check the receipt or waiver against the University records yourself.</p>
+            </Card>
           )}
-        </aside>
+
+          <Card title="Status history">
+            <ol className="mt-4 space-y-3">
+              {history.map((entry) => (
+                <li key={entry.id} className="flex items-start gap-3">
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-900">{entry.status.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase())}</p>
+                    <p className="text-xs text-gray-500">{formatDateTime(entry.entered_at)}{entry.note ? ` · ${entry.note}` : ''}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Card>
+        </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Confirm completeness?"
+        description="The protocol moves to classification and the review period starts today."
+        confirmLabel="Confirm complete"
+        confirmDisabled={!confirmChecked}
+        busy={submitting}
+        onConfirm={() => void decide('complete', '')}
+      >
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-gray-800">
+          <input type="checkbox" checked={confirmChecked} onChange={(event) => setConfirmChecked(event.target.checked)} className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-brand" />
+          All required files are present{isExternal ? ' and the proof of payment is verified' : ''}.
+        </label>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={returnOpen}
+        onOpenChange={setReturnOpen}
+        title="Return to Principal Investigator"
+        description="The Principal Investigator will be told which files are missing."
+        confirmLabel="Return protocol"
+        tone="danger"
+        busy={submitting}
+        onConfirm={returnToPi}
+      >
+        <div>
+          <label htmlFor="return-reason" className="mb-1.5 block text-sm text-gray-800">
+            What is missing <span className="text-brand" aria-hidden="true">*</span>
+          </label>
+          <textarea
+            id="return-reason"
+            rows={3}
+            autoFocus
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            aria-invalid={Boolean(reasonError)}
+            className={`w-full rounded-md border bg-white px-3 py-2.5 text-sm text-gray-900 outline-none focus:ring-2 focus:ring-brand/15 ${reasonError ? 'border-danger' : 'border-gray-300 focus:border-brand'}`}
+          />
+          {reasonError && <p role="alert" className="mt-1.5 text-sm text-danger">{reasonError}</p>}
+        </div>
+      </ConfirmDialog>
     </section>
   )
 }

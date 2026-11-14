@@ -21,7 +21,7 @@ Check this list first. Answered questions are removed.
 
 5. The plan says a sample of 305 across 10 strata, but the manuscript's Table 12 says 323 across 12 strata, plus 6 internal users for 329. Which is correct?
 6. The Task Distribution interprets results with Tables 13 and 14, but the manuscript's scales are Tables 14 and 15. Please align them.
-7. The paper needs these changes: External approval now happens inside the system, and the Public Account ID, department list and new tables and fields are added. Carla's change log should record them.
+7. The paper needs these changes: External approval now happens inside the system, and the Public Account ID, department list and new tables and fields are added, and Co-Investigators can edit and upload but not submit (the paper says view only). Carla's change log should record them.
 8. Figma L36 and L04 still say External approval is "handled outside the system". Should the Figma file be updated to the new approval flow?
 9. The plan's GitHub Actions task includes a "test suite", but you chose Postman and no test runner is installed. Should the Action run only the type check and ESLint?
 10. The scheduler must be chosen by November 20. Which will the team use? (Email uses Brevo.)
@@ -343,9 +343,9 @@ The SOP manual's flow chart (page xi) is an image and couldn't be read as text. 
 
 ### Ericka: shared components and Secretariat intake
 
-- [ ] Shared table with stacked mobile records, file upload, completeness panel, status badge and timeline, form patterns and view-only mode (first versions in `src/features/protocols/`: status badge, status timeline, required-files panel, documents list and file upload helpers; still needed: stacked mobile records and view-only mode)
+- [x] Shared components (November 12, to be tested in the app): `src/components/ResponsiveTable.tsx` (table that becomes stacked record cards below 768 px), `src/components/FormStates.tsx` (notices, loading, empty, field error, required mark), `src/components/ConfirmDialog.tsx` (used before Submit protocol and the completeness decision), `src/features/protocols/FileUploader.tsx` (upload with progress bar, type and size checks, version and date), completeness panel with required, present and missing counts, status badge and a timeline that stacks on mobile. Co-Investigator mode: Co-Investigators can edit and upload, and only the PI sees Submit
 - [x] L16 receive and log, L17 verify completeness (built by Claude on November 12; to be matched to Figma)
-- [ ] Mobile layout pass on all Sprint 1 screens
+- [ ] Mobile layout pass on all Sprint 1 screens: page content done for L01 to L09, L04b, L16 and L17. Dashboard screens can only be checked at 440 px once Chean's NAV01 shell replaces the fixed sidebar and the `min-w-[900px]` in `DashboardLayout`. Still to do: compare with the Figma mobile frames
 
 ### Carla: public screens and the paper
 
@@ -371,7 +371,7 @@ The SOP manual's flow chart (page xi) is an image and couldn't be read as text. 
 Still open for Sprint 1:
 
 - Chean: theme tokens from the Figma style guide, NAV01 menu and notification panel, and the 1024 tablet pass
-- Ericka: stacked mobile records, view-only mode, and the 440 mobile pass
+- Ericka: check the 440 mobile pass in the browser (dashboard screens after NAV01) and match it to the Figma mobile frames
 - Carla: the 1440 desktop pass and the paper tasks
 - Everyone: match the screens Claude built to the Figma designs
 - You: the FM-2013 form (adds application fields) and the Brevo set-up
