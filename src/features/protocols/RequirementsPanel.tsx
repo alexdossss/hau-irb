@@ -1,11 +1,53 @@
+import type { ReactNode } from 'react'
 import { Icon } from '@iconify-icon/react'
 import { documentLabels, type Requirement } from './protocolText'
 
-function RequirementsPanel({ requirements }: { requirements: Requirement[] }) {
+type RequirementsPanelProps = {
+  requirements: Requirement[]
+  variant?: 'list' | 'summary'
+  action?: ReactNode
+}
+
+function RequirementsPanel({ requirements, variant = 'list', action }: RequirementsPanelProps) {
   const required = requirements.filter((item) => item.is_required)
   const present = required.filter((item) => item.is_present)
   const missing = required.filter((item) => !item.is_present)
   const ordered = [...missing, ...present]
+
+  if (variant === 'summary') {
+    const complete = required.length > 0 && missing.length === 0
+    const percent = required.length === 0 ? 0 : Math.round((present.length / required.length) * 100)
+    return (
+      <section className={`rounded-xl border bg-white p-6 ${complete ? 'border-success/40' : 'border-gray-200'}`}>
+        <div className="flex items-center gap-3">
+          <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${complete ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-500'}`}>
+            <Icon noobserver icon="mdi:clipboard-check-outline" className="text-xl" />
+          </span>
+          <h2 className="text-base font-bold text-gray-900">Required-files check</h2>
+        </div>
+        <p className="mt-5 text-base font-bold text-gray-900">
+          {present.length} of {required.length} required files are present
+        </p>
+        <div className="mt-3 flex items-center gap-3">
+          <div
+            role="progressbar"
+            aria-label="Required files present"
+            aria-valuemin={0}
+            aria-valuemax={required.length}
+            aria-valuenow={present.length}
+            className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100"
+          >
+            <div className={`h-full rounded-full ${complete ? 'bg-success' : 'bg-brand'}`} style={{ width: `${percent}%` }} />
+          </div>
+          <span className="text-xs text-gray-500">{present.length}/{required.length}</span>
+        </div>
+        <p className="mt-4 text-sm leading-5 text-gray-500">
+          This check only looks for the required files. The IRB Secretariat still verifies their content, the version number and date in each footer, and the proof of payment or waiver.
+        </p>
+        {action && <div className="mt-5">{action}</div>}
+      </section>
+    )
+  }
 
   const counts = [
     { label: 'Required', value: required.length, tone: 'text-gray-900' },

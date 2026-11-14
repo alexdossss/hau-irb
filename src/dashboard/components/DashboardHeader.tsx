@@ -1,9 +1,9 @@
 import { Icon } from '@iconify-icon/react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '@/auth/useAuth'
 import NotificationPanel from '@/features/notifications/NotificationPanel'
 import type { NotificationsState } from '@/features/notifications/useNotifications'
 import { dashboardRolePaths, type DashboardRole, type DashboardRoleConfig } from '../navigation'
+import AccountMenu from './AccountMenu'
 import BrandMark from './BrandMark'
 import RoleTabs from './RoleTabs'
 
@@ -17,29 +17,12 @@ type DashboardHeaderProps = {
   onOpenMenu: () => void
 }
 
-const initialsOf = (fullName: string | undefined) =>
-  fullName
-    ?.split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('') || 'U'
-
 function DashboardHeader({ roleKey, role, roles, notifications, notificationsPath, menuOpen, onOpenMenu }: DashboardHeaderProps) {
-  const { profile } = useAuth()
   const homePath = dashboardRolePaths[roleKey]
 
   return (
-    <header className="fixed inset-x-0 top-0 z-30 flex h-16 border-b border-gray-200 bg-white xl:h-12 xl:border-b-0">
-      <Link
-        to={homePath}
-        aria-label="HAU-IRB dashboard"
-        className="hidden w-50 shrink-0 items-center bg-sidebar px-4 xl:flex"
-      >
-        <BrandMark tone="onDark" />
-      </Link>
-
-      <div className="flex min-w-0 flex-1 items-center justify-between gap-4 px-4 md:px-8 xl:px-6">
+    <header className="fixed inset-x-0 top-0 z-30 flex h-16 border-b border-gray-200 bg-white xl:left-64">
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-4 px-4 md:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -62,13 +45,7 @@ function DashboardHeader({ roleKey, role, roles, notifications, notificationsPat
 
         <div className="flex shrink-0 items-center gap-3">
           <NotificationPanel notifications={notifications} viewAllPath={notificationsPath} />
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold text-brand">
-            {initialsOf(profile?.full_name)}
-          </span>
-          <span className="hidden flex-col sm:flex">
-            <span className="text-sm font-semibold leading-4 text-gray-800">{profile?.full_name ?? 'User'}</span>
-            <span className="text-xs leading-4 text-gray-500">{role.label}</span>
-          </span>
+          <AccountMenu roleKey={roleKey} roleLabel={role.label} />
         </div>
       </div>
     </header>

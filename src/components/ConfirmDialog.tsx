@@ -38,6 +38,7 @@ function ConfirmDialog({
 }: ConfirmDialogProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    event.stopPropagation()
     if (!busy && !confirmDisabled) onConfirm?.()
   }
 

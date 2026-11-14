@@ -80,10 +80,17 @@ export const multiFileTypes: DocumentType[] = ['research_instruments', 'team_cvs
 export const screeningQuestions: Array<{ condition: ScreeningCondition; question: string }> = [
   { condition: 'human_participants', question: 'Does the study involve human participants?' },
   { condition: 'minors', question: 'Does the study involve minors (below 18 years old)?' },
-  { condition: 'personal_data', question: 'Will the study collect personal data?' },
-  { condition: 'incentives', question: 'Will participants receive incentives?' },
+  { condition: 'personal_data', question: 'Will the study collect personal data of participants?' },
+  { condition: 'incentives', question: 'Will participants receive incentives or compensation?' },
   { condition: 'vulnerable_population', question: 'Does the study involve a vulnerable population?' },
 ]
+
+export const screeningHints: Partial<Record<ScreeningCondition, string>> = {
+  human_participants: 'Informed consent forms in English and the local language will be required.',
+  minors: 'An assent form and a parental consent form will be required.',
+  personal_data: 'Privacy documentation will be required.',
+  vulnerable_population: 'Taken into account during classification and reviewer assignment.',
+}
 
 export function formatDate(value: string | null) {
   if (!value) return 'Not recorded'

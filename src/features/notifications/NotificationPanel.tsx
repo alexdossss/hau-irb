@@ -35,7 +35,7 @@ function NotificationPanel({ notifications, viewAllPath }: NotificationPanelProp
     <Popover.Root open={open} onOpenChange={handleOpenChange}>
       <Popover.Trigger
         aria-label={hasUnread ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-brand data-popup-open:bg-gray-100"
+        className="relative flex h-10 w-10 items-center justify-center rounded-full text-gray-600 hover:bg-gray-100 xl:border xl:border-gray-200 focus-visible:outline-2 focus-visible:outline-brand data-popup-open:bg-gray-100"
       >
         <Icon noobserver icon="mdi:bell-outline" className="text-xl" />
         {hasUnread && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger ring-2 ring-white" />}
