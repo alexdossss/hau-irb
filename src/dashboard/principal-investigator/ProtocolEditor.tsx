@@ -208,7 +208,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           <div className="flex items-start gap-3">
             <Icon noobserver icon="mdi:check-decagram" className="mt-0.5 shrink-0 text-3xl text-green-700" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">Submission received</h1>
+              <h1 className="text-xl font-bold text-gray-900">Submission received</h1>
               <p className="mt-2 text-sm leading-6 text-gray-700">
                 "{protocol.study_title}" was submitted on {formatDateTime(protocol.submitted_at)}. The IRB Secretariat will check it for completeness. When it is complete, it is logged with a protocol code and you receive the Acknowledgment Letter. Review timelines start from that date.
               </p>

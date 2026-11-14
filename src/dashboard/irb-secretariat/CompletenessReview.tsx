@@ -147,7 +147,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
       <header>
         <Link to={`${dashboardRolePaths['irb-secretariat']}/applications`} className="text-sm font-semibold text-brand hover:underline">Back to submissions</Link>
-        <h1 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">{protocol.study_title}</h1>
+        <h1 className="mt-2 text-2xl font-bold text-gray-900">{protocol.study_title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <StatusBadge status={protocol.status} />
           <span className="text-sm text-gray-600">{protocol.protocol_code ? `Protocol code ${protocol.protocol_code}` : 'Code is assigned when completeness is confirmed'}</span>
@@ -160,7 +160,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
         <div className="order-2 min-w-0 space-y-6 lg:order-1">
           <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Proponent and study</h2>
+            <h2 className="text-lg font-bold leading-6 text-gray-900">Proponent and study</h2>
             <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr] sm:gap-y-2">
               <dt className="mt-2 text-gray-500 first:mt-0 sm:mt-0">Principal Investigator</dt>
               <dd className="break-words text-gray-800">{proponent?.full_name} · <span className="break-all">{proponent?.email}</span></dd>
@@ -199,13 +199,13 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Files</h2>
+            <h2 className="text-lg font-bold leading-6 text-gray-900">Files</h2>
             <p className="mt-1 text-sm text-gray-600">Open each file to check its content, version and date. Versions typed by the PI are marked.</p>
             <div className="mt-4"><DocumentsList documents={documents} /></div>
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
-            <h2 className="text-lg font-semibold text-gray-900 sm:text-xl">Status history</h2>
+            <h2 className="text-lg font-bold leading-6 text-gray-900">Status history</h2>
             <div className="mt-5"><StatusTimeline status={protocol.status} history={history} /></div>
           </section>
         </div>

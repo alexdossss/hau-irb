@@ -102,7 +102,7 @@ function Row({ protocolId, type, documents, required, note, onSaved }: RowProps)
                 {documentLabels[type]}
                 {multi && document?.title && latest && !latest.file_name.startsWith(document.title) ? <span className="text-gray-500"> · {document.title}</span> : null}
               </p>
-              {detail && <p className="break-all text-sm text-gray-500 sm:break-normal">{detail}</p>}
+              {detail && <p className="break-words text-sm text-gray-500">{detail}</p>}
             </div>
             {!inactive && (
               <div className="shrink-0">
