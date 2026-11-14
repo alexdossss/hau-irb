@@ -104,3 +104,16 @@ select id, study_title, status, protocol_code from public.protocols where study_
 Then delete child rows first if the foreign keys do not cascade (documents and document_versions, protocol_screening_answers, completeness_checks, logbook_entries, protocol_status_history, notifications and audit_logs for those protocol ids), and then the protocols. Remove the storage folders `protocol-files/<protocol id>/` in the dashboard. Finally delete the two test accounts, HAU-2026-000018 and HAU-2026-000019, from Authentication.
 
 The protocol code numbers used by the two logged test protocols are not given back by deleting them. If the team wants the counter to start clean, `protocol_code_counters` for 2026 has to be adjusted by hand.
+
+## External sign-up test records (L04 and L04b)
+
+Created on 14 November 2026 with permission. These are new `external_applications` rows (and one dummy MOA PDF each in the `moa-scans` bucket, plus a hashed password). No account was created, and no email was sent. Titles and values start with `ZZ-CLOSEOUT`.
+
+| Email | Control Number |
+|---|---|
+| `zz.closeout.external.202611140524@example.com` | `ZZ-CLOSEOUT-CN-202611140524` |
+| one more with a later timestamp in the same format | `ZZ-CLOSEOUT-CN-<timestamp>` |
+
+Delete these rows (and `external_application_attempts` and `external_email_verifications` rows for the same emails) and the files under `moa-scans/` together with the protocol cleanup above.
+
+The L04 and L04b checks pass: the sign-up returns a status code because email is not set up, the status page accepts the email and code, and a new application shows as Submitted (the roadmap calls it Pending). A password under 12 characters is rejected before anything is sent.
