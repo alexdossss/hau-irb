@@ -33,7 +33,7 @@ Nothing else was created. The service-role key was not used.
 | 5 | L06: answer the five screening questions, Continue saves the protocol and opens L07 | Pass |
 | 6 | L07: the list is built from the screening flags. With human participants = Yes and the other four = No, 9 files are required (7 basic and 2 consent forms). Incentive, assent, parental and privacy rows show "Not required: you answered No" | Pass |
 | 7 | L07: Submit with files missing opens "Required files are missing" and lists them | Pass |
-| 8 | L07: an 11 MB file opens "File could not be uploaded" with the size and the 10 MB limit; nothing is uploaded | Pass |
+| 8 | L07: a 10.8 MB file opens "File could not be uploaded" with the size and the 10 MB limit; nothing is uploaded | Pass |
 | 9 | L07: upload with a progress bar. The Edge Function read "Version 1.0" and the date from the PDF footer in the test files | Pass |
 | 10 | L07: Cancel Upload on a throttled 3 MB upload aborts it and leaves no file and no error | Pass (checked by hand with network throttling, not in the automated test) |
 | 11 | L07: required-files check reads "9 of 9 required files are present" | Pass |
