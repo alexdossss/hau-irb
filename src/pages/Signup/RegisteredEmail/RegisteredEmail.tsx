@@ -106,9 +106,9 @@ function RegisteredEmail() {
   };
 
   return (
-    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] font-sans text-gray-900">
-      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5">
-        <div className="w-full max-w-81">
+    <main className="grid min-h-screen grid-cols-1 md:grid-cols-[minmax(380px,35%)_1fr] xl:grid-cols-[560px_1fr] font-sans text-gray-900">
+      <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5 xl:items-start xl:px-16 xl:pt-14">
+        <div className="w-full max-w-81 xl:max-w-108">
           <a
             href="/"
             className="flex w-fit items-center gap-3"
@@ -119,20 +119,20 @@ function RegisteredEmail() {
             </span>
             <span className="flex flex-col">
               <span className="text-base font-bold leading-5">HAU-IRB</span>
-              <span className="text-sm leading-5 text-white/65">
+              <span className="text-xs leading-4 text-white/65">
                 Ethics Review System
               </span>
             </span>
           </a>
 
-          <div className="mt-13.5 hidden md:block">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight">
+          <div className="mt-13.5 hidden md:block xl:mt-17">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">
               Create your applicant account
             </h1>
-            <p className="mt-4 text-sm leading-normal text-white/75">
+            <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               For researchers of Holy Angel University.
             </p>
-            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80">
+            <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80 xl:mt-12 xl:space-y-3 xl:text-[15px] xl:leading-[21px]">
               <li className="flex items-start gap-2">
                 <Icon
                   noobserver
@@ -168,18 +168,18 @@ function RegisteredEmail() {
         </div>
       </section>
 
-      <section className="flex min-w-0 justify-center bg-white px-6 py-8 md:px-12 md:py-10 max-h-3xl">
+      <section className="flex min-w-0 items-center justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">
             Create an account
           </h2>
-          <p className="mt-2 text-sm leading-5 text-gray-500">
+          <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
             Outside researchers without an HAU email use the External sign-up
             instead.
           </p>
 
           {pendingEmail ? (
-          <form className="mt-3" onSubmit={(event) => void handleVerify(event)}>
+          <form className="mt-5 xl:mt-6" onSubmit={(event) => void handleVerify(event)}>
             {errorMessage && (
               <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {errorMessage}
@@ -190,11 +190,10 @@ function RegisteredEmail() {
                 {successMessage}
               </p>
             )}
-            <label htmlFor="code" className="mb-1 block text-sm font-medium leading-5 text-gray-600">
+            <label htmlFor="code" className="mb-1.5 block text-sm leading-5 text-gray-600">
               Email code <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon noobserver icon="mdi:numeric" className="shrink-0 text-xl text-gray-500" />
               <input
                 id="code"
                 name="code"
@@ -205,13 +204,13 @@ function RegisteredEmail() {
                 className="h-full min-w-0 flex-1 bg-transparent text-sm tracking-[0.3em] text-gray-800 outline-none"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">
               Check your Outlook inbox for the code from HAU-IRB.
             </p>
             <button
               type="submit"
               disabled={submitting}
-              className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
+              className="mt-6 h-10 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
             >
               {submitting ? "Checking…" : "Confirm and finish"}
             </button>
@@ -225,7 +224,7 @@ function RegisteredEmail() {
             </button>
           </form>
           ) : (
-          <form className="mt-3" onSubmit={(event) => void handleSubmit(event)}>
+          <form className="mt-5 xl:mt-6" onSubmit={(event) => void handleSubmit(event)}>
             {errorMessage && (
               <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {errorMessage}
@@ -238,16 +237,11 @@ function RegisteredEmail() {
             )}
             <label
               htmlFor="full-name"
-              className="mb-1 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 block text-sm leading-5 text-gray-600"
             >
               Full name <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:account-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <input
                 id="full-name"
                 name="full-name"
@@ -260,16 +254,11 @@ function RegisteredEmail() {
 
             <label
               htmlFor="registered-email"
-              className="mb-1 mt-2 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600"
             >
               Registered email <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:email-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <input
                 id="registered-email"
                 name="email"
@@ -279,23 +268,18 @@ function RegisteredEmail() {
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">
               Use your @hau.edu.ph or @student.hau.edu.ph email. It is used for
               sign-in and notifications.
             </p>
 
             <label
               htmlFor="college-program"
-              className="mb-1 mt-2 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600"
             >
               College or program <span className="text-brand">*</span>
             </label>
             <div className="relative flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:school-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <select
                 id="college-program"
                 name="college-program"
@@ -315,16 +299,11 @@ function RegisteredEmail() {
 
             <label
               htmlFor="contact-number"
-              className="mb-1 mt-2 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600"
             >
               Contact number <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:phone-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <input
                 id="contact-number"
                 name="contact-number"
@@ -337,16 +316,11 @@ function RegisteredEmail() {
 
             <label
               htmlFor="password"
-              className="mb-1 mt-4 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600"
             >
               Password <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:lock-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <input
                 id="password"
                 name="password"
@@ -357,22 +331,17 @@ function RegisteredEmail() {
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"
               />
             </div>
-            <p className="mt-1 text-xs leading-4 text-gray-500">
+            <p className="mt-1.5 text-xs leading-4 text-gray-500">
               At least 12 characters
             </p>
 
             <label
               htmlFor="confirm-password"
-              className="mb-1 mt-2 block text-sm font-medium leading-5 text-gray-600"
+              className="mb-1.5 mt-5 block text-sm leading-5 text-gray-600"
             >
               Confirm password <span className="text-brand">*</span>
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-md border border-gray-300 px-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-              <Icon
-                noobserver
-                icon="mdi:lock-check-outline"
-                className="shrink-0 text-xl text-gray-500"
-              />
               <input
                 id="confirm-password"
                 name="confirm-password"
@@ -386,14 +355,14 @@ function RegisteredEmail() {
 
             <label
               htmlFor="privacy-consent"
-              className="mt-7 flex cursor-pointer items-center gap-2.5 text-sm text-gray-600"
+              className="mt-6 flex cursor-pointer items-start gap-2.5 text-sm text-gray-600"
             >
               <input
                 id="privacy-consent"
                 name="privacy-consent"
                 type="checkbox"
                 required
-                className="h-7 w-7 accent-brand"
+                className="h-4.5 w-4.5 shrink-0 accent-brand"
               />
               <span>
                 I agree to the processing of my personal data under the Data
@@ -404,14 +373,14 @@ function RegisteredEmail() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
+              className="mt-6 h-10 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
             >
               {submitting ? "Creating account…" : "Create account"}
             </button>
           </form>
           )}
 
-          <p className="mt-3 text-center text-sm font-semibold text-brand">
+          <p className="mt-6 text-center text-sm font-bold text-brand">
             Already have an account?{" "}
             <Link to="/signin" className="hover:underline">
               Sign in
