@@ -92,3 +92,15 @@ Not set up, and not invented. A human adds these in Supabase under Edge Function
 - `SITE_URL` (optional)
 
 (Taken from `docs/SPRINT_ROADMAP.md`. The function source is not in this repository.)
+
+## Cleaning up the test records (needs Alex)
+
+The app cannot delete these. The `authenticated` role has no DELETE grant on `protocols` (a delete returned 403, `permission denied for table protocols`), so someone with database access has to remove them. Run in the Supabase SQL editor on the dev project, after checking that every row it will match is a test row:
+
+```sql
+select id, study_title, status, protocol_code from public.protocols where study_title like 'ZZ-CLOSEOUT TEST%';
+```
+
+Then delete child rows first if the foreign keys do not cascade (documents and document_versions, protocol_screening_answers, completeness_checks, logbook_entries, protocol_status_history, notifications and audit_logs for those protocol ids), and then the protocols. Remove the storage folders `protocol-files/<protocol id>/` in the dashboard. Finally delete the two test accounts, HAU-2026-000018 and HAU-2026-000019, from Authentication.
+
+The protocol code numbers used by the two logged test protocols are not given back by deleting them. If the team wants the counter to start clean, `protocol_code_counters` for 2026 has to be adjusted by hand.
