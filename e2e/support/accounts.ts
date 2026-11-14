@@ -21,6 +21,11 @@ export function supabaseEnv() {
 }
 
 export async function signIn(page: Page, who: Credentials) {
+  await page.goto('/')
+  await page.evaluate(() => {
+    window.localStorage.clear()
+    window.sessionStorage.clear()
+  })
   await page.goto('/signin')
   await page.fill('#registered-email', who.email)
   await page.fill('#password', who.password)
