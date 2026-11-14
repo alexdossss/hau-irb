@@ -1,4 +1,5 @@
 import { Icon } from '@iconify-icon/react'
+import SealLogo from '@/components/SealLogo'
 
 const submissionRequirements = [
   {
@@ -144,9 +145,7 @@ function Landing() {
       <header className="border-b py-3 md:h-18 md:py-0 border-gray-100 bg-white">
         <div className="mx-auto flex h-full max-w-292 items-center justify-between gap-3 px-4 md:px-6">
           <a href="#top" className="flex shrink-0 items-center gap-3 whitespace-nowrap" aria-label="HAU-IRB home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand text-white">
-              <Icon noobserver icon="mdi:shield-check" className="text-2xl" />
-            </span>
+            <SealLogo className="h-10 w-10" />
             <span className="flex flex-col">
               <span className="text-sm font-bold leading-4 text-gray-900">HAU-IRB</span>
               <span className="text-[10px] leading-3 text-gray-500">Ethics Review System</span>
@@ -397,9 +396,7 @@ function Landing() {
       <footer className="bg-sidebar py-8 text-white xl:py-10">
         <div className="mx-auto flex max-w-292 flex-col items-start gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-6">
           <a href="#top" className="flex items-center gap-3" aria-label="HAU-IRB home">
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gold text-sidebar">
-              <Icon noobserver icon="mdi:shield-check" className="text-[23px]" />
-            </span>
+            <SealLogo className="h-10 w-10" />
             <span className="flex flex-col">
               <span className="text-sm font-bold leading-4">HAU-IRB</span>
               <span className="text-[10px] leading-3 text-white/70">Ethics Review System</span>

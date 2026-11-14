@@ -1,4 +1,5 @@
 import { Icon } from "@iconify-icon/react";
+import SealLogo from '@/components/SealLogo'
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/auth/useAuth";
@@ -114,9 +115,7 @@ function RegisteredEmail() {
             className="flex w-fit items-center gap-3"
             aria-label="HAU-IRB home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-sidebar">
-              <Icon noobserver icon="mdi:shield-check" className="text-xl" />
-            </span>
+            <SealLogo className="h-9 w-9" />
             <span className="flex flex-col">
               <span className="text-base font-bold leading-5">HAU-IRB</span>
               <span className="text-xs leading-4 text-white/65">

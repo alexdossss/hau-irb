@@ -1,4 +1,5 @@
 import { Icon } from '@iconify-icon/react'
+import SealLogo from '@/components/SealLogo'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
@@ -68,9 +69,7 @@ function Signin() {
       <section className="flex flex-col items-center bg-sidebar px-6 py-5 text-left text-white md:px-12 md:pb-0 md:pt-10.5 xl:items-start xl:px-16 xl:pt-14">
         <div className="w-full max-w-81 xl:max-w-108">
           <a href="/" className="flex w-fit items-center gap-3" aria-label="HAU-IRB home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-sidebar">
-              <Icon noobserver icon="mdi:shield-check" className="text-xl" />
-            </span>
+            <SealLogo className="h-9 w-9" />
             <span className="flex flex-col">
               <span className="text-base font-bold leading-5">HAU-IRB</span>
               <span className="text-xs leading-4 text-white/65">Ethics Review System</span>
