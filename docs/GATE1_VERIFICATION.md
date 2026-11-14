@@ -2,9 +2,9 @@
 
 Run on 14 November 2026 against the team's hosted Supabase dev project (the project in `.env.local`), through the app and the anon key. No schema, RLS, auth-setting or secret was changed, and no migration was applied. Existing accounts HAU-2026-000005 to 000010 were not touched.
 
-Automated checks: `e2e/gate1.spec.ts` (run with `E2E_CREDS_FILE=<json> npm run test:e2e`; the file holds the test-account logins and stays outside the repository).
+How these results were obtained: the screen flows were run on 14 November 2026 with a Playwright script that has since been removed from the repository (the team uses Postman, and no test runner is installed). To repeat them, follow `docs/GATE1_MANUAL_TESTS.md`. The backend access rules can be re-run with `node scripts/check-access.mjs`.
 
-**Result: all 7 automated checks pass.** The Secretariat checks ran on 14 November 2026 with the Secretariat test login provided by the team, on protocols created by the PI test account only. A manual run by the team gave the same result (code 2026-002 assigned and logged; a second protocol returned as incomplete and not logged).
+**Result: all 7 scripted checks passed.** The Secretariat checks ran on 14 November 2026 with the Secretariat test login provided by the team, on protocols created by the PI test account only. A manual run by the team gave the same result (code 2026-002 assigned and logged; a second protocol returned as incomplete and not logged).
 
 ## What was created on the hosted project
 
@@ -17,13 +17,13 @@ Everything below can be deleted by the team. Titles start with `ZZ-CLOSEOUT TEST
 | Protocol, draft | `5a1f8cad-655b-4935-9027-2f771db063ff` | "ZZ-CLOSEOUT TEST visual L06 handwashing education". Used for screenshots. 12 files uploaded, never submitted |
 | Protocol, logged | `2ffd7524-b8ec-4b3e-b4fc-4c6ece9b6354` | "ZZ-CLOSEOUT TEST gate1 202611140340". 9 files, 10 versions (Study protocol replaced once). Confirmed complete by the team's manual test as protocol 2026-002 |
 | Protocol, submitted | `65b6030f-23e7-4642-a512-0a999b20ea3c` | "ZZ-CLOSEOUT TEST gate1 202611140341". Same shape as above. Returned as incomplete by the team's manual test |
-| Protocol, logged | `bd0f6044-7c19-47ac-96d3-da9023da5fbf` | "ZZ-CLOSEOUT TEST secretariat confirm 202611140513". Confirmed complete by the automated test, so it **used the next protocol code number for 2026** and has a logbook row |
-| Protocol, returned | `0876618c-62dc-4ba4-b85d-f4ed3644e11e` | "ZZ-CLOSEOUT TEST secretariat return 202611140513". Returned as incomplete by the automated test |
+| Protocol, logged | `bd0f6044-7c19-47ac-96d3-da9023da5fbf` | "ZZ-CLOSEOUT TEST secretariat confirm 202611140513". Confirmed complete by the scripted run, so it **used the next protocol code number for 2026** and has a logbook row |
+| Protocol, returned | `0876618c-62dc-4ba4-b85d-f4ed3644e11e` | "ZZ-CLOSEOUT TEST secretariat return 202611140513". Returned as incomplete by the scripted run |
 | Protocol, submitted | `35b26c9f-e646-4d3d-8b48-2de8f8e5fa25` | "ZZ-CLOSEOUT TEST secretariat confirm 202611140509". Left over from a first test run that failed on a test-helper bug. **Still waiting in the Secretariat queue** |
 | Storage objects | `protocol-files/<protocol id>/...` | Test PDFs under the three protocol folders, plus one uploaded file that was never saved to the draft (the Replace file dialog was cancelled) |
 | Status history, audit log, notifications | rows written by the app's own triggers | Created by the actions above |
 
-The test codes (2026-002 and the one the automated test used) are real entries in the project's protocol counter and logbook. Deleting the test protocols does not give the numbers back, so the team may want to tell the Secretariat these two codes are test data. The service-role key was not used.
+The test codes (2026-002 and the one the scripted run used) are real entries in the project's protocol counter and logbook. Deleting the test protocols does not give the numbers back, so the team may want to tell the Secretariat these two codes are test data. The service-role key was not used.
 
 ## Principal Investigator flow
 
@@ -38,7 +38,7 @@ The test codes (2026-002 and the one the automated test used) are real entries i
 | 7 | L07: Submit with files missing opens "Required files are missing" and lists them | Pass |
 | 8 | L07: a 10.8 MB file opens "File could not be uploaded" with the size and the 10 MB limit; nothing is uploaded | Pass |
 | 9 | L07: upload with a progress bar. The Edge Function read "Version 1.0" and the date from the PDF footer in the test files | Pass |
-| 10 | L07: Cancel Upload on a throttled 3 MB upload aborts it and leaves no file and no error | Pass (checked by hand with network throttling, not in the automated test) |
+| 10 | L07: Cancel Upload on a throttled 3 MB upload aborts it and leaves no file and no error | Pass (checked by hand with network throttling, not in the script) |
 | 11 | L07: required-files check reads "9 of 9 required files are present" | Pass |
 | 12 | L07: Replace file uploads version 2; the row shows the new file | Pass |
 | 13 | L07: Submit opens a confirmation that needs the confirm checkbox before Submit protocol is enabled | Pass |
@@ -50,9 +50,9 @@ The test codes (2026-002 and the one the automated test used) are real entries i
 | # | Step | Result |
 |---|---|---|
 | 16 | Sign in with the Secretariat test account | Pass |
-| 17 | L16: the submission is in the Applications queue; Receive and log opens the per-submission screen; Log and continue opens a confirm and then L17 | Pass (automated) |
-| 18 | L17: Confirm complete with the confirm checkbox. A `YYYY-NNN` code is assigned, the Logbook table gets a row, and the handler is recorded as the signed-in Secretariat member (FR-09, FR-10) | Pass (automated; team's manual run gave code 2026-002 received by "Sample IRB Secretariat") |
-| 19 | L17: Override as incomplete. An empty reason is rejected in the modal; with a reason the protocol is returned and the PI gets a notification | Pass (automated and manual) |
+| 17 | L16: the submission is in the Applications queue; Receive and log opens the per-submission screen; Log and continue opens a confirm and then L17 | Pass (scripted run) |
+| 18 | L17: Confirm complete with the confirm checkbox. A `YYYY-NNN` code is assigned, the Logbook table gets a row, and the handler is recorded as the signed-in Secretariat member (FR-09, FR-10) | Pass (scripted run; team's manual run gave code 2026-002 received by "Sample IRB Secretariat") |
+| 19 | L17: Override as incomplete. An empty reason is rejected in the modal; with a reason the protocol is returned and the PI gets a notification | Pass (scripted run and manual) |
 | 20 | Acknowledgment Letter when Brevo is not set up: the confirm still completes. The screen says the letter was not emailed because email is not set up, and the PI gets an in-app notice "Submission Acknowledgement" | Pass. The failure is swallowed in the browser and not logged there. The Edge Function source is not in this repository, so whether the function logs it could not be checked |
 
 A returned-incomplete protocol does not appear in the Logbook. This is how `review_completeness` is written (the logbook row is created only in the complete branch), not a screen bug. It is a design decision for the team.
