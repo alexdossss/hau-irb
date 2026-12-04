@@ -2,20 +2,39 @@
 
 The shared reference for building the HAU-IRB ethics review system. It combines the official Capstone Plan (HAU-IRB Methodology Sprint Plan and Task Distribution, both revised November 6, 2026) with our earlier roadmap. It is checked against the capstone manuscript, the Figma Capstone UI file, and the HAU-IRB SOP Manual (MN-AAC-IRB-2001, Version 6, effective November 1, 2026). The full protocol lifecycle is in `docs/IRB_PROCESS.md`.
 
-**Last updated:** November 12, 2026 (Sprint 1 Phases 4 and 5 done)
-**Current sprint:** Sprint 1 (November 9 to 15). Alex's backend (Phases 1 to 5) is done, and the Gate 1 screens (L04 to L09, L16, L17) were built by Claude so the flow can be tested in the app. Remaining Sprint 1 work: the three layout passes, theme tokens, NAV01, and matching the screens to Figma.
+**Last updated:** December 2, 2026 (Sprint 2 Phases 1 to 4 done and verified)
+**Current sprint:** Sprint 2 (November 16 to 22, running over). Phases 1 to 4 are done and verified live; Phase 5 (screens and Postman steps) is next.
 **Current member:** Alex
 
 ## Questions waiting for you
 
 Check this list first. Answered questions are removed.
 
-### Before Sprint 2
+### Still needed from you
 
-1. Please send FM-AAC-IRB-2048 (Preliminary Assessment for Exemption) and 2030 (Primary Reviewer Appointment) before November 16. 2028, 2029, 2020 and 2026 were found in your Downloads folder. Is the November 2025 edition of 2028 and 2029 the current one?
-2. **Adding Co-Investigators:** how does a PI add someone to a protocol group? Recommended: by the email or Public Account ID of an existing HAU-IRB account. Can External accounts be added as Co-Investigators?
-3. **Removing Co-Investigators:** when someone is removed from every protocol group, should they lose the Co-Investigator role (keeping PI)? Recommended: yes, so they don't see an empty dashboard.
-4. **Member types:** SOP 4.1 and 4.2 need at least one scientist and one non-scientist primary reviewer, and quorum needs a non-affiliated and a non-scientist member. Should accounts record each member's type (scientist, non-scientist, non-affiliated, alternate, Member-Secretary)?
+- Claude waits for you to send FM-AAC-IRB-2048 (Preliminary Assessment for Exemption) and FM-AAC-IRB-2030 (Primary Reviewer Appointment). Until then, the exemption assessment stores the basis as text and the appointment notice is a plain message. Forms that become on-screen forms (FM-2028, FM-2029, FM-2048) follow the Figma screens.
+
+- **Phases 2 to 4 verified (December 2):** you signed in to each account in the browser pane and Claude ran the steps, checking the database after each one. Everything passed:
+  - reopen and Expedited
+  - assignment and its rule
+  - Exempt referral and the assessor's determination
+  - conflict of interest (blocked without details; recusal removes access)
+  - the review form (Revise needs a comment; drafts are kept)
+  - Minor Modification with items
+  - PI responses and the revised file
+  - Secretariat return and log
+  - Approval (an invalid period is blocked)
+  - Review timelines (paused, compliance track, extension)
+  - account deactivation and reactivation; deactivating yourself is blocked
+  - System settings and the audit check ("All 154 entries are intact")
+  - PI access blocked to staff pages
+  - notification links
+- Live test data now: 2026-001 Approved (recorded Expedited for testing, although it involves minors), 2026-002 Returned for clarification, and 2026-003 Exempt. You created a new account, systemadmin@hau.edu.ph, with the System Administrator role on December 2.
+- **Next:** Phase 5 (Sprint 2 screens and `docs/POSTMAN_SPRINT2.md`).
+
+### For the team about Figma
+
+14. **Clearance reminders in Figma (L19, L28, L40):** you chose to follow the paper, which excludes clearance expiry reminders. Should the Figma file drop the "Clearance expiry" section of L19, the "Clearance notifications scheduled" box of L28 and the clearance items of L40?
 
 ### For the team (Carla can bring IRB questions to the Chairperson)
 
@@ -24,7 +43,7 @@ Check this list first. Answered questions are removed.
 7. The paper needs these changes: External approval now happens inside the system, and the Public Account ID, department list and new tables and fields are added, and Co-Investigators can edit and upload but not submit (the paper says view only). Carla's change log should record them.
 8. Figma L36 and L04 still say External approval is "handled outside the system". Should the Figma file be updated to the new approval flow?
 9. The plan's GitHub Actions task includes a "test suite", but you chose Postman and no test runner is installed. Should the Action run only the type check and ESLint?
-10. The scheduler must be chosen by November 20. Which will the team use? (Email uses Brevo.)
+10. Scheduler: decided, Supabase Cron. Carla adds it to Development Tools in the paper.
 11. Does the student UAT need ethics review? If it does, it must be submitted by November 15.
 12. Which results does the adviser require at the defense? The defense date isn't announced yet.
 13. **Archived protocol code (Dr. Noriel):** SOP 7.3 adds the year a protocol became inactive to its code, but the SOP's example has a typo. What is the exact format? A likely one is `2026-001-2029`.
@@ -40,6 +59,11 @@ These are done by you, because they involve your accounts, passwords or keys. Ti
 - [ ] **Turn on the email code for External sign-up (later, after Brevo):** tell Claude, or set `external_email_code` to `on` in the `system_settings` table. The External sign-up page (L04) then needs its code step, which Carla adds when she connects L04.
 - [x] **Leaked password protection:** not available. Supabase offers it only on the Pro plan, so it stays off on the Free plan. The 12-character minimum still applies.
 - [ ] **Test accounts:** your 6 accounts (HAU-2026-000005 to 000010) have their roles. There is no PI or Co-Investigator test account; create a PI through Create account with an `@hau.edu.ph` or `@student.hau.edu.ph` address you control. The Supabase dashboard's Add user now works only for HAU addresses; create other accounts from the System Administrator's User accounts page.
+- [ ] **Send FM-AAC-IRB-2048 and FM-AAC-IRB-2030** for Sprint 2 (Claude is waiting for them).
+- [x] **Reviewer test accounts for Phase 2:** done November 24 with your approval. HAU-2026-000007 is a Scientist IRB Reviewer; HAU-2026-000008 is a Non-scientist IRB Reviewer (it keeps Full Board Member).
+- [ ] **Turn on notification emails (after Brevo):** once the Brevo secrets are in Supabase (see the Brevo task above), sign in as System Administrator, open System settings and switch Notification emails On. Emails then go out within about a minute of each notification.
+- [x] **Run the Phase 4 checklist signed in** (done together December 2).
+- [x] **Run the Phase 2 and Phase 3 checklists signed in** (done together December 2): start on Classification and click **Record classification** (a saved draft doesn't move the protocol on). Use HAU-2026-000007 and 000008 as the two reviewers. Tell Claude when you're done, so the live records can be checked.
 - [ ] **Send the files** listed in "Files and information still needed" below, starting with FM-AAC-IRB-2013.
 - [ ] **Commit and push** each finished phase; Claude suggests the commit message.
 
@@ -50,7 +74,7 @@ These are done by you, because they involve your accounts, passwords or keys. Ti
 | FM-AAC-IRB-2013 Registration and Application Form | Protocol application fields beyond the data dictionary | 1 |
 | Official FM-AAC-IRB-2031 Acknowledgment Letter | Replaces the draft in `docs/templates/` | 1 |
 | Your Brevo sender email (the key goes straight into Supabase secrets) | Sending emails | 1 |
-| Which test account email belongs to which role, after you create them | Phase 2 test accounts | 1 |
+| FM-AAC-IRB-2011 Service Agreement for Independent Consultants | Figma L33 shows it signed before the consultation; tell Claude if it should be uploaded or confirmed in the system | 2 |
 | FM-AAC-IRB-2012 Review Checklist | Matching the completeness rules to the official checklist | 1 |
 | HAU-IRB logo or letterhead image, and the IRB's contact email | Emails and letters | 1 |
 | FM-AAC-IRB-2048 Preliminary Assessment for Exemption | Exempt classification | 2 |
@@ -218,6 +242,18 @@ Test cases and cross-testing belong to Sprints 4 to 6. There, screens are tested
 | Consent documents | Separate required uploads: ICF in English, ICF in the local language (human participants), Assent form and Parental consent form (minors) |
 | Intake step | One Secretariat action confirms completeness, assigns the `YYYY-NNN` code, writes the logbook entry with that member as receiver, starts the review clock and moves the protocol to For classification. Returning it as incomplete needs a reason |
 | Project folder | Moved to `D:\Project-Manabat\hau-irb` on November 12. The old `C:\Project-Manabat\hau-irb` copy is no longer used |
+| FM-2028 and FM-2029 | The November 2025 editions in your Downloads folder are used for the review forms |
+| Adding Co-Investigators | A PI adds a person to a protocol's group by their registered email or Public Account ID. HAU and External accounts can both be added. The person must already have an account. The L06 Research team panel uses one field and one button (the separate pop-up is removed) |
+| Removing Co-Investigators | Removing someone from their last protocol group removes the Co-Investigator role; the PI role stays |
+| Member types | A database enum, stored per account as a list so one person can hold several: `scientist` or `non_scientist`, plus `non_affiliated`, `alternate` and `member_secretary` where they apply. Set by the System Administrator. Used for the Expedited and Full Board assignment rules and for quorum |
+| Classification recording | The Chairperson records the classification. The Secretariat can record it on the Chairperson's behalf; the record shows who entered it (Figma L25) |
+| Modification requests | The Chairperson issues them from the consolidated reviews. Reviewers only recommend (SOP 4.2 and 6.2) |
+| Scheduler | Supabase Cron, calling a Supabase Edge Function every minute, so notification emails go out within 5 minutes; daily reminders use the same scheduler |
+| Sprint 2 screens | Claude builds the 15 Sprint 2 screens after the backend, in the current theme and following Figma, so Gate 2 can be tested in the app; the team adjusts them later |
+| On-screen forms | FM-2028, FM-2029 and FM-2048 become on-screen forms that follow the Figma screens (L25, L32); Claude waits for the form files before matching every item |
+| Groups (Phase 1) | Supabase functions `find_account_for_group`, `add_co_investigator`, `remove_co_investigator` (PI only) and `set_member_types` (System Administrator only). A removed Co-Investigator's row is kept with `removed_at`, never deleted, and re-adding reopens it. PI and Co-Investigators can read each other's account details on shared protocols. Screens: the L06 Research team panel (one field, one button), L12 My groups (also for External PIs), and member types on the System Administrator's account page. Figma L12 and L14 still say Co-Investigators are view-only; that text is outdated |
+| Group invitations | Adding a Co-Investigator sends an invitation (Pending). The invitee accepts or declines from the Co-Investigator dashboard. Declined rows show to the PI for 1 day; the "declined" notification stays. The PI can cancel a pending invitation. The PI can't submit while any invitation is Pending. A Co-Investigator can leave a group. Everyone affected gets an in-app notification. Account search (by name, email or Public Account ID) lists only active accounts with the PI or External role, at most 8 at a time |
+| Draft resume | `protocols.draft_step` remembers the step a draft was saved on; drafts reopen there. The step circles at the top are clickable; Step 2 needs the title and all 5 screening answers |
 | Protocol statuses | The database stores the detailed lifecycle statuses: `draft`, `submitted`, `returned_incomplete`, `for_classification` (complete, coded and logged), `returned_for_clarification`, `under_review` (with the review type: Exempt, Expedited or Full Board), `exempt`, `for_modification`, `resubmitted`, `approved` (Active), `disapproved`, `under_appeal`, `closed` and `archived` (Inactive). Every change goes to the status history |
 | L09 stages | L09 shows the PI Figma's 7 stages, grouped from the statuses: Submitted (`submitted`, `returned_incomplete`), Completeness confirmed (`for_classification`), Classified (`returned_for_clarification`, review type set), Under review (`under_review`), Decision (`exempt`, `for_modification`, `disapproved`, `under_appeal`), Compliance check (`resubmitted`), Approval (`approved`, `closed`, `archived`). `draft` shows before the stages |
 | Protocol code timing | Assigned when the Secretariat logs the submission, which SOP 2 places right after the completeness check |
@@ -225,7 +261,15 @@ Test cases and cross-testing belong to Sprints 4 to 6. There, screens are tested
 | Acknowledgment Letter | FM-AAC-IRB-2031 is emailed through Brevo when the Secretariat confirms completeness and logs the protocol. The draft in `docs/templates/FM-AAC-IRB-2031-draft.md` is used until the IRB provides the official template |
 | Logbook entry | SOP 2 fields: code, title, proponent, submission date and receiving Secretariat member. Resubmissions add the resubmission date and receiver |
 | Reviewer assignment | The Chairperson assigns reviewers; the Secretariat notifies them and sends the documents (SOP 4.1 and 4.2) |
-| Backend logic | Lives in Supabase: row-level security, database functions, triggers and Edge Functions |
+| Exempt designee (November 21) | The Chairperson either records Exempt as the assessor or sends the assessment to another IRB Chairperson or IRB Reviewer, who records the determination (any of the four outcomes, SOP 4.3). Exempt sets the status to Exempt at once; the letter and the Exemption Report come in Sprint 3 |
+| Classified status (November 21) | Expedited and Full Board set the review type and keep the status "Completeness confirmed" (L09 shows "Classified"); assigning reviewers moves the protocol to Under review |
+| Clarification (November 21) | The PI edits and clicks Submit; the protocol goes straight back to classification with the same code, without another completeness check |
+| Phase 3 decisions (November 23) | The Chairperson's Issue decision screen (L28) is built now for Expedited protocols: Approval, Minor Modification, Major Modification or Disapproval, with the PI notified in the app; letters and Full Board decisions come in Sprint 3. Every primary reviewer fills FM-2028 and FM-2029 (FM-2029 when there are human participants). Declaring a conflict of interest ends the assignment and the Chairperson assigns a replacement. Resubmissions go to the Secretariat (version, date and point-by-point check, resubmission logbook entry), then the Chairperson decides directly or sends it to the original reviewers |
+| Phase 4 decisions (November 25) | **Emails:** a Supabase Cron job calls an Edge Function every minute to email new notifications through Brevo (NFR-07, Figma L40); it stays OFF in system settings until Brevo is set up and you switch it on. **Review clock (FR-12, SOP General Rules on Review Timelines):** starts when completeness is confirmed; Expedited 4 weeks (SOP 4.1), Full Board 6 weeks (SOP 4.2), unclassified and Exempt 4 weeks with 6 weeks as the outer limit; it pauses while waiting for the PI's clarification; a resubmission starts a new 2-week compliance period when the Secretariat confirms it; it ends when the decision or action is sent. The Secretariat can extend a target with a required reason, and the PI is notified. **Clearance reminders:** not built, following the paper's scope ("does not compute ethical clearance expiry dates or issue automated renewal reminders"); the Figma clearance sections are out of scope. **Reminders:** reviewer 3 days before the review is due and the day after it is overdue; Chairperson when a reviewer hasn't answered within 2 days (Expedited) or 3 days (Full Board); Secretariat when a review clock is overdue. **Roles (Figma L35):** roles and account status are saved together in one operation; an administrator can't remove their own System Administrator role or deactivate themself. **Audit (NFR-03):** draft saves are also audited, personal notification actions are not; the audit log gets a hash chain so tampering can be detected |
+| Reopen classification (November 29) | Not in the SOP; your rule. Only the IRB Chairperson can reopen a recorded Expedited or Full Board classification, only before reviewers are assigned, with a required reason. The earlier classification stays in the record (marked reopened), the protocol goes back to Waiting for classification, the PI and Secretariat are told, and it is audited (migration `20261129141613_add_reopen_classification`) |
+| Secretariat "Decided by" (November 29) | When the Secretariat records a classification, the field is labelled "Decided by (IRB Chairperson)", with a note that the Secretariat records the Chairperson's decision (SOP 4.3). Both Chairperson accounts stay selectable |
+| Reviewer pool (November 21) | Active accounts with the IRB Reviewer role. Expedited and Full Board each need a scientist and a non-scientist primary reviewer (SOP 4.1 and 4.2). Consultants come from the Independent Consultant role. A reviewer who declines loses access to the protocol and gives a reason; the Chairperson assigns a replacement |
+| Backend logic | Lives in Supabase: row-level security, database functions, triggers and Edge Functions. Confirmed November 20: data rules stay in database functions behind row-level security; Edge Functions are used only for work outside the database (emails, External sign-up, reading files, creating accounts). No code comments |
 | API layer | No custom API. Pages use the generated API through `supabase.from()` and `supabase.rpc()` |
 | `src/features/` | Shared hooks, components and types only, with folders created only when a sprint needs them |
 | System Administrator | The Chairperson holds this role and the IRB Chairperson role, as separate tabs |
@@ -384,18 +428,218 @@ Still open for Sprint 1:
 
 **Screens:** 15 (Chean 6, Ericka 6, Carla 3). Owners start on Monday against Alex's stubbed endpoints.
 
-### Alex: backend
+### Alex: backend, in 5 phases
 
-- [ ] Status changes written to the status history, including the compliance check stage and who performed it (FR-04, FR-11)
-- [ ] Classification with four outcomes, including Return for Clarification, where Exempt assigns a member (FR-19); the system offers no suggested result
-- [ ] Assignment rules: a scientist and a non-scientist for Expedited, at least two primary reviewers for Full Board, and a deadline of about two weeks, with reviewer workload data (FR-20)
-- [ ] PI groups and Co-Investigator access (FR-06, FR-28)
-- [ ] Notifications saved in the system and emailed within 5 minutes (FR-03, NFR-07)
-- [ ] Audit triggers on every remaining state-changing action, including account, role and department changes (NFR-03)
-- [ ] Multiple role changes saved as one operation
-- [ ] Conflict of interest required before a review form is accepted (FR-15)
-- [ ] Review forms, consultant opinion, modification request and response (FR-16, FR-17, FR-18, FR-04)
-- [ ] Reviewers reach only their assigned protocols, and applicants can't see reviewer names (FR-08)
+Each phase ends with the Supabase security check, an access test per role, the build and ESLint, and a pause for you to commit. Figma frames used: L12 (1:1143), L25 (1:6027), L26 (1:6230), L32 (1:7936).
+
+**Phase 1: Co-Investigators and member types (done November 16)**
+- [x] Look up an account by email or Public Account ID for adding to a group (returns only name, department and Public Account ID; nothing else about the account)
+- [x] Add and remove a Co-Investigator (PI only, at any stage, as Figma L12 shows for coded protocols); adding gives the Co-Investigator role, removing from the last group takes it away (FR-06, FR-28)
+- [x] PI and Co-Investigators can see each other's names on shared protocols
+- [x] Member type enum on accounts, set by the System Administrator
+- [x] Connect the L06 Research team panel (one field, one button) and the L12 My groups data
+
+**Phase 1 test checklist, round 2 (November 16, after your feedback):**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | PI | New submission, "Work with a group", type 2 or more letters of a name, email or `HAU-2026-0000` | A dropdown lists matching HAU and External accounts (name, email, Public Account ID); arrow keys and Enter work |
+| 2 | PI | Pick someone before saving, then Save draft | Shown as "Invited when you save", then "Pending" after saving |
+| 3 | PI | Invite yourself or the same person again | Yourself never appears in the dropdown; inviting the same person shows "...already has a pending invitation" |
+| 4 | Invited account | Sign in | Bell shows "<PI> invited you to join ..."; Co-Investigator tab, Assigned protocols, Invitations box with Accept and Decline |
+| 5 | PI | Try to submit while someone is Pending | Error: waiting for <name> to accept; cancel the invitation to submit without them |
+| 6 | Invited account | Accept | Protocol appears under Assigned protocols; PI's bell shows "<name> accepted ..."; PI sees "Accepted" |
+| 7 | Co-Investigator | Open and edit the protocol | Same screens as the PI; can save details and upload files; no Submit button; "Leave this group" in Research team |
+| 8 | Another invited account | Decline | PI's bell shows "<name> declined ..." (stays); PI sees "Declined" for 1 day, then it disappears from the group |
+| 9 | PI | Cancel a Pending invite, or Remove an Accepted member | Confirm dialog; the person's bell shows "cancelled your invitation" or "removed you" |
+| 10 | Co-Investigator | Leave this group | Back to Assigned protocols; PI's bell shows "<name> left the group" |
+| 11 | PI | On Required files click Save draft, leave, then Continue from My protocols | Opens on Required files again |
+| 12 | PI | Click the step circles at the top | Step 1 and Step 2 are clickable; Step 2 only opens when the title and all 5 screening answers are filled in (otherwise the same error as Continue); Step 3 is not clickable |
+| 13 | PI | My protocols | Under each status badge: "Step 1 of 2 · Protocol details", "Step 2 of 2 · Required files", or "Stage n of 7 · ..." after submission |
+| 14 | System Administrator | View account on the Reviewer (000007), set Scientist and Non-affiliated, Save | Green "Member type saved"; reload keeps it |
+
+**Phase 1 round 2 results (November 20):** all 14 steps passed in your test. Changes after it: the search dropdown shows the department on its own line instead of a long chip; invited people can open a read-only preview of the draft (View draft) before answering; the notifications page now lists every notification with an expandable details row and a button to the right page, for every role; bell items open the same page.
+
+**Phase 1 round 3 test checklist:**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | PI | Search for a Co-Investigator | Each result shows the name with a small HAU or External tag, the email, then the Public Account ID and department on a third line; nothing is cut off badly |
+| 2 | Invited account | Assigned protocols, then View draft on an invitation | Read-only page with the study information, screening answers, the list of files so far, the PI's details, and Accept and Decline; Accept opens the protocol for editing, Decline returns to Assigned protocols |
+| 3 | Any role | Bell, then click a notification | Opens the related page (invitation, My groups, the protocol, or External sign-ups) and marks it read |
+| 4 | Any role | Bell, then View all notifications | Full list with All and Unread filters and Mark all as read; clicking a row expands it to show when it was received, read and emailed, and a button to the related page |
+
+**Phase 1 round 3 results (November 21):** all 4 steps worked. Changes after it, decided with you: the search tag now shows HAU-IRB (the person also has an IRB Reviewer, Secretariat, Chairperson or Full Board role), HAU (other university accounts) or External; the department wraps instead of being cut off; notifications can be pinned, marked as unread and deleted. Deleting only hides the notification from that person; the record stays in the database. The rules live in the database functions `set_notification_read`, `set_notification_pinned` and `hide_notification`, which only work on your own notifications (migration `20261121114235_add_notification_pin_hide_and_irb_search_tag`).
+
+**Phase 1 round 4 test checklist:**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | PI | Search for a Co-Investigator, including someone who is also an IRB Reviewer or Secretariat | Tag says HAU-IRB for that person, HAU for other university accounts, External for External accounts; the department shows in full on the third line |
+| 2 | Any role | Notifications page, open a notification, click Pin | Green "Pinned to the top."; the row shows a Pinned chip and moves to the top; the Pinned filter counts it; reload keeps it |
+| 3 | Same | Click Unpin | Chip goes away and the row returns to its date order |
+| 4 | Same | Click Mark as unread | Row turns highlighted with the New chip; the Unread count and the bell count go up by one; reload keeps it |
+| 5 | Same | Click Delete, then Delete in the dialog | Green "Notification deleted."; the row disappears from the page and the bell; reload keeps it gone |
+
+**Phase 1 round 4 results (November 21):** all 5 steps passed. Phase 1 is closed.
+
+**Phase 2: Classification and reviewer assignment (done; verified live December 2)**
+- [x] Classification with four outcomes, a required basis, Exempt naming a designee, Return for Clarification sending the note to the PI; no suggested result (FR-19)
+- [x] Reviewer list with member type, active reviews and last assignment (workload data for L26)
+- [x] Assignment rules: Expedited and Full Board each need at least two primary reviewers, a scientist and a non-scientist (SOP 4.1 and 4.2); deadline defaults to two weeks; optional Independent Consultant (FR-20)
+- [x] Reviewers accept or decline; reviewers reach only assigned protocols, and applicants never see reviewer names (FR-08)
+- [x] Status changes in the status history, with who did each (FR-11)
+
+**How Phase 2 follows the SOP and the capstone paper:**
+- SOP 2 Step 4 and SOP 4.3: the Chairperson, or an authorized qualified designee, completes the preliminary assessment (FM-AAC-IRB-2048), and the result is one of Exempt, Expedited, Full Board or Return for Clarification. When the Chairperson picks Exempt and names another member, the protocol is sent to that member, who records the determination (any of the four). The assessor can't be on the protocol's research team.
+- SOP 4.3 Step 4: Exempt from Review sets the status to Exempt; the Secretariat is told to prepare the Exempt from Review Letter (FM-AAC-IRB-2039) and add it to the next Exemption Report (Sprint 3 builds the letter and the report).
+- SOP 4.3 Step 4: Return for Clarification sends the note to the PI. The PI edits and clicks Submit; it goes straight back to classification with the same code, without another completeness check.
+- SOP 4.3 responsibilities: the Secretariat can record the classification on the Chairperson's or the assessor's behalf. The record keeps who decided, who entered it and the role used.
+- SOP 4.1 and 4.2 Step 1: the Chairperson assigns at least two primary reviewers, a scientist and a non-scientist, for both Expedited and Full Board. Reviewers answer within 2 days (Expedited) or 3 days (Full Board). An Independent Consultant is optional (SOP 1.2).
+- Capstone paper, scope: the system never computes or suggests a classification, and when the Chairperson serves as a primary reviewer it is recorded outside the system.
+- Capstone FR-08: reviewers and consultants see only protocols assigned to them, and lose access when they decline. PIs never see reviewer names.
+- Status moves: classified Expedited or Full Board keeps the status "Completeness confirmed" and L09 shows the "Classified" stage; assigning reviewers moves it to Under review.
+
+**Phase 2 backend:** migrations `20261121132940_add_classification_and_reviewer_assignment` and `20261121133130_check_other_accounts_roles_in_classification_and_assignment`. Database functions: `get_classification_assessors`, `save_classification_draft`, `refer_exemption_assessment`, `record_classification`, `get_reviewer_pool`, `assign_reviewers`, `respond_to_assignment`, and `submit_protocol` (now also sends clarifications). Each checks the caller's role inside and is callable by signed-in users only. New notification types: Reviewer Assignment, Assignment Response, Exemption Assessment.
+
+**Phase 2 screens:** Chairperson Classification list and L25 Classify review type; Chairperson Reviewer assignment list and L26 Assign reviewers; Secretariat Classification (same L25 screen, recording on behalf); IRB Reviewer My reviews (accept or decline, and exemption assessments); Independent Consultant Assigned protocols (accept or decline); PI status page shows the clarification note.
+
+**Before you test Phase 2:** as System Administrator, give the IRB Reviewer role to at least two accounts, and set one as Scientist and the other as Non-scientist (View account, IRB member type). You need a protocol that the Secretariat already confirmed complete (status "Completeness confirmed").
+
+**Phase 2 test checklist:**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | IRB Chairperson | Classification in the menu | A list "Waiting for classification" with the logged protocols, and a second list for protocols waiting for the PI's clarification |
+| 2 | IRB Chairperson | Classify a protocol, pick Expedited, leave the basis empty, click Record classification | Red "Enter the basis for the classification." |
+| 3 | IRB Chairperson | Pick a classification, type a basis, click Save draft, then reload | Green "Draft saved."; after reload the choice and basis are still there |
+| 4 | IRB Chairperson | Expedited with a basis, Record classification, confirm | Green "Classification recorded: Expedited review."; the page shows the result, the assessor and an Assign reviewers button. The PI gets a notification and L09 shows the Classified stage |
+| 5 | IRB Chairperson | Assign reviewers, tick only one reviewer, click Assign reviewers | Red message that two primary reviewers, a scientist and a non-scientist, are needed |
+| 6 | IRB Chairperson | Tick the scientist and the non-scientist, keep the deadline (two weeks ahead), optionally pick a consultant, Assign reviewers, confirm | Green "Reviewers assigned…"; Current assignments lists them as "Waiting for answer"; the protocol is Under review. The PI sees "Under review" but no reviewer names |
+| 7 | IRB Reviewer (one of them) | My reviews | The protocol is under "Waiting for your answer" with its code, Expedited tag and due date |
+| 8 | Same reviewer | Decline with an empty reason, then with a reason | Empty: red "Give the reason for declining." With a reason: green message; the assignment moves to Answered as Declined. The Chairperson and Secretariat get an Assignment Response notification |
+| 9 | Other reviewer | Accept | Green message; the assignment shows Accepted |
+| 10 | IRB Chairperson | Open the protocol in Reviewer assignment | The declined reviewer shows the reason; you can tick a replacement and assign again |
+| 11 | IRB Secretariat | Classification in the menu, classify another protocol as Return for Clarification with a basis and a note | Green "Classification recorded…"; the record says it was entered by the Secretariat on behalf of the Chairperson (if there are two Chairperson accounts, choose one in "Recorded for") |
+| 12 | PI of that protocol | Open the protocol | Amber notice with the note; Continue editing, then Submit sends it back. The Chairperson gets a notification and the protocol is back in "Waiting for classification" with the same code |
+| 13 | IRB Chairperson | Classify a protocol as Exempt, choose an IRB Reviewer as the member, click Send for assessment | Green "Sent to … for the exemption assessment"; the list shows who is assessing it |
+| 14 | That IRB Reviewer | Bell, then the Exemption assessment notification (or My reviews, Assess) | The L25 screen with the protocol's files; record Exempt with a basis. The protocol becomes Exempt from review and the PI and Secretariat are notified |
+| 15 | PI or a reviewer who was not assigned | Try opening `/dashboard/irb-chairperson/classification` | Redirected away; the Chairperson pages are not available |
+
+**Phase 3: Reviews, modifications and resubmission (done; verified live December 2)**
+- [x] Conflict of interest declared before a review form can be saved (FR-15)
+- [x] Review forms FM-2028 and FM-2029 saved as drafts and submitted, stored with the form code and version; consultant opinion (FR-16, FR-17)
+- [x] Reviewers don't see each other's forms; the Chairperson sees all to consolidate
+- [x] Modification request, PI's point-by-point response and resubmitted files, the Secretariat's compliance check, and the resubmission logbook entry (FR-18, FR-04)
+- [x] Chairperson's Issue decision (L28) for Expedited protocols: Approval (with the approved period), Minor or Major Modification (numbered items), Disapproval (FR-21, letters in Sprint 3)
+
+**How Phase 3 follows the SOP and the forms:**
+- SOP 4.1, 4.2, 4.3 and SOP 1.2: a reviewer or consultant declares conflict of interest after accepting and before the files open; declaring a conflict recuses them (the assignment ends with the details as the reason) and the Chairperson is told to assign a replacement.
+- FM-AAC-IRB-2028 (Rev 0, November 15, 2025) and FM-AAC-IRB-2029 (Rev 0, November 27, 2025) follow Figma L32: each FM-2028 item is Adequate, Revise or N/A (a comment is required for Revise); each FM-2029 element is Yes, No or N/A with the page and paragraph (a comment is required for No). Answers are stored with the form code and version. FM-2029 is required when the protocol has human participants.
+- SOP 4.1 Step 4 and 5: every primary reviewer submits; the Chairperson consolidates and decides. The decision opens only when every active primary reviewer of the current round has submitted. The Independent Consultant's opinion is advisory (no vote).
+- SOP 6.2: the decision names its letter (FM-2036 Approval, FM-2037 Modification, FM-2038 Disapproval) and the Secretariat is told to prepare and send it. The letter templates come in Sprint 3.
+- SOP 2 section 6.2 (Resubmission): the PI answers every item and uploads at least one new file version, then resubmits. The Secretariat checks the version numbers and dates and the point-by-point response, then logs it (a resubmission logbook entry with the receiver) or returns it. The Chairperson then decides directly (compliance review) or sends it to the original reviewers for a new review round.
+- Full Board decisions and Full Board resubmissions wait for the Board meeting (Sprint 3).
+
+**Phase 3 backend:** migration `20261123044012_add_reviews_decisions_and_resubmission`. Database functions: `declare_conflict_of_interest`, `save_review_draft`, `submit_review`, `save_consultant_opinion`, `issue_decision`, `save_modification_responses`, `resubmit_protocol`, `review_resubmission`, `send_to_original_reviewers`, and `assign_reviewers` now takes the consultant's question. Protocol files (documents, versions and storage) now open to reviewers and consultants only after they accept and declare no conflict. New notification types: Review Submitted, IRB Decision, Resubmission.
+
+**Phase 3 screens:** IRB Reviewer L31 Declare conflict of interest and L32 Review form (both forms); Independent Consultant L31 and L33 Consultation; Chairperson Decisions list and L28 Issue decision (with Send to original reviewers for resubmissions); Secretariat Resubmissions (check and log); PI and Co-Investigator L10 Respond to modification request; the PI status page shows the decision.
+
+**Before you test Phase 3:** you need an Expedited protocol with two accepted primary reviewers (Phase 2, steps 4 to 9), on a protocol whose screening says human participants = Yes so FM-2029 shows. Assign an Independent Consultant on a new protocol if you want to test step 6.
+
+**Phase 3 recheck by Claude (November 24):**
+- Rolled-back tests of every role passed:
+  - classify, then assign, accept, declare, review, decide
+  - the Full Board decision is blocked
+  - the Secretariat returns a resubmission and the PI resubmits again
+  - the second round with the original reviewers, then Approval
+  - Co-Investigators answer items but cannot resubmit
+  - other reviewers, PIs, outsiders and signed-out visitors cannot reach reviews, decisions, items or files
+- All 23 migration files match the live database. Build, type check and lint pass. Signed out, every new page redirects to sign-in and every new function and table is refused.
+- **Why Reviewer assignment was empty (November 24):** no protocol had been classified yet. 2026-001 had only a saved draft, and Reviewer assignment lists a protocol only after Expedited or Full Board is recorded. The Classification list now shows "Draft saved, not recorded", and the empty Reviewer assignment list links back to Classification.
+- **Reviewer setup done with your approval (November 24):** HAU-2026-000007 (Sample IRB Reviewer) is now a Scientist. HAU-2026-000008 (Sample IRB Full Board Member) now also has the IRB Reviewer role, as a Non-scientist. Both changes went through the System Administrator functions and are in the audit log.
+- **Full rerun with these real accounts (rolled back):** 2026-001 Expedited through to Approval; 2026-002 Returned for Clarification by the Secretariat; 2026-003 sent to the Scientist reviewer and recorded Exempt. Everything passed.
+- **What Claude cannot test:** signing in through the app. The sign-in sends passwords to the hosted Supabase Auth, and Claude does not enter passwords or sign in to hosted services. The signed-in screens are tested by you, using the checklists.
+- **Figma check:** L25, L26, L28, L31, L32 and L33 match in content. L30 My reviews works differently from Figma: Figma has summary tiles and one table, while ours has Accept/Decline sections, because SOP 4.1/4.2 has reviewers confirm the assignment first. The layout is aligned in Phase 5.
+
+**Phase 3 test checklist:**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | IRB Reviewer (accepted) | My reviews, Open review | L31 Declare conflict of interest; the files are locked until you submit |
+| 2 | Same | Choose Yes, leave Details empty, tick the declaration, Submit | Red "Describe the conflict of interest." Then choose No and submit: green message, the review form opens with the protocol files |
+| 3 | Same | Mark one FM-2028 item Revise without a comment, fill the rest, overall comments and recommended action, Submit recommendation | Red message asking for a comment on Revise items |
+| 4 | Same | Add the comment, leave FM-2029 incomplete, Save draft, reload | Green "Draft saved."; answers are kept after reload. Submit shows a red message until FM-2029 is complete |
+| 5 | Same | Complete FM-2029, Submit recommendation, confirm | Green "Review submitted…"; the form is locked; the Chairperson gets a Review submitted notification |
+| 6 | Other IRB Reviewer | Open review, declare Yes with details | Recused message; the protocol disappears from your access; the Chairperson and Secretariat are notified (assign a replacement in Reviewer assignment if needed) |
+| 7 | Independent Consultant (optional) | Assigned protocols, accept, Open consultation, declare No, write and submit the opinion | The Chairperson's question shows; green "Opinion submitted…" |
+| 8 | IRB Chairperson | Decisions | The protocol is under "Ready for your decision" once every active primary reviewer submitted (otherwise under "Waiting for reviews") |
+| 9 | IRB Chairperson | Open it | Each reviewer's recommendation with their comments; "View form answers" lists Revise/No items; the consultant's opinion if any. Other reviewers never see these |
+| 10 | IRB Chairperson | Choose Minor Modification, write the consolidated summary, add 2 items (section and details), Issue decision, confirm | Green "Decision issued: Minor Modification…"; status For modification; the PI, Co-Investigators and Secretariat get an IRB decision notification |
+| 11 | PI | Open the protocol, Respond to modification request | L10 with the numbered items; Resubmit is disabled with the warnings "no response yet" and "No revised file yet" |
+| 12 | PI | Answer both items, Save draft, upload a new version of one file (new footer version and date), Resubmit for compliance check, confirm | Green "Resubmitted…"; status Resubmitted; the Secretariat is notified |
+| 13 | IRB Secretariat | Resubmissions, Check resubmission | The responses and the revised file with its version and date; Confirm and log (tick the checkbox) adds a resubmission logbook entry and notifies the Chairperson. Return to the PI with a note sends it back instead |
+| 14 | IRB Chairperson | Decisions, Compliance review | The PI's responses and the revised files marked "New version"; either Issue decision (for example Approval with the approved period) or Send to original reviewers |
+| 15 | IRB Chairperson | Approval: set the approved period end before the start | Red message; with a valid period the PI's status page shows "IRB decision: Approval" with the approved period |
+| 16 | PI | Try to open a reviewer's page, e.g. `/dashboard/irb-reviewer/my-reviews` | Redirected away; PIs never see reviewer names or forms |
+
+**Phase 4: Notifications, audit and timelines (done; verified live December 2; emails stay off until Brevo is set up)**
+- [x] In-app notifications for every Sprint 2 step, emailed through Brevo within 5 minutes by a scheduled Edge Function (FR-03, NFR-07). Built and switched OFF until Brevo is set up
+- [x] Review clock: starts at completeness, pauses while waiting for the PI, Expedited 4 weeks and Full Board 6 weeks, for L19 (FR-12), with extensions that carry a reason
+- [x] Deadline reminders for reviewers, the Chairperson and the Secretariat (NFR-07)
+- [x] Audit entries for every remaining state change, including drafts, account status and profile changes, with a tamper-evident hash chain (NFR-03)
+- [x] Roles and account status saved as one operation; deactivated accounts lose every role in the database itself
+
+**How Phase 4 follows the SOP and the paper:**
+- SOP General Rules on Review Timelines: the clock counts calendar weeks from the date the Secretariat confirms completeness; Expedited 4 weeks (SOP 4.1), Full Board 6 weeks (SOP 4.2), compliance review of a resubmission 1 to 2 weeks (2 is used as the target); time waiting for the PI's clarification is not counted; a resubmission starts a new period when the Secretariat confirms it; an extension needs a reason and the PI is told the revised date.
+- Capstone FR-12: the Secretariat tracks deadlines and sees overdue protocols. NFR-07: notifications, including deadline reminders, within 5 minutes. NFR-03: every action affecting a protocol or account goes into a tamper-evident audit log.
+- Capstone scope: no clearance expiry reminders (the paper excludes them), so the Clearance expiry section of Figma L19 and the clearance items of L40 are not built.
+
+**Phase 4 backend:** migration `20261125154332_add_notification_emails_timelines_accounts_and_audit_chain`.
+- New Edge Function `send-notification-emails` (only the scheduler can call it, with a secret kept in the Supabase Vault).
+- Supabase Cron jobs: `notification-emails` (every minute) and `deadline-reminders` (daily, 8:00 AM Manila).
+- Database functions: `get_review_timelines`, `extend_review_target`, `set_account_access`, `set_system_setting` and `verify_audit_chain`.
+- `has_role` now also requires an active account.
+- New tables: `review_clock_extensions` and `reminder_log`.
+- New notification type: Deadline Reminder.
+
+**Phase 4 screens:**
+- Secretariat: Review timelines (L19).
+- System Administrator: User accounts now saves roles and status together (L35), and System settings has the email switch and the audit log check.
+
+**Phase 4 checks by Claude (rolled back):**
+- Accounts:
+  - An administrator can't remove their own admin role or deactivate themself, and an account must keep at least one role.
+  - A deactivated account loses every role and function.
+- Review timelines:
+  - 2026-001 shows a 4-week target.
+  - An extension needs a later date and a reason, then notifies the PI.
+  - PIs can't open review timelines.
+- Reminders are sent once each.
+- Audit:
+  - Draft saves are now audited.
+  - Audit entries can't be edited or deleted, and the chain of 132 entries verifies.
+- The email function refuses a wrong secret and reports "switched off".
+- **Mistake to note:** one test script by Claude was wrongly written and saved a real change. Sample IRB Reviewer (HAU-2026-000007) was deactivated and given Full Board Member at 15:44 UTC on November 25. It was restored right away through the same admin function. Both changes stay in the audit log.
+
+**Phase 4 test checklist:**
+
+| # | Sign in as | Do this | Expected |
+|---|---|---|---|
+| 1 | IRB Secretariat | Review timelines | Tiles (On track, Due within 7 days, Overdue, Paused), the SOP periods, and one row per running review. 2026-001, 2026-002 and 2026-003 show "Initial, not yet classified", 4 weeks, due 4 weeks after completeness was confirmed |
+| 2 | IRB Secretariat | Extend on one row, leave the reason empty, Extend | Red "Enter the reason…" |
+| 3 | IRB Secretariat | Pick a date before the current target, with a reason | Red message that it must be after the current target |
+| 4 | IRB Secretariat | A later date with a reason, Extend | Green message; the row shows the new due date and "Extended: reason"; the PI gets a notification with the reason |
+| 5 | IRB Chairperson, then the PI | Return a protocol for clarification, then check Review timelines as the Secretariat | That row shows "Paused, waiting for the PI"; after the PI sends the clarification, the due date moves later by the days it was paused |
+| 6 | System Administrator | User accounts: on a test account, change two roles and set the status to Deactivated, then Save roles and status | Green message; both changes saved together. Signing in with that account shows no dashboard |
+| 7 | System Administrator | Set it back to Active with its roles | The account works again |
+| 8 | System Administrator | Try to untick your own System Administrator role, or deactivate yourself | Red message; nothing changes |
+| 9 | System Administrator | System settings | Notification emails Off and External sign-up email code Off. Verify the audit log shows "All N entries are intact" |
+| 10 | Any reviewer | Wait for a review due within 3 days (or ask Claude to run the reminder job) | A Deadline reminder notification; the bell links to My reviews |
+
+**Phase 5: Screens and test steps**
+- [ ] Sprint 2 screens connected to the backend, in the current theme
+- [ ] Postman steps for Gate 2 in `docs/POSTMAN_SPRINT2.md`
 
 ### Chean
 
@@ -413,11 +657,7 @@ Still open for Sprint 1:
 - [ ] Desktop layout pass on all Sprint 2 screens
 - [ ] Update the paper change log, and add the email service to Development Tools
 
-**Open questions**
-
-1. Can the Secretariat issue modification requests? Table G1 says yes; FR-04 says reviewers or the Chairperson. SOP 4.2 and 6.2 have the Secretariat drafting the letter and the Chairperson finalizing and signing it. Recommended: follow the SOP.
-2. The forms in question 1 are still needed.
-3. Member types for assignment and quorum (question 4).
+**Open questions:** none; answered November 16 (see Decisions).
 
 **From the SOP manual:**
 
@@ -443,7 +683,7 @@ Still open for Sprint 1:
 - [ ] Full Board votes, including Abstain, with quorum confirmed by the Chairperson and not calculated by the system (FR-22)
 - [ ] Decision with the approved period and a generated decision letter file (FR-21)
 - [ ] Compliance check routing after a modification response (FR-04)
-- [ ] Scheduled jobs: reviewer deadline reminders, clearance reminder 6 to 8 weeks before expiry, notice on expiry, and overdue flags (FR-03, FR-12)
+- [x] Scheduled jobs: reviewer deadline reminders and overdue flags (FR-03, FR-12), built in Sprint 2 Phase 4. Clearance expiry reminders dropped on November 25 (the paper's scope excludes them)
 - [ ] Post-approval submissions backend for the seven forms, with the Early Termination and Final Report rules (FR-05); the Amendment Review Form (FM-AAC-IRB-2020) has been received
 - [ ] Protocol messages backend (FR-13)
 - [ ] Official documents backend that keeps previous versions (FR-26)

@@ -10,6 +10,8 @@ import { formDownloadUrl, officialForms, type OfficialForm } from '@/features/pr
 import StatusBadge from '@/features/protocols/StatusBadge'
 import {
   editableStatuses,
+  editorPath,
+  progressLabel,
   formatDate,
   formatDateTime,
   nextStepLabels,
@@ -22,7 +24,7 @@ import {
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 
-export type ApplicantRole = 'principal-investigator' | 'external'
+export type ApplicantRole = 'principal-investigator' | 'external' | 'co-investigator'
 
 type Filter = 'all' | 'inProgress' | 'approved' | 'closed'
 
@@ -112,7 +114,16 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
         </div>
       ),
     },
-    { key: 'status', header: 'Status', cell: (protocol) => <StatusBadge status={protocol.status} /> },
+    {
+      key: 'status',
+      header: 'Status',
+      cell: (protocol) => (
+        <div className="flex flex-col items-start gap-1">
+          <StatusBadge status={protocol.status} />
+          <span className="text-xs text-gray-500">{progressLabel(protocol)}</span>
+        </div>
+      ),
+    },
     { key: 'next', header: 'Next step', className: 'max-w-xs text-sm text-gray-700', cell: (protocol) => nextStepLabels[protocol.status] },
     {
       key: 'action',
@@ -123,7 +134,7 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
         const editable = editableStatuses.includes(protocol.status)
         return (
           <Link
-            to={editable ? `${basePath}/new-protocol/${protocol.id}` : `${basePath}/my-protocols/${protocol.id}`}
+            to={editable ? editorPath(basePath, protocol) : `${basePath}/my-protocols/${protocol.id}`}
             className="inline-flex min-h-10 w-full items-center justify-center whitespace-nowrap rounded-md border border-gray-300 px-3 py-2 text-sm font-bold text-brand hover:bg-gray-50 md:w-auto xl:min-h-0 xl:border-0 xl:px-0 xl:py-0 xl:hover:underline"
           >
             {editable ? 'Continue' : 'View'}

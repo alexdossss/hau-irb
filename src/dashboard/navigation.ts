@@ -63,6 +63,7 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
     navigation: links('external', [
       ['My protocols', 'my-protocols', 'mdi:home-outline'],
       ['New submission', 'new-protocol', 'mdi:file-plus-outline'],
+      ['My groups', 'my-groups', 'mdi:account-multiple-outline'],
       ['Notifications', 'notifications', 'mdi:bell-outline'],
     ]),
     accountNavigation: [],
@@ -75,6 +76,8 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
       ...links('irb-secretariat', [
         ['Applications', 'applications', 'mdi:inbox-arrow-down-outline', '1'],
         ['Completeness', 'completeness', 'mdi:clipboard-check-outline', '1'],
+        ['Classification', 'classification', 'mdi:layers-outline'],
+        ['Resubmissions', 'resubmissions', 'mdi:file-replace-outline'],
         ['Workflow routing', 'workflow-routing', 'mdi:transit-connection-variant'],
         ['Review timelines', 'review-timelines', 'mdi:timeline-clock-outline'],
         ['Communication', 'communication', 'mdi:message-outline'],

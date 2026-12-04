@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '@iconify-icon/react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { LoadingState } from '@/components/FormStates'
@@ -18,10 +18,12 @@ import {
   type Requirement,
   type ScreeningCondition,
   type StatusHistoryEntry,
+  listSectionFor,
 } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { ApplicantRole } from './MyProtocols'
+import { addCoInvestigator, type FoundAccount } from '@/features/protocols/coInvestigators'
 import ProtocolDetailsStep from './ProtocolDetailsStep'
 import ProtocolFilesStep from './ProtocolFilesStep'
 
@@ -41,7 +43,6 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   const [documents, setDocuments] = useState<DocumentWithVersions[]>([])
   const [requirements, setRequirements] = useState<Requirement[]>([])
   const [history, setHistory] = useState<StatusHistoryEntry[]>([])
-  const [coInvestigatorCount, setCoInvestigatorCount] = useState(0)
   const [loading, setLoading] = useState(Boolean(protocolId))
   const [saving, setSaving] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -52,32 +53,29 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [screeningError, setScreeningError] = useState<string | null>(null)
   const isExternal = roleKey === 'external'
-  const step = protocolId && searchParams.get('step') === 'files' ? 2 : 1
+  const stepParam = searchParams.get('step')
 
   const load = useCallback(async () => {
     if (!protocolId) return
     const client = requireSupabaseClient()
     try {
-      const [protocolResult, answersResult, documentsResult, requirementsResult, historyResult, teamResult] = await Promise.all([
+      const [protocolResult, answersResult, documentsResult, requirementsResult, historyResult] = await Promise.all([
         client.from('protocols').select('*').eq('id', protocolId).single(),
         client.from('protocol_screening_answers').select('*').eq('protocol_id', protocolId),
         client.from('documents').select('*, document_versions(*)').eq('protocol_id', protocolId).order('created_at'),
         client.rpc('get_protocol_requirements', { p_protocol_id: protocolId }),
         client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at'),
-        client.from('protocol_co_investigators').select('user_id').eq('protocol_id', protocolId),
       ])
       if (protocolResult.error) throw protocolResult.error
       if (answersResult.error) throw answersResult.error
       if (documentsResult.error) throw documentsResult.error
       if (requirementsResult.error) throw requirementsResult.error
       if (historyResult.error) throw historyResult.error
-      if (teamResult.error) throw teamResult.error
       setProtocol(protocolResult.data)
       setAnswers(Object.fromEntries(answersResult.data.map((answer) => [answer.condition, answer.answer])))
       setDocuments(documentsResult.data)
       setRequirements(requirementsResult.data)
       setHistory(historyResult.data)
-      setCoInvestigatorCount(teamResult.data.length)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load the protocol.')
     } finally {
@@ -96,6 +94,8 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
     }
   }, [location.pathname, location.search, location.state, navigate, showToast])
+
+  const [pendingMembers, setPendingMembers] = useState<FoundAccount[]>([])
 
   const draftSavedMessage = () => `Draft saved. Last saved ${formatDateTime(new Date().toISOString())}`
 
@@ -147,13 +147,27 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         }
       }
 
+      const { error: stepError } = await client.from('protocols').update({ draft_step: next === 'files' ? 2 : 1 }).eq('id', id)
+      if (stepError) throw stepError
+
+      const notAdded: string[] = []
+      for (const member of pendingMembers) {
+        try {
+          await addCoInvestigator(id, member.publicAccountId)
+        } catch {
+          notAdded.push(member.fullName)
+        }
+      }
+      setPendingMembers([])
+      const savedToast = notAdded.length ? `${draftSavedMessage()}. Could not add ${notAdded.join(', ')} to the group; try again on this page.` : draftSavedMessage()
+
       if (next === 'files') {
-        navigate(`${basePath}/new-protocol/${id}?step=files`, { replace: !protocolId, state: protocolId ? null : { toast: draftSavedMessage() } })
+        navigate(`${basePath}/new-protocol/${id}?step=files`, { replace: !protocolId, state: protocolId ? null : { toast: savedToast } })
       } else if (protocolId) {
         await load()
-        showToast({ tone: 'success', message: draftSavedMessage() })
+        showToast({ tone: notAdded.length ? 'error' : 'success', message: savedToast })
       } else {
-        navigate(`${basePath}/new-protocol/${id}`, { replace: true, state: { toast: draftSavedMessage() } })
+        navigate(`${basePath}/new-protocol/${id}`, { replace: true, state: { toast: savedToast } })
       }
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to save the study details.')
@@ -190,7 +204,29 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     }
   }
 
-  const goToDetails = () => navigate(`${basePath}/new-protocol/${protocolId}`)
+  const answeredAll = screeningQuestions.every(({ condition }) => answers[condition] !== undefined)
+  const canOpenFiles = Boolean(protocol && protocol.study_title.trim() && answeredAll)
+  const step = protocolId && canOpenFiles && (stepParam === 'files' || (stepParam !== 'details' && protocol?.draft_step === 2)) ? 2 : 1
+
+  const goToDetails = () => navigate(`${basePath}/new-protocol/${protocolId}?step=details`)
+
+  const selectStep = (target: 1 | 2) => {
+    if (target === 1) {
+      goToDetails()
+      return
+    }
+    void saveDetails({ requireAnswers: true, next: 'files' })
+  }
+
+  const saveFilesDraft = async () => {
+    if (!protocolId) return
+    const { error } = await requireSupabaseClient().from('protocols').update({ draft_step: 2 }).eq('id', protocolId)
+    if (error) {
+      showToast({ tone: 'error', message: error.message })
+      return
+    }
+    showToast({ tone: 'success', message: `${draftSavedMessage()}. It opens on Required files next time.` })
+  }
 
   if (loading) {
     return (
@@ -198,6 +234,10 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         <LoadingState label="Loading protocol…" />
       </section>
     )
+  }
+
+  if (protocol?.status === 'for_modification') {
+    return <Navigate to={`${dashboardRolePaths[roleKey]}/respond/${protocol.id}`} replace />
   }
 
   if (protocol && !editableStatuses.includes(protocol.status)) {
@@ -220,11 +260,11 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
-          <Link to={`${basePath}/my-protocols/${protocol.id}`} className="rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark">
+          <Link to={`${basePath}/${listSectionFor(roleKey)}/${protocol.id}`} className="rounded-md bg-brand px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-brand-dark">
             View protocol status
           </Link>
-          <Link to={`${basePath}/my-protocols`} className="rounded-md border border-gray-300 px-5 py-2.5 text-center text-sm font-bold text-gray-800 hover:bg-gray-50">
-            Back to my protocols
+          <Link to={`${basePath}/${listSectionFor(roleKey)}`} className="rounded-md border border-gray-300 px-5 py-2.5 text-center text-sm font-bold text-gray-800 hover:bg-gray-50">
+            {roleKey === 'co-investigator' ? 'Back to assigned protocols' : 'Back to my protocols'}
           </Link>
         </div>
       </section>
@@ -245,22 +285,26 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           isExternal={isExternal}
           canSubmit={canSubmit}
           submitting={submitting}
-          backPath={`${basePath}/my-protocols`}
+          backPath={`${basePath}/${listSectionFor(roleKey)}`}
           returnedNote={returnedNote}
           errorMessage={errorMessage}
           onBack={goToDetails}
           onSubmit={requestSubmit}
-          onSaveDraft={() => showToast({ tone: 'success', message: draftSavedMessage() })}
+          onSaveDraft={() => void saveFilesDraft()}
           onSaved={load}
+          onStepSelect={selectStep}
         />
       ) : (
         <ProtocolDetailsStep
+          pendingMembers={pendingMembers}
+          canOpenFiles
+          onStepSelect={selectStep}
+          onPendingMembersChange={setPendingMembers}
           formRef={formRef}
           protocol={protocol}
           answers={answers}
-          coInvestigatorCount={coInvestigatorCount}
           isExternal={isExternal}
-          backPath={`${basePath}/my-protocols`}
+          backPath={`${basePath}/${listSectionFor(roleKey)}`}
           saving={saving}
           errorMessage={errorMessage}
           screeningError={screeningError}
@@ -286,7 +330,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         }
         confirmLabel={protocolId ? 'Leave' : 'Discard'}
         cancelLabel="Keep editing"
-        onConfirm={() => navigate(`${basePath}/my-protocols`)}
+        onConfirm={() => navigate(`${basePath}/${listSectionFor(roleKey)}`)}
       />
 
       <ConfirmDialog

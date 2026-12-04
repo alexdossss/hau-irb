@@ -1,13 +1,14 @@
 import { Icon } from '@iconify-icon/react'
-import { figmaStages, formatDateTime, statusLabels, type ProtocolStatus, type StatusHistoryEntry } from './protocolText'
+import { figmaStages, formatDateTime, stageIndexOf, statusLabels, type Protocol, type ProtocolStatus, type StatusHistoryEntry } from './protocolText'
 
 type StatusTimelineProps = {
   status: ProtocolStatus
+  reviewType?: Protocol['review_type']
   history: StatusHistoryEntry[]
 }
 
-function StatusTimeline({ status, history }: StatusTimelineProps) {
-  const currentStage = figmaStages.findIndex((stage) => stage.statuses.includes(status))
+function StatusTimeline({ status, reviewType, history }: StatusTimelineProps) {
+  const currentStage = stageIndexOf(status, reviewType)
 
   return (
     <div>

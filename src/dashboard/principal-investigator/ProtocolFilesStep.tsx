@@ -22,6 +22,7 @@ type ProtocolFilesStepProps = {
   onSubmit: () => void
   onSaveDraft: () => void
   onSaved: () => Promise<void>
+  onStepSelect: (step: 1 | 2) => void
 }
 
 function ProtocolFilesStep({
@@ -39,6 +40,7 @@ function ProtocolFilesStep({
   onSubmit,
   onSaveDraft,
   onSaved,
+  onStepSelect,
 }: ProtocolFilesStepProps) {
   const submitButton = canSubmit ? (
     <button
@@ -79,7 +81,7 @@ function ProtocolFilesStep({
         </button>
       </header>
 
-      <SubmissionStepper step={2} />
+      <SubmissionStepper step={2} canOpenFiles onSelect={onStepSelect} />
 
       {returnedNote && <Notice tone="error" title="Returned as incomplete by the IRB Secretariat">{returnedNote}</Notice>}
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}

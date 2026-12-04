@@ -129,3 +129,24 @@ export function formatDateTime(value: string | null) {
 export function latestVersion(document: DocumentWithVersions) {
   return [...document.document_versions].sort((left, right) => right.version_number - left.version_number)[0] ?? null
 }
+
+export function stageIndexOf(status: ProtocolStatus, reviewType?: Protocol['review_type']) {
+  if (status === 'for_classification' && reviewType) return 2
+  return figmaStages.findIndex((item) => item.statuses.includes(status))
+}
+
+export function progressLabel(protocol: Pick<Protocol, 'status' | 'draft_step'> & { review_type?: Protocol['review_type'] }) {
+  if (protocol.status === 'draft') {
+    return protocol.draft_step === 2 ? 'Step 2 of 2 · Required files' : 'Step 1 of 2 · Protocol details'
+  }
+  const stage = stageIndexOf(protocol.status, protocol.review_type)
+  return stage >= 0 ? `Stage ${stage + 1} of ${figmaStages.length} · ${figmaStages[stage].label}` : ''
+}
+
+export function editorPath(basePath: string, protocol: Pick<Protocol, 'id' | 'status' | 'draft_step'>) {
+  return `${basePath}/new-protocol/${protocol.id}${protocol.draft_step === 2 ? '?step=files' : ''}`
+}
+
+export function listSectionFor(roleKey: string) {
+  return roleKey === 'co-investigator' ? 'assigned-protocols' : 'my-protocols'
+}

@@ -4,6 +4,7 @@ import {
   countUnreadNotifications,
   fetchRecentNotifications,
   markAllNotificationsRead,
+  NOTIFICATIONS_CHANGED_EVENT,
   type Notification,
 } from './notificationsApi'
 
@@ -61,6 +62,12 @@ export function useNotifications(userId: string | undefined): NotificationsState
   useEffect(() => {
     void Promise.resolve().then(reload)
   }, [reload, pathname])
+
+  useEffect(() => {
+    const onChange = () => void reload()
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, onChange)
+    return () => window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, onChange)
+  }, [reload])
 
   useEffect(
     () => () => {

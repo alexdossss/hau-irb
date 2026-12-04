@@ -1,7 +1,11 @@
 import { Popover } from '@base-ui/react/popover'
 import { Icon } from '@iconify-icon/react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '@/auth/useAuth'
+import { isDashboardRole } from '@/lib/dashboardRoles'
+import { notificationTarget } from './notificationLinks'
+import { markNotificationRead } from './notificationsApi'
 import { formatDateTime } from '@/features/protocols/protocolText'
 import type { NotificationsState } from './useNotifications'
 
@@ -16,6 +20,9 @@ function NotificationPanel({ notifications, viewAllPath, variant = 'icon' }: Not
   const [marking, setMarking] = useState(false)
   const { recent, unreadCount, loading, errorMessage, reload, markAllRead } = notifications
   const hasUnread = unreadCount > 0
+  const { roles } = useAuth()
+  const { role } = useParams()
+  const currentRole = isDashboardRole(role) ? role : roles[0]
 
   const handleOpenChange = (nextOpen: boolean) => {
     setOpen(nextOpen)
@@ -78,18 +85,27 @@ function NotificationPanel({ notifications, viewAllPath, variant = 'icon' }: Not
             ) : (
               <ul className="max-h-[min(420px,60vh)] divide-y divide-gray-200 overflow-y-auto">
                 {recent.map((item) => (
-                  <li key={item.id} className={`flex gap-3 px-4 py-3 ${item.read_at ? '' : 'bg-brand-50/60'}`}>
-                    <span
-                      aria-hidden="true"
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.read_at ? 'bg-transparent' : 'bg-brand'}`}
-                    />
-                    <div className="min-w-0">
-                      <p className="text-sm leading-5 text-gray-900">
-                        {!item.read_at && <span className="sr-only">Unread: </span>}
-                        {item.message}
-                      </p>
-                      <p className="mt-1 text-xs text-gray-500">{formatDateTime(item.created_at)}</p>
-                    </div>
+                  <li key={item.id} className={item.read_at ? '' : 'bg-brand-50/60'}>
+                    <Link
+                      to={(currentRole && notificationTarget(item, roles, currentRole)?.path) || viewAllPath || '#'}
+                      onClick={() => {
+                        setOpen(false)
+                        if (!item.read_at) void markNotificationRead(item.id).catch(() => undefined)
+                      }}
+                      className="flex gap-3 px-4 py-3 hover:bg-gray-50"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${item.read_at ? 'bg-transparent' : 'bg-brand'}`}
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm leading-5 text-gray-900">
+                          {!item.read_at && <span className="sr-only">Unread: </span>}
+                          {item.message}
+                        </p>
+                        <p className="mt-1 text-xs text-gray-500">{formatDateTime(item.created_at)}</p>
+                      </div>
+                    </Link>
                   </li>
                 ))}
               </ul>

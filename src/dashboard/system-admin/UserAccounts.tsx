@@ -17,6 +17,7 @@ type UserWithRoles = {
 function UserAccounts() {
   const [accounts, setAccounts] = useState<UserWithRoles[]>([])
   const [roleDrafts, setRoleDrafts] = useState<Record<string, DashboardRole[]>>({})
+  const [statusDrafts, setStatusDrafts] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -50,6 +51,7 @@ function UserAccounts() {
       }))
       setAccounts(nextAccounts)
       setRoleDrafts(Object.fromEntries(nextAccounts.map(({ profile, roles }) => [profile.id, roles])))
+      setStatusDrafts(Object.fromEntries(nextAccounts.map(({ profile }) => [profile.id, profile.account_status])))
     } catch (error) {
       setSuccessMessage(null)
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load user accounts.')
@@ -88,18 +90,13 @@ function UserAccounts() {
       if (nextRoles.length === 0) {
         throw new Error('Each account must have at least one dashboard role.')
       }
-      const changes = dashboardRoleKeys
-        .filter((role) => account.roles.includes(role) !== nextRoles.includes(role))
-        .sort((first, second) => Number(nextRoles.includes(second)) - Number(nextRoles.includes(first)))
-      for (const role of changes) {
-        const { error } = await client.rpc('set_user_role', {
-          target_user_id: account.profile.id,
-          target_role_key: role,
-          enabled: nextRoles.includes(role),
-        })
-        if (error) throw error
-      }
-      setSuccessMessage(`Role assignments saved for ${account.profile.full_name}.`)
+      const { error } = await client.rpc('set_account_access', {
+        p_user_id: account.profile.id,
+        p_roles: nextRoles,
+        p_status: statusDrafts[account.profile.id] ?? account.profile.account_status,
+      })
+      if (error) throw new Error(error.message)
+      setSuccessMessage(`Roles and account status saved for ${account.profile.full_name}.`)
       await loadAccounts()
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to save role assignments.')
@@ -263,7 +260,8 @@ function UserAccounts() {
           <div className="mt-5 space-y-4">
             {filteredAccounts.map((account) => {
               const draft = roleDrafts[account.profile.id] ?? []
-              const hasChanges = dashboardRoleKeys.some((role) => account.roles.includes(role) !== draft.includes(role))
+              const statusDraft = statusDrafts[account.profile.id] ?? account.profile.account_status
+              const hasChanges = dashboardRoleKeys.some((role) => account.roles.includes(role) !== draft.includes(role)) || statusDraft !== account.profile.account_status
               return (
                 <article key={account.profile.id} className="rounded-lg border border-gray-200 p-4">
                   <div className="flex items-start justify-between gap-6">
@@ -274,7 +272,20 @@ function UserAccounts() {
                       {!account.roles.includes('external') && (
                         <p className="mt-1 text-xs text-gray-500">Department: {account.profile.institutional_affiliation ?? 'Not set'}</p>
                       )}
-                      <p className="mt-1 text-xs capitalize text-gray-500">Account status: {account.profile.account_status}</p>
+                      <label className="mt-2 flex items-center gap-2 text-xs text-gray-600">
+                        Account status
+                        <select
+                          value={statusDraft}
+                          onChange={(event) => setStatusDrafts((drafts) => ({ ...drafts, [account.profile.id]: event.target.value }))}
+                          className="h-8 rounded-md border border-gray-300 bg-white px-2 text-xs text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                        >
+                          {account.profile.account_status !== 'active' && account.profile.account_status !== 'deactivated' && (
+                            <option value={account.profile.account_status}>{account.profile.account_status}</option>
+                          )}
+                          <option value="active">Active</option>
+                          <option value="deactivated">Deactivated</option>
+                        </select>
+                      </label>
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       <Link
@@ -289,7 +300,7 @@ function UserAccounts() {
                         onClick={() => void saveRoles(account)}
                         className="rounded-md border border-brand px-3 py-2 text-sm font-semibold text-brand hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Save roles
+                        Save roles and status
                       </button>
                     </div>
                   </div>

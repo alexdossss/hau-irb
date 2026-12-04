@@ -2,6 +2,7 @@ import type { FormEvent, RefObject } from 'react'
 import { Icon } from '@iconify-icon/react'
 import { Link } from 'react-router-dom'
 import { Notice, RequiredMark } from '@/components/FormStates'
+import type { FoundAccount } from '@/features/protocols/coInvestigators'
 import ResearchTeamPanel from '@/features/protocols/ResearchTeamPanel'
 import SubmissionStepper from '@/features/protocols/SubmissionStepper'
 import { maxFileSizeLabel } from '@/features/protocols/protocolFiles'
@@ -12,8 +13,11 @@ type Answers = Partial<Record<ScreeningCondition, boolean>>
 type ProtocolDetailsStepProps = {
   formRef: RefObject<HTMLFormElement | null>
   protocol: Protocol | null
+  pendingMembers: FoundAccount[]
+  canOpenFiles: boolean
+  onStepSelect: (step: 1 | 2) => void
+  onPendingMembersChange: (members: FoundAccount[]) => void
   answers: Answers
-  coInvestigatorCount: number
   isExternal: boolean
   backPath: string
   saving: boolean
@@ -30,8 +34,11 @@ const fieldClass =
 function ProtocolDetailsStep({
   formRef,
   protocol,
+  pendingMembers,
+  canOpenFiles,
+  onStepSelect,
+  onPendingMembersChange,
   answers,
-  coInvestigatorCount,
   isExternal,
   backPath,
   saving,
@@ -70,7 +77,7 @@ function ProtocolDetailsStep({
         </button>
       </header>
 
-      <SubmissionStepper step={1} />
+      <SubmissionStepper step={1} canOpenFiles={canOpenFiles} onSelect={onStepSelect} />
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
@@ -151,7 +158,7 @@ function ProtocolDetailsStep({
         </div>
 
         <div className="space-y-6">
-          <ResearchTeamPanel coInvestigatorCount={coInvestigatorCount} />
+          <ResearchTeamPanel protocolId={protocol?.id} piUserId={protocol?.pi_user_id} pendingMembers={pendingMembers} onPendingMembersChange={onPendingMembersChange} />
           <section className="rounded-xl border border-gray-200 bg-white px-4 pb-4 pt-4 sm:px-6 sm:pb-6 sm:pt-5">
             <h2 className="text-lg font-bold leading-6 text-gray-900">Before you continue</h2>
             <ul className="mt-4 space-y-3">

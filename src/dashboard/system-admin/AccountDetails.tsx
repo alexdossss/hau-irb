@@ -7,6 +7,14 @@ import { requireSupabaseClient } from '@/lib/supabase'
 import type { Database } from '@/lib/supabase.types'
 
 type UserProfile = Database['public']['Tables']['users']['Row']
+type MemberType = Database['public']['Enums']['member_type']
+
+const memberRoles: DashboardRole[] = ['irb-reviewer', 'full-board-member', 'irb-chairperson', 'independent-consultant', 'irb-secretariat']
+const memberFlags: Array<{ value: MemberType; label: string }> = [
+  { value: 'non_affiliated', label: 'Non-affiliated (not employed by HAU)' },
+  { value: 'alternate', label: 'Alternate member' },
+  { value: 'member_secretary', label: 'Member-Secretary' },
+]
 
 const userAccountsPath = `${dashboardRolePaths['system-admin']}/user-accounts`
 
@@ -14,6 +22,8 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [roles, setRoles] = useState<DashboardRole[]>([])
   const [departmentDraft, setDepartmentDraft] = useState('')
+  const [discipline, setDiscipline] = useState<'' | 'scientist' | 'non_scientist'>('')
+  const [flags, setFlags] = useState<MemberType[]>([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -34,6 +44,8 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
       setProfile(account)
       setRoles(dashboardRoleKeys.filter((role) => assignments.some((assignment) => assignment.role_key === role)))
       setDepartmentDraft(account.institutional_affiliation ?? '')
+      setDiscipline(account.member_types.includes('scientist') ? 'scientist' : account.member_types.includes('non_scientist') ? 'non_scientist' : '')
+      setFlags(account.member_types.filter((type) => type !== 'scientist' && type !== 'non_scientist'))
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load this account.')
     } finally {
@@ -66,7 +78,29 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
     }
   }
 
+  const saveMemberTypes = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!profile) return
+    setSubmitting(true)
+    setErrorMessage(null)
+    setSuccessMessage(null)
+    try {
+      const { error } = await requireSupabaseClient().rpc('set_member_types', {
+        p_user_id: profile.id,
+        p_member_types: [...(discipline ? [discipline] : []), ...flags],
+      })
+      if (error) throw error
+      setSuccessMessage(`Member type saved for ${profile.full_name}.`)
+      await loadAccount()
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to save the member type.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   const isExternal = roles.includes('external')
+  const isMember = roles.some((role) => memberRoles.includes(role))
 
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
@@ -152,6 +186,43 @@ function AccountDetails({ publicAccountId }: { publicAccountId: string }) {
                   Save department
                 </button>
               </div>
+            </form>
+          )}
+
+          {isMember && (
+            <form onSubmit={(event) => void saveMemberTypes(event)} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-gray-900">IRB member type</h2>
+              <p className="mt-1 text-sm text-gray-600">Used for reviewer assignment (a scientist and a non-scientist for Expedited review) and for Full Board quorum.</p>
+              <fieldset className="mt-5">
+                <legend className="text-sm font-medium text-gray-700">Discipline</legend>
+                <div className="mt-2 flex flex-wrap gap-5">
+                  {([['scientist', 'Scientist'], ['non_scientist', 'Non-scientist'], ['', 'Not set']] as const).map(([value, label]) => (
+                    <label key={label} className="flex items-center gap-2 text-sm text-gray-700">
+                      <input type="radio" name="discipline" checked={discipline === value} onChange={() => setDiscipline(value)} className="h-4 w-4 accent-brand" />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset className="mt-5">
+                <legend className="text-sm font-medium text-gray-700">Also</legend>
+                <div className="mt-2 space-y-2">
+                  {memberFlags.map((flag) => (
+                    <label key={flag.value} className="flex items-center gap-2 text-sm text-gray-700">
+                      <input
+                        type="checkbox"
+                        checked={flags.includes(flag.value)}
+                        onChange={(event) => setFlags((current) => (event.target.checked ? [...current, flag.value] : current.filter((value) => value !== flag.value)))}
+                        className="h-4 w-4 accent-brand"
+                      />
+                      {flag.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <button type="submit" disabled={submitting} className="mt-5 h-11 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50">
+                Save member type
+              </button>
             </form>
           )}
         </>

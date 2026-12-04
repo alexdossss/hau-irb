@@ -14,6 +14,7 @@ import ReviewerDashboard from './irb-reviewer/ReviewerDashboard'
 import SecretariatDashboard from './irb-secretariat/SecretariatDashboard'
 import PrincipalInvestigatorDashboard from './principal-investigator/PrincipalInvestigatorDashboard'
 import SystemAdminDashboard from './system-admin/SystemAdminDashboard'
+import NotificationsPage from '@/features/notifications/NotificationsPage'
 import { dashboardRoleConfigs } from './navigation'
 
 const roleDashboards: Record<DashboardRole, ComponentType<{ section?: string }>> = {
@@ -75,7 +76,7 @@ function RootDashboard() {
 
   return (
     <DashboardLayout roleKey={roleParam} role={role} roles={roles}>
-      <Dashboard section={section} />
+      {section === 'notifications' ? <NotificationsPage roleKey={roleParam} /> : <Dashboard section={section} />}
     </DashboardLayout>
   )
 }

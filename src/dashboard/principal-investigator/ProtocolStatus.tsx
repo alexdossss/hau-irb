@@ -11,7 +11,10 @@ import {
   type DocumentWithVersions,
   type Protocol,
   type StatusHistoryEntry,
+  editorPath,
+  listSectionFor,
 } from '@/features/protocols/protocolText'
+import { recommendationLabels, type Decision } from '@/features/review/reviewApi'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { ApplicantRole } from './MyProtocols'
@@ -22,6 +25,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   const [answers, setAnswers] = useState<Record<string, boolean>>({})
   const [documents, setDocuments] = useState<DocumentWithVersions[]>([])
   const [history, setHistory] = useState<StatusHistoryEntry[]>([])
+  const [latestDecision, setLatestDecision] = useState<Decision | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
@@ -32,12 +36,15 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       client.from('protocol_screening_answers').select('*').eq('protocol_id', protocolId),
       client.from('documents').select('*, document_versions(*)').eq('protocol_id', protocolId).order('created_at'),
       client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at'),
+      client.from('decisions').select('*').eq('protocol_id', protocolId).order('decided_at', { ascending: false }).limit(1).maybeSingle(),
     ])
-      .then(([protocolResult, answersResult, documentsResult, historyResult]) => {
+      .then(([protocolResult, answersResult, documentsResult, historyResult, decisionResult]) => {
         if (protocolResult.error) throw protocolResult.error
         if (answersResult.error) throw answersResult.error
         if (documentsResult.error) throw documentsResult.error
         if (historyResult.error) throw historyResult.error
+        if (decisionResult.error) throw decisionResult.error
+        setLatestDecision(decisionResult.data)
         setProtocol(protocolResult.data)
         setAnswers(Object.fromEntries(answersResult.data.map((answer) => [answer.condition, answer.answer])))
         setDocuments(documentsResult.data)
@@ -55,7 +62,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     return (
       <section className="mx-auto max-w-[1400px] pb-6">
         <Notice tone="error">{errorMessage ?? 'Protocol not found.'}</Notice>
-        <Link to={`${basePath}/my-protocols`} className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">Back to my protocols</Link>
+        <Link to={`${basePath}/${listSectionFor(roleKey)}`} className="mt-4 inline-block text-sm font-semibold text-brand hover:underline">{roleKey === 'co-investigator' ? 'Back to assigned protocols' : 'Back to my protocols'}</Link>
       </section>
     )
   }
@@ -64,7 +71,7 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     <section className="mx-auto max-w-[1100px] space-y-6 pb-10">
       <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
         <div>
-          <Link to={`${basePath}/my-protocols`} className="text-sm font-semibold text-brand hover:underline">Back to my protocols</Link>
+          <Link to={`${basePath}/${listSectionFor(roleKey)}`} className="text-sm font-semibold text-brand hover:underline">{roleKey === 'co-investigator' ? 'Back to assigned protocols' : 'Back to my protocols'}</Link>
           <h1 className="mt-2 text-2xl font-bold text-gray-900">{protocol.study_title}</h1>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <StatusBadge status={protocol.status} />
@@ -72,15 +79,47 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </div>
         </div>
         {editableStatuses.includes(protocol.status) && (
-          <Link to={`${basePath}/new-protocol/${protocol.id}`} className="shrink-0 rounded-md bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark">
-            Continue editing
+          <Link
+            to={protocol.status === 'for_modification' ? `${basePath}/respond/${protocol.id}` : editorPath(basePath, protocol)}
+            className="shrink-0 rounded-md bg-brand px-5 py-2.5 text-center text-sm font-semibold text-white hover:bg-brand-dark"
+          >
+            {protocol.status === 'for_modification' ? 'Respond to modification request' : 'Continue editing'}
+          </Link>
+        )}
+        {protocol.status === 'resubmitted' && (
+          <Link to={`${basePath}/respond/${protocol.id}`} className="shrink-0 rounded-md border border-gray-300 bg-white px-5 py-2.5 text-center text-sm font-semibold text-brand hover:bg-gray-50">
+            View your response
           </Link>
         )}
       </header>
 
+      {latestDecision && ['approved', 'disapproved', 'for_modification'].includes(protocol.status) && (
+        <Notice
+          tone={protocol.status === 'approved' ? 'success' : protocol.status === 'disapproved' ? 'error' : 'warning'}
+          title={`IRB decision: ${recommendationLabels[latestDecision.final_decision]} (${formatDate(latestDecision.decided_at)})`}
+        >
+          <p className="whitespace-pre-line">{latestDecision.consolidated_recommendation}</p>
+          {latestDecision.approval_start_date && (
+            <p className="mt-2">Approved period: {formatDate(latestDecision.approval_start_date)} to {formatDate(latestDecision.approval_expiry_date)}. Data collection is allowed only within this period.</p>
+          )}
+          {protocol.status === 'disapproved' && <p className="mt-2">You may appeal the decision.</p>}
+        </Notice>
+      )}
+
+      {protocol.status === 'returned_for_clarification' && (
+        <Notice tone="warning" title="The IRB needs clarification before it can classify this protocol">
+          <p className="whitespace-pre-line">{[...history].reverse().find((entry) => entry.status === 'returned_for_clarification')?.note}</p>
+          <p className="mt-2">
+            {roleKey === 'co-investigator'
+              ? 'You can update the details and files. The Principal Investigator sends the clarification.'
+              : 'Update the details or files, then click Submit in the editor to send your clarification. It goes straight back to classification with the same protocol code.'}
+          </p>
+        </Notice>
+      )}
+
       <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <h2 className="text-lg font-bold leading-6 text-gray-900">Progress</h2>
-        <div className="mt-5"><StatusTimeline status={protocol.status} history={history} /></div>
+        <div className="mt-5"><StatusTimeline status={protocol.status} reviewType={protocol.review_type} history={history} /></div>
       </section>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
