@@ -6,26 +6,24 @@ import { dashboardRolePaths, getDefaultDashboardRole, isDashboardRole } from '@/
 import CoInvestigatorDashboard from './co-investigator/CoInvestigatorDashboard'
 import DashboardLayout from './components/DashboardLayout'
 import DashboardLoading from './components/DashboardLoading'
-import ExternalDashboard from './external/ExternalDashboard'
-import FullBoardMemberDashboard from './full-board-member/FullBoardMemberDashboard'
 import IndependentConsultantDashboard from './independent-consultant/IndependentConsultantDashboard'
 import ChairpersonDashboard from './irb-chairperson/ChairpersonDashboard'
 import ReviewerDashboard from './irb-reviewer/ReviewerDashboard'
 import SecretariatDashboard from './irb-secretariat/SecretariatDashboard'
 import PrincipalInvestigatorDashboard from './principal-investigator/PrincipalInvestigatorDashboard'
 import SystemAdminDashboard from './system-admin/SystemAdminDashboard'
+import ChangeTemporaryPassword from '@/features/accounts/ChangeTemporaryPassword'
+import MyAccount from '@/features/accounts/MyAccount'
 import NotificationsPage from '@/features/notifications/NotificationsPage'
 import { dashboardRoleConfigs } from './navigation'
 
 const roleDashboards: Record<DashboardRole, ComponentType<{ section?: string }>> = {
   'principal-investigator': PrincipalInvestigatorDashboard,
   'co-investigator': CoInvestigatorDashboard,
-  external: ExternalDashboard,
   'irb-secretariat': SecretariatDashboard,
   'irb-reviewer': ReviewerDashboard,
   'independent-consultant': IndependentConsultantDashboard,
   'irb-chairperson': ChairpersonDashboard,
-  'full-board-member': FullBoardMemberDashboard,
   'system-admin': SystemAdminDashboard,
 }
 
@@ -54,6 +52,10 @@ function RootDashboard() {
     )
   }
 
+  if (profile.must_change_password) {
+    return <ChangeTemporaryPassword />
+  }
+
   if (roles.length === 0) {
     return (
       <main className="p-8">
@@ -76,7 +78,7 @@ function RootDashboard() {
 
   return (
     <DashboardLayout roleKey={roleParam} role={role} roles={roles}>
-      {section === 'notifications' ? <NotificationsPage roleKey={roleParam} /> : <Dashboard section={section} />}
+      {section === 'notifications' ? <NotificationsPage roleKey={roleParam} /> : section === 'my-account' ? <MyAccount /> : <Dashboard section={section} />}
     </DashboardLayout>
   )
 }

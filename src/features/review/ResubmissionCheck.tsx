@@ -5,7 +5,7 @@ import ConfirmDialog from '@/components/ConfirmDialog'
 import { EmptyState, LoadingState, Notice, RequiredMark } from '@/components/FormStates'
 import ResponsiveTable, { type TableColumn } from '@/components/ResponsiveTable'
 import StatusBadge from '@/features/protocols/StatusBadge'
-import { documentLabels, formatDate, formatDateTime, type DocumentWithVersions, type ProtocolStatus } from '@/features/protocols/protocolText'
+import { documentLabels, formatDate, formatDateTime, type DocumentWithVersions, type ProtocolStatus, protocolLoadMessage } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import { openProtocolFile } from '@/features/protocols/protocolFiles'
@@ -24,12 +24,12 @@ type QueueRow = {
 const basePath = `${dashboardRolePaths['irb-secretariat']}/resubmissions`
 
 const columns: TableColumn<QueueRow>[] = [
-  { key: 'code', header: 'Code', className: 'font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
+  { key: 'code', header: 'Code', className: 'whitespace-nowrap font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
   {
     key: 'title',
     header: 'Study title',
     className: 'max-w-md text-gray-800',
-    cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+    cell: (row) => <span className="md:line-clamp-2" title={row.study_title ?? undefined}>{row.study_title}</span>,
   },
   { key: 'proponent', header: 'Principal Investigator', className: 'text-gray-700', cell: (row) => row.proponent?.full_name ?? '—' },
   { key: 'resubmitted', header: 'Resubmitted', className: 'text-gray-600', cell: (row) => formatDateTime(row.resubmitted_at) },
@@ -66,6 +66,7 @@ export function ResubmissionQueue() {
 
   const load = useCallback(async () => {
     setLoading(true)
+    setErrorMessage(null)
     try {
       const { data, error } = await requireSupabaseClient()
         .from('protocols')
@@ -147,7 +148,7 @@ function ResubmissionCheck({ protocolId }: { protocolId: string }) {
         client.from('decisions').select('*').eq('protocol_id', protocolId).order('decided_at', { ascending: false }).limit(1).maybeSingle(),
         client.from('documents').select('*, document_versions(*)').eq('protocol_id', protocolId).order('created_at'),
       ])
-      if (protocolResult.error) throw new Error(protocolResult.error.message)
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
       if (decisionResult.error) throw new Error(decisionResult.error.message)
       if (documentsResult.error) throw new Error(documentsResult.error.message)
       const latest = decisionResult.data
@@ -232,7 +233,7 @@ function ResubmissionCheck({ protocolId }: { protocolId: string }) {
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_420px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-5 sm:px-6">
           <h2 className="text-lg font-bold leading-6 text-gray-900">Point-by-point response</h2>
           <p className="mt-1 text-sm text-gray-500">
@@ -262,7 +263,7 @@ function ResubmissionCheck({ protocolId }: { protocolId: string }) {
                   <li key={version.id} className="flex items-center gap-3 rounded-lg border border-gray-200 p-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-gray-900">{documentLabels[document.document_type]}</p>
-                      <p className="truncate text-xs text-gray-500">
+                      <p className="wrap-anywhere text-xs text-gray-500">
                         {version.file_name} · {version.footer_version ? `Version ${version.footer_version}` : 'Version not stated'}
                         {version.footer_date ? `, ${formatDate(version.footer_date)}` : ''}
                         {version.version_source === 'typed' ? ' (typed by the PI)' : ''}

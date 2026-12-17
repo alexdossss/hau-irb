@@ -1,12 +1,11 @@
 import { Icon } from '@iconify-icon/react'
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { dashboardRolePaths, type DashboardRole, type DashboardRoleConfig } from '../navigation'
+import { type DashboardRoleConfig } from '../navigation'
 import { isNotificationsLink } from '../notificationsLink'
 import SignOutDialog from './SignOutDialog'
 
 type SidebarNavProps = {
-  roleKey: DashboardRole
   role: DashboardRoleConfig
   unreadCount: number
   placement: 'sidebar' | 'drawer'
@@ -18,7 +17,7 @@ const idleLink = `${linkBase} text-white/75 hover:bg-white/10 hover:text-white`
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   isActive ? `${linkBase} bg-sidebar-accent font-semibold text-white` : idleLink
 
-function SidebarNav({ roleKey, role, unreadCount, placement, onNavigate }: SidebarNavProps) {
+function SidebarNav({ role, unreadCount, placement, onNavigate }: SidebarNavProps) {
   const [signOutOpen, setSignOutOpen] = useState(false)
 
   return (
@@ -43,10 +42,6 @@ function SidebarNav({ roleKey, role, unreadCount, placement, onNavigate }: Sideb
       </nav>
 
       <nav aria-label="Account navigation" className={`${placement === 'sidebar' ? 'mt-auto' : 'mt-6'} ${placement === 'sidebar' ? 'space-y-1' : 'space-y-2.25'} border-t border-sidebar-border pt-3`}>
-        <NavLink to={`${dashboardRolePaths[roleKey]}/account`} onClick={onNavigate} className={navLinkClass}>
-          <Icon noobserver icon="mdi:account-outline" className="shrink-0 text-xl" />
-          <span>My account</span>
-        </NavLink>
         {role.accountNavigation.map((item) => (
           <NavLink key={item.path} to={item.path} onClick={onNavigate} className={navLinkClass}>
             <Icon noobserver icon={item.icon} className="shrink-0 text-xl" />

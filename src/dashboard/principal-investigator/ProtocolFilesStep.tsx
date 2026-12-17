@@ -12,11 +12,11 @@ type ProtocolFilesStepProps = {
   answers: Partial<Record<ScreeningCondition, boolean>>
   documents: DocumentWithVersions[]
   requirements: Requirement[]
-  isExternal: boolean
   canSubmit: boolean
   submitting: boolean
   backPath: string
   returnedNote: string | null | undefined
+  returnedTitle: string
   errorMessage: string | null
   onBack: () => void
   onSubmit: () => void
@@ -30,11 +30,11 @@ function ProtocolFilesStep({
   answers,
   documents,
   requirements,
-  isExternal,
   canSubmit,
   submitting,
   backPath,
   returnedNote,
+  returnedTitle,
   errorMessage,
   onBack,
   onSubmit,
@@ -54,7 +54,7 @@ function ProtocolFilesStep({
   ) : null
 
   const rules = [
-    `PDF or DOCX only, up to ${maxFileSizeLabel} per file.${isExternal ? ' Proof of payment may also be a JPG or PNG.' : ''}`,
+    `PDF or DOCX only, up to ${maxFileSizeLabel} per file. Proof of payment may also be a JPG or PNG.`,
     'Each page footer shows the version number and date, for example Version 1, 20 Oct 2026.',
     'A replaced file is kept as an earlier version.',
     'The protocol cannot be submitted until every required file is present.',
@@ -83,7 +83,7 @@ function ProtocolFilesStep({
 
       <SubmissionStepper step={2} canOpenFiles onSelect={onStepSelect} />
 
-      {returnedNote && <Notice tone="error" title="Returned as incomplete by the IRB Secretariat">{returnedNote}</Notice>}
+      {returnedNote && <Notice tone="error" title={returnedTitle}>{returnedNote}</Notice>}
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_365px]">

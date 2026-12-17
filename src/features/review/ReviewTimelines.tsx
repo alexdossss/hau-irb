@@ -12,7 +12,7 @@ const trackLabels: Record<string, string> = {
   unclassified: 'Initial, not yet classified',
   exempt: 'Exempt, initial',
   expedited: 'Expedited, initial',
-  full_board: 'Full Board, initial',
+  full_board: 'Full review, initial',
   compliance: 'Compliance review',
 }
 
@@ -131,7 +131,7 @@ function ReviewTimelines({ canExtend }: { canExtend: boolean }) {
         <h2 className="text-lg font-bold leading-6 text-gray-900">SOP turnaround periods</h2>
         <dl className="mt-4 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div><dt className="text-xs text-gray-500">Expedited initial review (SOP 4.1)</dt><dd className="mt-1 text-gray-900">4 weeks</dd></div>
-          <div><dt className="text-xs text-gray-500">Full Board initial review (SOP 4.2)</dt><dd className="mt-1 text-gray-900">6 weeks</dd></div>
+          <div><dt className="text-xs text-gray-500">Full review, initial (SOP 4.2)</dt><dd className="mt-1 text-gray-900">6 weeks</dd></div>
           <div><dt className="text-xs text-gray-500">Not yet classified, or Exempt</dt><dd className="mt-1 text-gray-900">4 weeks, at most 6</dd></div>
           <div><dt className="text-xs text-gray-500">Compliance review of a resubmission</dt><dd className="mt-1 text-gray-900">1 to 2 weeks</dd></div>
         </dl>

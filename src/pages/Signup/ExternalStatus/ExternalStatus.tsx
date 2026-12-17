@@ -3,6 +3,7 @@ import SealLogo from '@/components/SealLogo'
 import { Icon } from '@iconify-icon/react'
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { Link } from 'react-router-dom'
+import { contactNumberProps } from '@/features/accounts/accountText'
 import { requireSupabaseClient } from '@/lib/supabase'
 
 type ApplicationStatus = 'submitted' | 'in_review' | 'accepted' | 'rejected'
@@ -26,25 +27,25 @@ const statusDetails: Record<ApplicationStatus, { label: string; icon: string; to
     label: 'Submitted',
     icon: 'mdi:send-check-outline',
     tone: 'border-blue-200 bg-blue-50 text-blue-800',
-    text: 'Your application is waiting for the System Administrator. You can still edit it until the review starts.',
+    text: 'Your sign-up is waiting for the System Administrator. You can still edit it until the review starts.',
   },
   in_review: {
     label: 'In review',
     icon: 'mdi:file-search-outline',
     tone: 'border-amber-200 bg-amber-50 text-amber-800',
-    text: 'The System Administrator is reviewing your MOA and Control Number. Your application can no longer be edited.',
+    text: 'The System Administrator is reviewing your MOA and Control Number. Your sign-up can no longer be edited.',
   },
   accepted: {
     label: 'Accepted',
     icon: 'mdi:check-decagram-outline',
     tone: 'border-green-200 bg-green-50 text-green-800',
-    text: 'Your application was accepted. You can now sign in with your email and your registered password, or the password the System Administrator emailed to you.',
+    text: 'Your sign-up was accepted. You can now sign in with your email and your registered password.',
   },
   rejected: {
     label: 'Rejected',
     icon: 'mdi:close-octagon-outline',
     tone: 'border-red-200 bg-red-50 text-red-800',
-    text: 'Your application was not approved. Read the message below, then update your application and send it again.',
+    text: 'Your sign-up was not approved. Read the message below, then update your sign-up and send it again.',
   },
 }
 
@@ -100,7 +101,7 @@ function ExternalStatus() {
 
   const handleResend = () => {
     if (!email.trim()) {
-      setErrorMessage('Enter the email you used for the External sign-up.')
+      setErrorMessage('Enter the email you used for the sign-up.')
       return
     }
     void run(async () => {
@@ -126,7 +127,7 @@ function ExternalStatus() {
       const wasRejected = application?.status === 'rejected'
       setApplication(result)
       setEditing(false)
-      setSuccessMessage(wasRejected ? 'Your application was sent again for review.' : 'Your changes were saved.')
+      setSuccessMessage(wasRejected ? 'Your sign-up was sent again for review.' : 'Your changes were saved.')
     })
   }
 
@@ -145,7 +146,7 @@ function ExternalStatus() {
           </a>
 
           <div className="mt-13.5 hidden md:block xl:mt-17">
-            <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">Check your External sign-up</h1>
+            <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">Check your sign-up</h1>
             <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               Use the email you signed up with and the status code we emailed to you.
             </p>
@@ -156,11 +157,11 @@ function ExternalStatus() {
               </li>
               <li className="flex items-start gap-2">
                 <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
-                <span>You can edit your application while it is submitted, and update it after a rejection.</span>
+                <span>You can edit your sign-up while it is submitted, and update it after a rejection.</span>
               </li>
               <li className="flex items-start gap-2">
                 <Icon noobserver icon="mdi:check-bold" className="mt-0.5 shrink-0 text-base text-gold" />
-                <span>Once the review starts, your application can no longer be edited.</span>
+                <span>Once the review starts, your sign-up can no longer be edited.</span>
               </li>
             </ul>
           </div>
@@ -171,7 +172,7 @@ function ExternalStatus() {
         <div className="w-full max-w-110">
           <h2 className="text-[28px] font-bold leading-9 tracking-tight">Sign-up status</h2>
           <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
-            Enter your email and status code to see where your application is.
+            Enter your email and status code to see where your sign-up is.
           </p>
 
           {errorMessage && (
@@ -291,7 +292,7 @@ function ExternalStatus() {
                     Contact number
                   </label>
                   <div className={fieldClass}>
-                    <input id="edit-contact-number" name="contactNumber" type="tel" defaultValue={application.contactNumber ?? ''} className={inputClass} />
+                    <input id="edit-contact-number" name="contactNumber" {...contactNumberProps} defaultValue={application.contactNumber ?? ''} className={inputClass} />
                   </div>
 
                   <label htmlFor="edit-control-number" className={labelClass}>
@@ -345,7 +346,7 @@ function ExternalStatus() {
                     disabled={submitting}
                     className="mt-4 h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70"
                   >
-                    {submitting ? 'Saving…' : application.status === 'rejected' ? 'Send application again' : 'Save changes'}
+                    {submitting ? 'Saving…' : application.status === 'rejected' ? 'Send again' : 'Save changes'}
                   </button>
                   <button
                     type="button"
@@ -366,7 +367,7 @@ function ExternalStatus() {
                       onClick={() => setEditing(true)}
                       className="h-11 w-full rounded-md bg-brand text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
                     >
-                      {application.status === 'rejected' ? 'Update and send again' : 'Edit application'}
+                      {application.status === 'rejected' ? 'Update and send again' : 'Edit sign-up'}
                     </button>
                   )}
                   {application.status === 'accepted' && (
@@ -386,7 +387,7 @@ function ExternalStatus() {
                     }}
                     className="h-11 w-full rounded-md border border-gray-300 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
                   >
-                    Check another application
+                    Check another sign-up
                   </button>
                 </div>
               )}
@@ -394,9 +395,9 @@ function ExternalStatus() {
           )}
 
           <p className="mt-4 text-center text-sm font-semibold text-brand">
-            No application yet?{' '}
+            No sign-up yet?{' '}
             <a href="/signup/external-email" className="hover:underline">
-              External sign-up
+              Sign up as an External researcher
             </a>
           </p>
         </div>

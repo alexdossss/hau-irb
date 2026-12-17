@@ -3,7 +3,7 @@ import { Icon } from '@iconify-icon/react'
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import ConfirmDialog from '@/components/ConfirmDialog'
-import { LoadingState } from '@/components/FormStates'
+import { LoadingState, Notice } from '@/components/FormStates'
 import { Toast } from '@/components/Toast'
 import { useToast } from '@/components/useToast'
 import StatusBadge from '@/features/protocols/StatusBadge'
@@ -19,6 +19,7 @@ import {
   type ScreeningCondition,
   type StatusHistoryEntry,
   listSectionFor,
+  protocolLoadMessage,
 } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
@@ -52,7 +53,6 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   const [leaveOpen, setLeaveOpen] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [screeningError, setScreeningError] = useState<string | null>(null)
-  const isExternal = roleKey === 'external'
   const stepParam = searchParams.get('step')
 
   const load = useCallback(async () => {
@@ -66,11 +66,11 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         client.rpc('get_protocol_requirements', { p_protocol_id: protocolId }),
         client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at'),
       ])
-      if (protocolResult.error) throw protocolResult.error
-      if (answersResult.error) throw answersResult.error
-      if (documentsResult.error) throw documentsResult.error
-      if (requirementsResult.error) throw requirementsResult.error
-      if (historyResult.error) throw historyResult.error
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
+      if (answersResult.error) throw new Error(answersResult.error.message)
+      if (documentsResult.error) throw new Error(documentsResult.error.message)
+      if (requirementsResult.error) throw new Error(requirementsResult.error.message)
+      if (historyResult.error) throw new Error(historyResult.error.message)
       setProtocol(protocolResult.data)
       setAnswers(Object.fromEntries(answersResult.data.map((answer) => [answer.condition, answer.answer])))
       setDocuments(documentsResult.data)
@@ -129,10 +129,10 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       let id = protocolId
       if (id) {
         const { error } = await client.from('protocols').update(details).eq('id', id)
-        if (error) throw error
+        if (error) throw new Error(error.message)
       } else {
         const { data: created, error } = await client.from('protocols').insert({ ...details, pi_user_id: user.id }).select('id').single()
-        if (error) throw error
+        if (error) throw new Error(error.message)
         id = created.id
       }
 
@@ -140,15 +140,15 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         const answer = value === 'yes'
         if (answers[condition] === undefined) {
           const { error } = await client.from('protocol_screening_answers').insert({ protocol_id: id, condition, answer })
-          if (error) throw error
+          if (error) throw new Error(error.message)
         } else if (answers[condition] !== answer) {
           const { error } = await client.from('protocol_screening_answers').update({ answer }).eq('protocol_id', id).eq('condition', condition)
-          if (error) throw error
+          if (error) throw new Error(error.message)
         }
       }
 
       const { error: stepError } = await client.from('protocols').update({ draft_step: next === 'files' ? 2 : 1 }).eq('id', id)
-      if (stepError) throw stepError
+      if (stepError) throw new Error(stepError.message)
 
       const notAdded: string[] = []
       for (const member of pendingMembers) {
@@ -193,7 +193,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     setErrorMessage(null)
     try {
       const { error } = await requireSupabaseClient().rpc('submit_protocol', { p_protocol_id: protocolId })
-      if (error) throw error
+      if (error) throw new Error(error.message)
       setConfirmOpen(false)
       await load()
     } catch (error) {
@@ -236,11 +236,23 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     )
   }
 
+  if (protocolId && !protocol) {
+    return (
+      <section className="mx-auto max-w-360 space-y-4">
+        <Notice tone="error">{errorMessage ?? 'Protocol not found.'}</Notice>
+        <Link to={`${basePath}/${listSectionFor(roleKey)}`} className="inline-block text-sm font-semibold text-brand hover:underline">
+          {roleKey === 'co-investigator' ? 'Back to assigned protocols' : 'Back to my protocols'}
+        </Link>
+      </section>
+    )
+  }
+
   if (protocol?.status === 'for_modification') {
     return <Navigate to={`${dashboardRolePaths[roleKey]}/respond/${protocol.id}`} replace />
   }
 
   if (protocol && !editableStatuses.includes(protocol.status)) {
+    const clarified = protocol.status === 'for_classification' && Boolean(protocol.protocol_code)
     return (
       <section className="mx-auto max-w-225 space-y-6 pb-10">
         <SubmissionStepper step={3} />
@@ -248,9 +260,11 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           <div className="flex items-start gap-3">
             <Icon noobserver icon="mdi:check-decagram" className="mt-0.5 shrink-0 text-3xl text-green-700" />
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-gray-900">Submission received</h1>
+              <h1 className="text-xl font-bold text-gray-900">{clarified ? 'Clarification sent' : 'Submission received'}</h1>
               <p className="mt-2 text-sm leading-6 text-gray-700">
-                "{protocol.study_title}" was submitted on {formatDateTime(protocol.submitted_at)}. The IRB Secretariat will check it for completeness. When it is complete, it is logged with a protocol code and you receive the Acknowledgment Letter. Review timelines start from that date.
+                {clarified
+                  ? `"${protocol.study_title}" was sent back with your clarification. It keeps the same protocol code and goes straight back to classification.`
+                  : `"${protocol.study_title}" was submitted on ${formatDateTime(protocol.submitted_at)}. The IRB Secretariat will check it for completeness. When it is complete, it is logged with a protocol code and you receive the Acknowledgment Letter. Review timelines start from that date.`}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-3">
                 <StatusBadge status={protocol.status} />
@@ -271,22 +285,29 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
     )
   }
 
-  const returnedNote = protocol?.status === 'returned_incomplete' ? [...history].reverse().find((entry) => entry.status === 'returned_incomplete')?.note : null
+  const returned = protocol?.status === 'returned_incomplete' || protocol?.status === 'returned_for_clarification'
+  const returnedNote = returned ? [...history].reverse().find((entry) => entry.status === protocol.status)?.note : null
+  const returnedTitle = protocol?.status === 'returned_for_clarification' ? 'The IRB needs clarification before it can classify this protocol' : 'Returned as incomplete by the IRB Secretariat'
   const canSubmit = protocol?.pi_user_id === user?.id
 
   return (
     <>
+      {step === 1 && returnedNote && (
+        <div className="mx-auto mb-6 max-w-360">
+          <Notice tone="error" title={returnedTitle}>{returnedNote}</Notice>
+        </div>
+      )}
       {step === 2 && protocol ? (
         <ProtocolFilesStep
           protocol={protocol}
           answers={answers}
           documents={documents}
           requirements={requirements}
-          isExternal={isExternal}
           canSubmit={canSubmit}
           submitting={submitting}
           backPath={`${basePath}/${listSectionFor(roleKey)}`}
           returnedNote={returnedNote}
+          returnedTitle={returnedTitle}
           errorMessage={errorMessage}
           onBack={goToDetails}
           onSubmit={requestSubmit}
@@ -303,7 +324,6 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           formRef={formRef}
           protocol={protocol}
           answers={answers}
-          isExternal={isExternal}
           backPath={`${basePath}/${listSectionFor(roleKey)}`}
           saving={saving}
           errorMessage={errorMessage}
@@ -359,7 +379,7 @@ function ProtocolEditor({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title="Submit protocol?"
-        description={`The IRB Secretariat will check the files${isExternal ? ' and the proof of payment' : ''}. You cannot change the files while the completeness check is in progress.`}
+        description={`The IRB Secretariat will check the files and the proof of payment or waiver. You cannot change the files while the completeness check is in progress.`}
         confirmLabel="Submit protocol"
         confirmDisabled={!confirmChecked}
         busy={submitting}

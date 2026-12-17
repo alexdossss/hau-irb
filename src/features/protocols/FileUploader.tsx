@@ -129,7 +129,7 @@ function FileUploader({ protocolId, documentType, documentId, label, onSaved, va
         p_title: needsTitle ? title.trim() : undefined,
         p_document_id: documentId,
       })
-      if (error) throw error
+      if (error) throw new Error(error.message)
       reset()
       await onSaved()
     } catch (error) {

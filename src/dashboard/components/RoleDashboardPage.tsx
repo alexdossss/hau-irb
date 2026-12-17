@@ -31,9 +31,9 @@ function RoleDashboardPage({ roleKey, section }: RoleDashboardPageProps) {
         </div>
       ) : (
         <div className="mt-4 rounded-xl border border-gray-200 bg-white p-6">
-          <p className="text-sm font-semibold text-gray-800">{section ? `${navItem?.label} workspace placeholder` : 'Dashboard overview'}</p>
+          <p className="text-sm font-semibold text-gray-800">{section ? 'This page is not available yet' : 'Dashboard overview'}</p>
           <p className="mt-2 text-sm leading-6 text-gray-500">
-            This frontend dashboard is ready for its role-specific workflow. Account data and permissions are loaded from the signed-in user’s assigned roles.
+            {section ? 'It will open in a later update of the system.' : 'Choose a page to continue.'}
           </p>
           {!section && (
             <nav aria-label={`${role.label} dashboard links`} className="mt-5 flex flex-wrap gap-3">

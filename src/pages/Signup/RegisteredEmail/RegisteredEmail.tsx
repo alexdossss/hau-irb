@@ -1,14 +1,18 @@
 import { Icon } from "@iconify-icon/react";
 import SealLogo from '@/components/SealLogo'
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/auth/useAuth";
 import { dashboardRolePaths } from "@/lib/dashboardRoles";
+import { contactNumberProps } from "@/features/accounts/accountText";
 import { departments } from "@/lib/departments";
+import ResearcherTypeSelect from "../ResearcherTypeSelect";
 
 function RegisteredEmail() {
   const { signUp, verifySignUpCode, resendSignUpCode } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [isInternal, setIsInternal] = useState(searchParams.get("type") === "internal");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -60,7 +64,7 @@ function RegisteredEmail() {
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
 
     if (!["hau.edu.ph", "student.hau.edu.ph"].includes(email.split("@")[1] ?? "")) {
-      setErrorMessage("Use your @hau.edu.ph or @student.hau.edu.ph email. Outside researchers use the External sign-up.");
+      setErrorMessage("Use your @hau.edu.ph or @student.hau.edu.ph email. If you are from outside HAU, choose External researcher.");
       setSubmitting(false);
       return;
     }
@@ -126,10 +130,10 @@ function RegisteredEmail() {
 
           <div className="mt-13.5 hidden md:block xl:mt-17">
             <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">
-              Create your applicant account
+              Create your researcher account
             </h1>
             <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
-              For researchers of Holy Angel University.
+              For Principal Investigators from Holy Angel University and from outside HAU.
             </p>
             <ul className="mt-9 space-y-4 text-sm leading-normal text-white/80 xl:mt-12 xl:space-y-3 xl:text-[15px] xl:leading-[21px]">
               <li className="flex items-start gap-2">
@@ -147,8 +151,8 @@ function RegisteredEmail() {
                   className="mt-0.5 shrink-0 text-base text-gold"
                 />
                 <span>
-                  Be added to a group as a Co-Investigator, with view-only
-                  access
+                  Join a protocol group as a Co-Investigator and help fill in its
+                  forms and files
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -173,11 +177,15 @@ function RegisteredEmail() {
             Create an account
           </h2>
           <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
-            Outside researchers without an HAU email use the External sign-up
-            instead.
+            Choose where you are from. We then show the details you need to fill
+            in.
           </p>
 
-          {pendingEmail ? (
+          {!pendingEmail && (
+            <ResearcherTypeSelect value={isInternal ? "internal" : ""} onInternal={() => setIsInternal(true)} />
+          )}
+
+          {!pendingEmail && !isInternal ? null : pendingEmail ? (
           <form className="mt-5 xl:mt-6" onSubmit={(event) => void handleVerify(event)}>
             {errorMessage && (
               <p role="alert" className="mb-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -283,8 +291,10 @@ function RegisteredEmail() {
                 id="college-program"
                 name="college-program"
                 required
+                defaultValue=""
                 className="h-full min-w-0 flex-1 appearance-none bg-transparent pr-7 text-sm text-gray-800 outline-none"
               >
+                <option value="" disabled>Select…</option>
                 {departments.map((department) => (
                   <option key={department}>{department}</option>
                 ))}
@@ -306,7 +316,7 @@ function RegisteredEmail() {
               <input
                 id="contact-number"
                 name="contact-number"
-                type="tel"
+                {...contactNumberProps}
                 autoComplete="tel"
                 required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"

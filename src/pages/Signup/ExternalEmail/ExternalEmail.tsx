@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import SealLogo from '@/components/SealLogo'
+import ResearcherTypeSelect from '../ResearcherTypeSelect'
 import { Icon } from '@iconify-icon/react'
 import { Link } from 'react-router-dom'
+import { contactNumberProps } from '@/features/accounts/accountText'
 import { invokeFunction } from '@/features/protocols/protocolFiles'
 
 type SubmitResult = { status: string; reapplied: boolean; emailSent: boolean; statusCode?: string }
@@ -87,7 +89,7 @@ function ExternalEmail() {
 
           <div className="mt-13.5 hidden md:block xl:mt-17">
             <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">
-              Sign up as an External applicant
+              Sign up as an External researcher
             </h1>
             <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               For researchers from institutions with an approved memorandum of agreement (MOA) with Holy Angel University.
@@ -112,10 +114,12 @@ function ExternalEmail() {
 
       <section className="flex min-w-0 items-center justify-center bg-white px-6 py-8 md:px-12 md:py-10">
         <div className="w-full max-w-110">
-          <h2 className="text-[28px] font-bold leading-9 tracking-tight">External sign-up</h2>
+          <h2 className="text-[28px] font-bold leading-9 tracking-tight">Create an account</h2>
           <p className="mt-4 text-sm leading-5.5 text-gray-500 xl:mt-6 xl:text-[15px]">
             Enter your Control Number and upload a scanned copy of the signed MOA.
           </p>
+
+          {!result && <ResearcherTypeSelect value="external" />}
 
           {result ? (
             <div className="mt-4 space-y-4">
@@ -218,8 +222,9 @@ function ExternalEmail() {
               <input
                 id="contact-number"
                 name="contact-number"
-                type="tel"
+                {...contactNumberProps}
                 autoComplete="tel"
+                required
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-gray-800 outline-none"
               />
             </div>

@@ -13,8 +13,8 @@ const settingInfo: Record<string, { title: string; description: string }> = {
     description: 'Every in-app notification is also sent to the recipient\'s registered email within about a minute (NFR-07). Needs Brevo set up in Supabase first.',
   },
   external_email_code: {
-    title: 'External sign-up email code',
-    description: 'External applicants must confirm their email with a 6-digit code before applying.',
+    title: 'Email code for external researchers',
+    description: 'External researchers must confirm their email with a 6-digit code before they sign up.',
   },
 }
 
@@ -105,6 +105,7 @@ function SystemSettings() {
                   <button
                     type="button"
                     role="switch"
+                    aria-label={info.title}
                     aria-checked={on}
                     disabled={busy}
                     onClick={() => setPending({ key: setting.setting_key, value: on ? 'off' : 'on' })}

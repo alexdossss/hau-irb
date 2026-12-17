@@ -12,7 +12,7 @@ export async function fetchRecentNotifications(userId: string) {
     .eq('recipient_user_id', userId)
     .order('created_at', { ascending: false })
     .limit(RECENT_NOTIFICATION_LIMIT)
-  if (error) throw error
+  if (error) throw new Error(error.message)
   return data
 }
 
@@ -22,7 +22,7 @@ export async function countUnreadNotifications(userId: string) {
     .select('id', { count: 'exact', head: true })
     .eq('recipient_user_id', userId)
     .is('read_at', null)
-  if (error) throw error
+  if (error) throw new Error(error.message)
   return count ?? 0
 }
 
@@ -32,7 +32,8 @@ export async function markAllNotificationsRead(userId: string) {
     .update({ read_at: new Date().toISOString() })
     .eq('recipient_user_id', userId)
     .is('read_at', null)
-  if (error) throw error
+  if (error) throw new Error(error.message)
+  window.dispatchEvent(new Event(NOTIFICATIONS_CHANGED_EVENT))
 }
 
 export const NOTIFICATIONS_CHANGED_EVENT = 'hau-irb:notifications-changed'

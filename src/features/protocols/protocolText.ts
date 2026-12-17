@@ -74,7 +74,7 @@ export const figmaStages: Array<{ label: string; statuses: ProtocolStatus[] }> =
   { label: 'Classified', statuses: ['returned_for_clarification'] },
   { label: 'Under review', statuses: ['under_review'] },
   { label: 'Decision', statuses: ['exempt', 'for_modification', 'disapproved', 'under_appeal'] },
-  { label: 'Compliance check', statuses: ['resubmitted'] },
+  { label: 'Compliance review', statuses: ['resubmitted'] },
   { label: 'Approval', statuses: ['approved', 'closed', 'archived'] },
 ]
 
@@ -149,4 +149,10 @@ export function editorPath(basePath: string, protocol: Pick<Protocol, 'id' | 'st
 
 export function listSectionFor(roleKey: string) {
   return roleKey === 'co-investigator' ? 'assigned-protocols' : 'my-protocols'
+}
+
+export function protocolLoadMessage(error: { code?: string; message: string }) {
+  return error.code === 'PGRST116' || error.code === '22P02'
+    ? 'This protocol does not exist, or your account does not have access to it.'
+    : error.message
 }

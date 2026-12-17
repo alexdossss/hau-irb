@@ -68,12 +68,12 @@ function ClassificationQueue({ roleKey }: { roleKey: ClassifierRole }) {
   }, [load])
 
   const columns = (action: string): TableColumn<QueueRow>[] => [
-    { key: 'code', header: 'Code', className: 'font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
+    { key: 'code', header: 'Code', className: 'whitespace-nowrap font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
     {
       key: 'title',
       header: 'Study title',
       className: 'max-w-md text-gray-800',
-      cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+      cell: (row) => <span className="md:line-clamp-2" title={row.study_title ?? undefined}>{row.study_title}</span>,
     },
     { key: 'proponent', header: 'Principal Investigator', className: 'text-gray-700', cell: (row) => row.proponent?.full_name ?? '—' },
     { key: 'confirmed', header: 'Completeness confirmed', className: 'text-gray-600', cell: (row) => formatDateTime(row.completeness_confirmed_at) },

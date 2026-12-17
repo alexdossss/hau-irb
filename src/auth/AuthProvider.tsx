@@ -24,8 +24,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       client.from('user_roles').select('role_key').eq('user_id', activeUser.id),
     ])
 
-    if (profileResult.error) throw profileResult.error
-    if (rolesResult.error) throw rolesResult.error
+    if (profileResult.error) throw new Error(profileResult.error.message)
+    if (rolesResult.error) throw new Error(rolesResult.error.message)
     if (!profileResult.data) {
       throw new Error('Your account profile was not found. Contact the System Administrator.')
     }
@@ -63,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const nextUser = session?.user ?? null
       const isSameUser = nextUser?.id === userRef.current?.id
       userRef.current = nextUser
-      setUser(nextUser)
+      setUser((current) => (current && nextUser && current.id === nextUser.id && current.email === nextUser.email ? current : nextUser))
       if (!nextUser) {
         setProfile(null)
         setRoles([])
@@ -116,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           full_name: input.fullName,
           institutional_affiliation: input.institutionalAffiliation,
           contact_number: input.contactNumber,
+          privacy_consent: 'true',
         },
       },
     })

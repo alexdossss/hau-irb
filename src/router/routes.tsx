@@ -2,8 +2,13 @@ import type { RouteObject } from 'react-router-dom'
 import App from '@/App'
 import RootDashboard from '@/dashboard/RootDashboard'
 import GuestOnlyRoute from '@/auth/GuestOnlyRoute'
+import NotFound from '@/pages/NotFound/NotFound'
 
 export const routes: RouteObject[] = [
+  {
+    path: '/dashboard',
+    element: <RootDashboard />,
+  },
   {
     path: '/dashboard/:role/:section?/:recordId?',
     element: <RootDashboard />,
@@ -55,6 +60,10 @@ export const routes: RouteObject[] = [
     lazy: async () => ({
       Component: (await import('@/pages/Signin/ResetPassword')).default,
     }),
+  },
+  {
+    path: '*',
+    element: <NotFound />,
   },
 ]
 

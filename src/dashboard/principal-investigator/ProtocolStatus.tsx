@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { LoadingState, Notice } from '@/components/FormStates'
 import DocumentsList from '@/features/protocols/DocumentsList'
 import StatusBadge from '@/features/protocols/StatusBadge'
@@ -13,6 +13,7 @@ import {
   type StatusHistoryEntry,
   editorPath,
   listSectionFor,
+  protocolLoadMessage,
 } from '@/features/protocols/protocolText'
 import { recommendationLabels, type Decision } from '@/features/review/reviewApi'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
@@ -28,6 +29,13 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
   const [latestDecision, setLatestDecision] = useState<Decision | null>(null)
   const [loading, setLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [joinedMessage] = useState<string | null>((location.state as { toast?: string } | null)?.toast ?? null)
+
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   useEffect(() => {
     const client = requireSupabaseClient()
@@ -39,11 +47,11 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
       client.from('decisions').select('*').eq('protocol_id', protocolId).order('decided_at', { ascending: false }).limit(1).maybeSingle(),
     ])
       .then(([protocolResult, answersResult, documentsResult, historyResult, decisionResult]) => {
-        if (protocolResult.error) throw protocolResult.error
-        if (answersResult.error) throw answersResult.error
-        if (documentsResult.error) throw documentsResult.error
-        if (historyResult.error) throw historyResult.error
-        if (decisionResult.error) throw decisionResult.error
+        if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
+        if (answersResult.error) throw new Error(answersResult.error.message)
+        if (documentsResult.error) throw new Error(documentsResult.error.message)
+        if (historyResult.error) throw new Error(historyResult.error.message)
+        if (decisionResult.error) throw new Error(decisionResult.error.message)
         setLatestDecision(decisionResult.data)
         setProtocol(protocolResult.data)
         setAnswers(Object.fromEntries(answersResult.data.map((answer) => [answer.condition, answer.answer])))
@@ -92,6 +100,8 @@ function ProtocolStatus({ roleKey, protocolId }: { roleKey: ApplicantRole; proto
           </Link>
         )}
       </header>
+
+      {joinedMessage && <Notice tone="success">{joinedMessage}</Notice>}
 
       {latestDecision && ['approved', 'disapproved', 'for_modification'].includes(protocol.status) && (
         <Notice

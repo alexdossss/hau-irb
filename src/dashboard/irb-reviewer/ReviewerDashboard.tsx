@@ -8,6 +8,10 @@ import RoleDashboardPage from '../components/RoleDashboardPage'
 function ReviewerDashboard({ section }: { section?: string }) {
   const { recordId } = useParams()
 
+  if (!section) {
+    return <Navigate to={`${dashboardRolePaths['irb-reviewer']}/my-reviews`} replace />
+  }
+
   if (section === 'my-reviews') {
     return recordId ? <ReviewWorkspace key={recordId} roleKey="irb-reviewer" assignmentId={recordId} /> : <MyAssignments roleKey="irb-reviewer" />
   }

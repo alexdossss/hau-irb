@@ -47,7 +47,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
           <BrandMark tone="onDark" />
         </Link>
         <div className="mt-4 flex min-h-0 flex-1 flex-col">
-        <SidebarNav roleKey={roleKey} role={role} unreadCount={notifications.unreadCount} placement="sidebar" />
+        <SidebarNav role={role} unreadCount={notifications.unreadCount} placement="sidebar" />
         </div>
       </aside>
 
@@ -58,7 +58,7 @@ function DashboardLayout({ roleKey, role, roles, children }: DashboardLayoutProp
             <RoleTabs roles={roles} tone="onDark" onNavigate={closeMenu} className="flex-wrap" />
           </div>
         )}
-        <SidebarNav roleKey={roleKey} role={role} unreadCount={notifications.unreadCount} placement="drawer" onNavigate={closeMenu} />
+        <SidebarNav role={role} unreadCount={notifications.unreadCount} placement="drawer" onNavigate={closeMenu} />
       </NavDrawer>
 
       <main className="min-h-screen px-4 pb-8 pt-6 md:px-6 xl:ml-64 xl:px-8 xl:pt-24">{children}</main>

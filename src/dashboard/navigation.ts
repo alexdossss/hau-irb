@@ -9,7 +9,6 @@ export type DashboardNavigationLink = {
   label: string
   path: string
   icon: string
-  badge?: string
   end?: boolean
 }
 
@@ -23,12 +22,11 @@ export type DashboardRoleConfig = {
 export { dashboardRoleKeys, dashboardRoleLabels, dashboardRolePaths }
 export type { DashboardRole }
 
-const links = (role: DashboardRole, items: Array<[string, string, string, string?]>) =>
-  items.map(([label, section, icon, badge]) => ({
+const links = (role: DashboardRole, items: Array<[string, string, string]>) =>
+  items.map(([label, section, icon]) => ({
     label,
     path: `${dashboardRolePaths[role]}/${section}`,
     icon,
-    ...(badge ? { badge } : {}),
   }))
 
 export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = {
@@ -57,25 +55,14 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
     ],
     accountNavigation: [],
   },
-  external: {
-    label: dashboardRoleLabels.external,
-    description: 'Submit research protocols and follow their review progress.',
-    navigation: links('external', [
-      ['My protocols', 'my-protocols', 'mdi:home-outline'],
-      ['New submission', 'new-protocol', 'mdi:file-plus-outline'],
-      ['My groups', 'my-groups', 'mdi:account-multiple-outline'],
-      ['Notifications', 'notifications', 'mdi:bell-outline'],
-    ]),
-    accountNavigation: [],
-  },
   'irb-secretariat': {
     label: dashboardRoleLabels['irb-secretariat'],
     description: 'Coordinate submissions, completeness checks, routing, and review timelines.',
     navigation: [
       { label: 'Dashboard', path: dashboardRolePaths['irb-secretariat'], icon: 'mdi:home-outline', end: true },
       ...links('irb-secretariat', [
-        ['Applications', 'applications', 'mdi:inbox-arrow-down-outline', '1'],
-        ['Completeness', 'completeness', 'mdi:clipboard-check-outline', '1'],
+        ['Applications', 'applications', 'mdi:inbox-arrow-down-outline'],
+        ['Completeness', 'completeness', 'mdi:clipboard-check-outline'],
         ['Classification', 'classification', 'mdi:layers-outline'],
         ['Resubmissions', 'resubmissions', 'mdi:file-replace-outline'],
         ['Workflow routing', 'workflow-routing', 'mdi:transit-connection-variant'],
@@ -84,6 +71,7 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
         ['Administrative reports', 'administrative-reports', 'mdi:chart-box-outline'],
         ['IRB documents', 'irb-documents', 'mdi:file-cabinet'],
         ['Records archive', 'records-archive', 'mdi:archive-outline'],
+        ['Create account', 'create-account', 'mdi:account-plus-outline'],
         ['Notifications', 'notifications', 'mdi:bell-outline'],
       ]),
     ],
@@ -91,12 +79,15 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
   },
   'irb-reviewer': {
     label: dashboardRoleLabels['irb-reviewer'],
-    description: 'Review assigned protocols, declare conflicts, and submit recommendations.',
+    description: 'Review assigned protocols, declare conflicts, submit recommendations, and take part in full-board meetings.',
     navigation: [
       { label: 'Dashboard', path: dashboardRolePaths['irb-reviewer'], icon: 'mdi:home-outline', end: true },
       ...links('irb-reviewer', [
-        ['My reviews', 'my-reviews', 'mdi:file-eye-outline', '1'],
+        ['My reviews', 'my-reviews', 'mdi:file-eye-outline'],
         ['Conflict declarations', 'conflict-declarations', 'mdi:alert-circle-outline'],
+        ['Board meetings', 'board-meetings', 'mdi:calendar-blank-outline'],
+        ['Scheduled protocols', 'scheduled-protocols', 'mdi:file-document-outline'],
+        ['Deliberation and votes', 'deliberation-and-votes', 'mdi:vote-outline'],
         ['Notifications', 'notifications', 'mdi:bell-outline'],
       ]),
     ],
@@ -109,7 +100,6 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
       { label: 'Dashboard', path: dashboardRolePaths['independent-consultant'], icon: 'mdi:home-outline', end: true },
       ...links('independent-consultant', [
         ['Assigned protocols', 'assigned-protocols', 'mdi:file-document-outline'],
-        ['Consultations', 'consultations', 'mdi:account-voice'],
         ['Notifications', 'notifications', 'mdi:bell-outline'],
       ]),
     ],
@@ -121,25 +111,11 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
     navigation: [
       { label: 'Dashboard', path: dashboardRolePaths['irb-chairperson'], icon: 'mdi:home-outline', end: true },
       ...links('irb-chairperson', [
-        ['Classification', 'classification', 'mdi:layers-outline', '1'],
-        ['Reviewer assignment', 'reviewer-assignment', 'mdi:account-multiple-outline', '1'],
-        ['Full Board meetings', 'full-board-meetings', 'mdi:calendar-blank-outline'],
-        ['Decisions', 'decisions', 'mdi:scale-balance', '1'],
+        ['Classification', 'classification', 'mdi:layers-outline'],
+        ['Reviewer assignment', 'reviewer-assignment', 'mdi:account-multiple-outline'],
+        ['Full-board meetings', 'full-board-meetings', 'mdi:calendar-blank-outline'],
+        ['Decisions', 'decisions', 'mdi:scale-balance'],
         ['Performance reports', 'performance-reports', 'mdi:chart-bar'],
-        ['Notifications', 'notifications', 'mdi:bell-outline', '2'],
-      ]),
-    ],
-    accountNavigation: [],
-  },
-  'full-board-member': {
-    label: dashboardRoleLabels['full-board-member'],
-    description: 'Review protocols scheduled for Full Board consideration and participate in deliberations.',
-    navigation: [
-      { label: 'Dashboard', path: dashboardRolePaths['full-board-member'], icon: 'mdi:home-outline', end: true },
-      ...links('full-board-member', [
-        ['Board meetings', 'board-meetings', 'mdi:calendar-blank-outline'],
-        ['Scheduled protocols', 'scheduled-protocols', 'mdi:file-document-outline'],
-        ['Deliberation and votes', 'deliberation-and-votes', 'mdi:vote-outline'],
         ['Notifications', 'notifications', 'mdi:bell-outline'],
       ]),
     ],
@@ -152,9 +128,10 @@ export const dashboardRoleConfigs: Record<DashboardRole, DashboardRoleConfig> = 
       { label: 'Dashboard', path: dashboardRolePaths['system-admin'], icon: 'mdi:home-outline', end: true },
       ...links('system-admin', [
         ['User accounts and roles', 'user-accounts', 'mdi:account-cog-outline'],
-        ['External sign-ups', 'external-signups', 'mdi:account-clock-outline'],
+        ['External researcher sign-ups', 'external-signups', 'mdi:account-clock-outline'],
         ['System settings', 'system-settings', 'mdi:cog-outline'],
         ['Performance reports', 'performance-reports', 'mdi:chart-bar'],
+        ['Notifications', 'notifications', 'mdi:bell-outline'],
       ]),
     ],
     accountNavigation: [],

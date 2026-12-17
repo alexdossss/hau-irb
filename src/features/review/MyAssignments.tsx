@@ -4,27 +4,54 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { EmptyState, LoadingState, Notice, RequiredMark } from '@/components/FormStates'
-import { formatDate, formatDateTime, type ProtocolStatus } from '@/features/protocols/protocolText'
+import { formatDate, type ProtocolStatus } from '@/features/protocols/protocolText'
 import { dashboardRolePaths, type DashboardRole } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
-import {
-  assignmentStatusLabels,
-  assignmentStatusOf,
-  assignmentStatusTones,
-  respondToAssignment,
-  reviewTypeLabels,
-  reviewTypeTones,
-  type ReviewType,
-  type ReviewerAssignment,
-} from './reviewApi'
+import { respondToAssignment, reviewTypeLabels, type ReviewType, type ReviewerAssignment } from './reviewApi'
 
 type AssignmentRow = ReviewerAssignment & {
   protocol: { protocol_code: string | null; study_title: string; review_type: ReviewType | null; status: ProtocolStatus } | null
+  coi_declarations: Array<{ has_conflict: boolean }>
+  reviews: Array<{ submitted_at: string | null }>
 }
 
-type AssessmentRow = { id: string; protocol_code: string | null; study_title: string; completeness_confirmed_at: string | null }
+type AssessmentRow = { id: string; protocol_code: string | null; study_title: string }
 
 type AssigneeRole = Extract<DashboardRole, 'irb-reviewer' | 'independent-consultant'>
+
+type RowState = 'answer' | 'declare' | 'in_progress' | 'submitted' | 'declined' | 'recused' | 'withdrawn' | 'closed'
+
+const stateLabels: Record<RowState, { label: string; tone: string }> = {
+  answer: { label: 'Accept or decline', tone: 'text-amber-700' },
+  declare: { label: 'Declare conflict of interest', tone: 'text-amber-700' },
+  in_progress: { label: 'In progress', tone: 'text-blue-700' },
+  submitted: { label: 'Submitted', tone: 'text-green-700' },
+  declined: { label: 'Declined', tone: 'text-gray-500' },
+  recused: { label: 'Recused (conflict of interest)', tone: 'text-gray-500' },
+  withdrawn: { label: 'Withdrawn by the Chairperson', tone: 'text-gray-500' },
+  closed: { label: 'Review closed', tone: 'text-gray-500' },
+}
+
+function stateOf(row: AssignmentRow): RowState {
+  if (row.withdrawn_at) return 'withdrawn'
+  if (row.accepted === false) return row.coi_declarations.some((declaration) => declaration.has_conflict) ? 'recused' : 'declined'
+  if (row.reviews.some((review) => review.submitted_at)) return 'submitted'
+  if (row.protocol?.status !== 'under_review') return 'closed'
+  if (row.accepted === null) return 'answer'
+  if (row.coi_declarations.length === 0) return 'declare'
+  return 'in_progress'
+}
+
+function manilaMonth(value: string) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit' }).format(new Date(value))
+}
+
+function daysLeft(date: string | null) {
+  if (!date) return null
+  const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
+  today.setHours(0, 0, 0, 0)
+  return Math.round((new Date(`${date}T00:00:00`).getTime() - today.getTime()) / 86400000)
+}
 
 function MyAssignments({ roleKey }: { roleKey: AssigneeRole }) {
   const { user } = useAuth()
@@ -48,21 +75,24 @@ function MyAssignments({ roleKey }: { roleKey: AssigneeRole }) {
       const [assignmentResult, assessmentResult] = await Promise.all([
         client
           .from('reviewer_assignments')
-          .select('*, protocol:protocols(protocol_code, study_title, review_type, status)')
+          .select('*, protocol:protocols(protocol_code, study_title, review_type, status), coi_declarations(has_conflict), reviews(submitted_at)')
           .eq('assignee_user_id', user.id)
           .eq('assignment_role', assignmentRole)
           .order('assigned_at', { ascending: false }),
         isReviewer
-          ? client
-            .from('protocols')
-            .select('id, protocol_code, study_title, completeness_confirmed_at')
-            .eq('exempt_designee_id', user.id)
-            .eq('status', 'for_classification')
+          ? client.from('protocols').select('id, protocol_code, study_title').eq('exempt_designee_id', user.id).eq('status', 'for_classification')
           : Promise.resolve({ data: [], error: null }),
       ])
       if (assignmentResult.error) throw new Error(assignmentResult.error.message)
       if (assessmentResult.error) throw new Error(assessmentResult.error.message)
-      setAssignments(assignmentResult.data as unknown as AssignmentRow[])
+      const asList = <T,>(value: T | T[] | null | undefined) => (Array.isArray(value) ? value : value ? [value] : [])
+      setAssignments(
+        (assignmentResult.data as unknown as Array<Omit<AssignmentRow, 'coi_declarations' | 'reviews'> & { coi_declarations: unknown; reviews: unknown }>).map((row) => ({
+          ...row,
+          coi_declarations: asList(row.coi_declarations as AssignmentRow['coi_declarations'] | AssignmentRow['coi_declarations'][number] | null),
+          reviews: asList(row.reviews as AssignmentRow['reviews'] | AssignmentRow['reviews'][number] | null),
+        })),
+      )
       setAssessments(assessmentResult.data as AssessmentRow[])
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load your assignments.')
@@ -106,147 +136,144 @@ function MyAssignments({ roleKey }: { roleKey: AssigneeRole }) {
     void respond(declining, false, reason.trim())
   }
 
-  const pending = assignments.filter((assignment) => assignment.accepted === null)
-  const answered = assignments.filter((assignment) => assignment.accepted !== null)
-  const responseDays = (assignment: AssignmentRow) => (assignment.protocol?.review_type === 'full_board' ? 3 : 2)
-
-  const describe = (assignment: AssignmentRow) => (
-    <div className="min-w-0">
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="text-sm font-semibold text-gray-900">{assignment.protocol?.study_title ?? 'Protocol no longer shared with you'}</p>
-        {assignment.protocol?.review_type && (
-          <span className={`inline-flex rounded-full border px-2 py-px text-[11px] font-semibold ${reviewTypeTones[assignment.protocol.review_type]}`}>
-            {reviewTypeLabels[assignment.protocol.review_type]}
-          </span>
-        )}
-      </div>
-      <p className="mt-1 text-xs text-gray-500">
-        {assignment.protocol?.protocol_code ?? '—'} · assigned {formatDateTime(assignment.assigned_at)} · due {formatDate(assignment.due_date)}
-      </p>
-    </div>
-  )
+  const thisMonth = manilaMonth(new Date().toISOString())
+  const states = assignments.map((row) => stateOf(row))
+  const tiles: Array<[string, number]> = [
+    ['Waiting for your answer', states.filter((state) => state === 'answer').length],
+    ['Conflict of interest to declare', states.filter((state) => state === 'declare').length],
+    [isReviewer ? 'Reviews in progress' : 'Opinions in progress', states.filter((state) => state === 'in_progress').length],
+    ['Submitted this month', assignments.filter((row) => row.reviews.some((review) => review.submitted_at && manilaMonth(review.submitted_at) === thisMonth)).length],
+  ]
 
   return (
     <section className="mx-auto max-w-360 space-y-6 pb-10">
       <header>
         <h1 className="text-2xl font-bold text-gray-900">{isReviewer ? 'My reviews' : 'Assigned protocols'}</h1>
         <p className="mt-2 text-sm text-gray-600">
-          {isReviewer
-            ? 'Protocols the Chairperson assigned to you as a primary reviewer. Accept or decline each assignment; you can open the protocol after you accept.'
-            : 'Protocols where the Chairperson asked for your expert opinion. Accept or decline each invitation.'}
+          {isReviewer ? 'Protocols assigned to you. Declare any conflict of interest before the review form opens.' : 'Protocols where the Chairperson asked for your expert opinion. Declare any conflict of interest before the consultation opens.'}
         </p>
       </header>
+
+      <Notice tone="info" title={isReviewer ? 'Review deadlines' : 'Consultation deadlines'}>
+        Answer each assignment within 2 days (Expedited) or 3 days (Full review), and return your {isReviewer ? 'recommendation' : 'opinion'} by the deadline. You are reminded in the system 3 days before it is due.
+      </Notice>
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      {loading ? (
-        <LoadingState label="Loading assignments…" />
-      ) : (
-        <>
-          {assessments.length > 0 && (
-            <section className="rounded-xl border border-brand/30 bg-white">
-              <div className="flex items-center gap-2 border-b border-brand/20 bg-brand-50 px-5 py-3">
-                <Icon noobserver icon="mdi:clipboard-text-outline" className="text-lg text-brand" />
-                <h2 className="text-sm font-bold text-gray-900">Exemption assessments ({assessments.length})</h2>
-              </div>
-              <ul className="divide-y divide-gray-100">
-                {assessments.map((row) => (
-                  <li key={row.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-gray-900">{row.study_title}</p>
-                      <p className="mt-1 text-xs text-gray-500">{row.protocol_code ?? '—'} · Preliminary Assessment Form for Exemption from Review (FM-AAC-IRB-2048)</p>
-                    </div>
-                    <Link
-                      to={`${dashboardRolePaths['irb-reviewer']}/classification/${row.id}`}
-                      className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark"
-                    >
-                      Assess
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {tiles.map(([label, value]) => (
+          <div key={label} className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4">
+            <p className="text-sm text-gray-600">{label}</p>
+            <p className="text-2xl font-bold text-gray-900">{loading ? '–' : value}</p>
+          </div>
+        ))}
+      </div>
 
-          <section className="rounded-xl border border-amber-200 bg-white">
-            <div className="flex items-center gap-2 border-b border-amber-100 bg-amber-50 px-5 py-3">
-              <Icon noobserver icon="mdi:email-outline" className="text-lg text-amber-800" />
-              <h2 className="text-sm font-bold text-amber-900">Waiting for your answer ({pending.length})</h2>
-            </div>
-            {pending.length === 0 ? (
-              <EmptyState title="No assignments are waiting for your answer." />
-            ) : (
-              <ul className="divide-y divide-gray-100">
-                {pending.map((assignment) => (
-                  <li key={assignment.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      {describe(assignment)}
-                      <p className="mt-1 text-xs text-amber-800">Answer within {responseDays(assignment)} days of the notice.</p>
-                    </div>
-                    <div className="flex shrink-0 gap-2">
-                      <button
-                        type="button"
-                        disabled={busyId === assignment.id}
-                        onClick={() => {
-                          setReason('')
-                          setReasonError(null)
-                          setDeclining(assignment)
-                        }}
-                        className="h-10 rounded-md border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
-                      >
-                        Decline
-                      </button>
-                      <button
-                        type="button"
-                        disabled={busyId === assignment.id}
-                        onClick={() => void respond(assignment, true)}
-                        className="h-10 rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
-                      >
-                        Accept
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+      {assessments.length > 0 && (
+        <section className="rounded-xl border border-brand/30 bg-white">
+          <div className="flex items-center gap-2 border-b border-brand/20 bg-brand-50 px-5 py-3">
+            <Icon noobserver icon="mdi:clipboard-text-outline" className="text-lg text-brand" />
+            <h2 className="text-sm font-bold text-gray-900">Exemption assessments ({assessments.length})</h2>
+          </div>
+          <ul className="divide-y divide-gray-100">
+            {assessments.map((row) => (
+              <li key={row.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-gray-900">{row.study_title}</p>
+                  <p className="mt-1 text-xs text-gray-500">{row.protocol_code ?? '—'} · Preliminary Assessment Form for Exemption from Review (FM-AAC-IRB-2048)</p>
+                </div>
+                <Link to={`${dashboardRolePaths['irb-reviewer']}/classification/${row.id}`} className="inline-flex h-10 shrink-0 items-center justify-center rounded-md bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark">
+                  Assess
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
-          <section className="rounded-xl border border-gray-200 bg-white">
-            <h2 className="px-5 pt-5 text-lg font-bold leading-6 text-gray-900">Answered</h2>
-            {answered.length === 0 ? (
-              <EmptyState title="Nothing answered yet." />
-            ) : (
-              <ul className="mt-3 divide-y divide-gray-100">
-                {answered.map((assignment) => {
-                  const state = assignmentStatusOf(assignment)
+      <section className="rounded-xl border border-gray-200 bg-white">
+        <h2 className="px-4 pt-5 text-lg font-bold leading-6 text-gray-900 sm:px-6">Assigned protocols</h2>
+        {loading ? (
+          <LoadingState label="Loading assignments…" />
+        ) : assignments.length === 0 ? (
+          <EmptyState title="No protocols are assigned to you yet." />
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full min-w-[820px] text-left text-sm">
+              <thead className="border-y border-gray-200 bg-gray-50 text-xs text-gray-500">
+                <tr>
+                  <th className="px-4 py-3 font-medium sm:px-6">Protocol</th>
+                  <th className="px-3 py-3 font-medium">Assignment</th>
+                  <th className="px-3 py-3 font-medium">Assigned</th>
+                  <th className="px-3 py-3 font-medium">Deadline</th>
+                  <th className="px-3 py-3 font-medium">Status</th>
+                  <th className="px-3 py-3"><span className="sr-only">Action</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {assignments.map((row) => {
+                  const state = stateOf(row)
+                  const left = daysLeft(row.due_date)
+                  const busy = busyId === row.id
+                  const type = row.protocol?.review_type ? reviewTypeLabels[row.protocol.review_type] : ''
                   return (
-                    <li key={assignment.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0">
-                        {describe(assignment)}
-                        {assignment.decline_reason && <p className="mt-1 text-xs text-gray-500">Your reason: {assignment.decline_reason}</p>}
-                      </div>
-                      <div className="flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
-                        <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${assignmentStatusTones[state]}`}>
-                          {assignmentStatusLabels[state]} · {formatDate(assignment.responded_at)}
-                        </span>
-                        {state === 'accepted' && (
+                    <tr key={row.id}>
+                      <td className="px-4 py-3 align-top sm:px-6">
+                        <p className="text-gray-900">{row.protocol?.study_title ?? 'No longer shared with you'}</p>
+                        <p className="text-xs text-gray-500">{row.protocol?.protocol_code ?? '—'}</p>
+                      </td>
+                      <td className="px-3 py-3 align-top text-gray-700">
+                        {row.review_round > 1 ? 'Compliance review of the resubmission' : `${type}${type ? ', ' : ''}${isReviewer ? 'primary reviewer' : 'Independent Consultant'}`}
+                      </td>
+                      <td className="px-3 py-3 align-top text-gray-700">{formatDate(row.assigned_at)}</td>
+                      <td className="px-3 py-3 align-top">
+                        <p className="text-gray-900">{formatDate(row.due_date)}</p>
+                        {left !== null && (state === 'answer' || state === 'declare' || state === 'in_progress') && (
+                          <p className={`text-xs ${left < 0 ? 'text-danger' : 'text-gray-500'}`}>{left < 0 ? `${-left} days over` : `${left} days left`}</p>
+                        )}
+                      </td>
+                      <td className={`px-3 py-3 align-top text-xs font-semibold ${stateLabels[state].tone}`}>
+                        {state === 'submitted' ? `Submitted ${formatDate(row.reviews.find((review) => review.submitted_at)?.submitted_at ?? null)}` : stateLabels[state].label}
+                      </td>
+                      <td className="px-3 py-3 text-right align-top">
+                        {state === 'answer' ? (
+                          <div className="flex justify-end gap-2">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => {
+                                setReason('')
+                                setReasonError(null)
+                                setDeclining(row)
+                              }}
+                              className="h-9 rounded-md border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60"
+                            >
+                              Decline
+                            </button>
+                            <button type="button" disabled={busy} onClick={() => void respond(row, true)} className="h-9 rounded-md bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-dark disabled:opacity-60">
+                              Accept
+                            </button>
+                          </div>
+                        ) : state === 'declined' || state === 'recused' ? (
+                          <span className="text-xs text-gray-400">—</span>
+                        ) : (
                           <Link
-                            to={`${listPath}/${assignment.id}`}
-                            className="inline-flex h-10 items-center justify-center rounded-md bg-brand px-4 text-sm font-bold text-white hover:bg-brand-dark"
+                            to={`${listPath}/${row.id}`}
+                            className={state === 'submitted' || state === 'closed' ? 'text-sm font-bold text-brand hover:underline' : 'inline-flex h-9 items-center rounded-md border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50'}
                           >
-                            {isReviewer ? 'Open review' : 'Open consultation'}
+                            {state === 'declare' ? 'Declare' : state === 'in_progress' ? 'Open' : 'View'}
                           </Link>
                         )}
-                      </div>
-                    </li>
+                      </td>
+                    </tr>
                   )
                 })}
-              </ul>
-            )}
-          </section>
-        </>
-      )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       <ConfirmDialog
         open={Boolean(declining)}

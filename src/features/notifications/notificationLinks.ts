@@ -7,7 +7,7 @@ export const notificationTypeLabels: Record<string, string> = {
   'Group Update': 'Group update',
   'Submission Acknowledgement': 'Submission acknowledgement',
   'Status Update': 'Status update',
-  'External Sign-up': 'External sign-up',
+  'External Sign-up': 'External researcher sign-up',
   'Reviewer Assignment': 'Reviewer assignment',
   'Assignment Response': 'Assignment response',
   'Exemption Assessment': 'Exemption assessment',
@@ -35,15 +35,13 @@ export const notificationTypeIcons: Record<string, string> = {
 
 function memberTarget(item: Notification, roles: DashboardRole[], currentRole: DashboardRole) {
   if (!item.protocol_id) return null
-  const applicant = currentRole === 'principal-investigator' || currentRole === 'external' || currentRole === 'co-investigator'
+  const applicant = currentRole === 'principal-investigator' || currentRole === 'co-investigator'
     ? currentRole
     : roles.includes('principal-investigator')
       ? 'principal-investigator'
-      : roles.includes('external')
-        ? 'external'
-        : roles.includes('co-investigator')
-          ? 'co-investigator'
-          : null
+      : roles.includes('co-investigator')
+        ? 'co-investigator'
+        : null
   if (!applicant) return null
   const section = applicant === 'co-investigator' ? 'assigned-protocols' : 'my-protocols'
   return { path: `${dashboardRolePaths[applicant]}/${section}/${item.protocol_id}`, label: 'Open the protocol' }
@@ -66,10 +64,7 @@ function staffTarget(item: Notification, roles: DashboardRole[], currentRole: Da
 const staffRoles: DashboardRole[] = ['irb-chairperson', 'irb-secretariat']
 
 function applicantRole(roles: DashboardRole[], currentRole: DashboardRole): DashboardRole | null {
-  if (currentRole === 'principal-investigator' || currentRole === 'external') return currentRole
-  if (roles.includes('principal-investigator')) return 'principal-investigator'
-  if (roles.includes('external')) return 'external'
-  return null
+  return currentRole === 'principal-investigator' || roles.includes('principal-investigator') ? 'principal-investigator' : null
 }
 
 export function notificationTarget(item: Notification, roles: DashboardRole[], currentRole: DashboardRole): { path: string; label: string } | null {
@@ -89,7 +84,7 @@ export function notificationTarget(item: Notification, roles: DashboardRole[], c
       if (staffRoles.includes(currentRole) || (!applicant && roles.some((role) => staffRoles.includes(role)))) return staffTarget(item, roles, currentRole)
       return item.protocol_id && applicant ? { path: `${dashboardRolePaths[applicant]}/my-protocols/${item.protocol_id}`, label: 'Open the protocol' } : null
     case 'External Sign-up':
-      return roles.includes('system-admin') ? { path: `${dashboardRolePaths['system-admin']}/external-signups`, label: 'Open External sign-ups' } : null
+      return roles.includes('system-admin') ? { path: `${dashboardRolePaths['system-admin']}/external-signups`, label: 'Open the sign-ups' } : null
     case 'Reviewer Assignment':
       if (staffRoles.includes(currentRole) || !(roles.includes('irb-reviewer') || roles.includes('independent-consultant'))) return staffTarget(item, roles, currentRole)
       if (currentRole === 'independent-consultant' || !roles.includes('irb-reviewer')) {

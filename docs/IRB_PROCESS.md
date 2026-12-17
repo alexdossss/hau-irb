@@ -34,7 +34,7 @@ The Chairperson picks one of four paths:
 
 - **Exempt:** no human participants, or minimal risk that fits an exemption category. The Chairperson fills in the Preliminary Assessment Form (FM-2048).
 - **Expedited:** minimal risk, no vulnerable group, and the study creates no vulnerability (for example, non-sensitive surveys).
-- **Full Board:** more than minimal risk, or involves minors, sensitive topics, data or privacy issues, dependent relationships, or clinical trials.
+- **Full Review:** more than minimal risk, or involves minors, sensitive topics, data or privacy issues, dependent relationships, or clinical trials.
 - **Return for Clarification:** not enough information to classify.
 
 ## 5. Review paths
@@ -51,10 +51,10 @@ The Chairperson picks one of four paths:
 - Staff notify the reviewers the same day with the Primary Reviewer Appointment (FM-2030). Reviewers respond within 2 days.
 - Each reviewer declares any conflict of interest (FR-15).
 - Each reviewer fills in the Protocol Assessment Form (FM-2028) and the ICF Assessment Form (FM-2029).
-- The Chairperson consolidates the recommendations. If the Chairperson and reviewers disagree and can't settle it, the Chairperson can escalate the protocol to Full Board.
+- The Chairperson consolidates the recommendations. If the Chairperson and reviewers disagree and can't settle it, the Chairperson can escalate the protocol to Full Review.
 - The result is reported at the next meeting for information only.
 
-### C. Full Board (decision within 6 weeks)
+### C. Full Review (decision within 6 weeks)
 
 - The Chairperson assigns at least 2 primary reviewers within 2 days. Reviewers confirm within 3 days.
 - Reviewers get the forms at least 2 weeks before the meeting. Other members get an executive summary.
@@ -78,7 +78,7 @@ The letter is emailed, and the PI is asked to acknowledge receipt. A copy is fil
 - The PI uploads revised documents with an updated version number and date in the footer, plus a point-by-point response (FR-04).
 - The Secretariat checks completeness, the version, and that each response matches a required change.
 - Minor modifications go to the Chairperson or the original reviewers, with a decision in 1 to 2 weeks.
-- Major modifications, or any new risk issue, go through Full Board again.
+- Major modifications, or any new risk issue, go through Full Review again.
 
 ### Appeal (after a disapproval)
 
@@ -105,7 +105,7 @@ Site visits (FM-2040 and 2041) and participant complaints (FM-2042) can also hap
 ## 9. Exit
 
 1. **Final Report** (FM-2027, code FR): due within 4 weeks after the study ends. The outcome is Approval of Final Report (FM-2019), which closes the study, or a request to resubmit with corrections.
-2. **Early Termination** (FM-2018, code ET): always goes to Full Board, and also ends with FM-2019.
+2. **Early Termination** (FM-2018, code ET): always goes to Full Review, and also ends with FM-2019.
 3. **Disapproved with no appeal, or abandoned:** the Chairperson notifies the PI, and the protocol is marked inactive.
 
 ### Archiving (SOP 7.3)
@@ -116,4 +116,4 @@ Site visits (FM-2040 and 2041) and participant complaints (FM-2042) can also hap
 
 ## Suggested status set
 
-Draft, Submitted, Returned as incomplete, Complete (coded), For classification, Under review (Exempt, Expedited or Full Board), For modification, Resubmitted, Approved or Active, Disapproved, Under appeal, Closed, Archived.
+Draft, Submitted, Returned as incomplete, Complete (coded), For classification, Under review (Exempt, Expedited or Full Review), For modification, Resubmitted, Approved or Active, Disapproved, Under appeal, Closed, Archived.

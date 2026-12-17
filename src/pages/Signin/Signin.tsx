@@ -78,7 +78,7 @@ function Signin() {
 
           <div className="mt-13.5 hidden md:block xl:mt-17">
             <h1 className="text-3xl font-bold leading-tight tracking-tight xl:text-[32px] xl:leading-10">
-              One login for every role you hold
+              One account, with a tab for each role
             </h1>
             <p className="mt-4 text-sm leading-normal text-white/75 xl:mt-5 xl:text-base xl:leading-6">
               If you hold more than one role, your dashboard shows a separate tab for each one.
@@ -156,7 +156,7 @@ function Signin() {
             <p className="text-sm font-bold leading-5">New here?</p>
             <div className="mt-6 flex flex-col items-start gap-3">
               <Link to="/signup/registered-email" className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">
-                Create an applicant account
+                Create a researcher account
                 <Icon noobserver icon="mdi:chevron-right" className="text-base" />
               </Link>
               <Link to="/signup/external-email" className="inline-flex items-center gap-1 text-sm font-bold text-brand hover:underline">

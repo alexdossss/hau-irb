@@ -32,14 +32,6 @@ export type GroupInvitation = {
   invitedAt: string
 }
 
-type MemberRow = {
-  user_id: string
-  added_at: string
-  invite_status: InviteStatus
-  responded_at: string | null
-  member: { full_name: string; email: string; public_account_id: string } | null
-}
-
 const declinedVisibleForMs = 24 * 60 * 60 * 1000
 
 function failure(error: { message: string }) {
@@ -47,21 +39,16 @@ function failure(error: { message: string }) {
 }
 
 export async function listGroupMembers(protocolId: string): Promise<GroupMember[]> {
-  const { data, error } = await requireSupabaseClient()
-    .from('protocol_co_investigators')
-    .select('user_id, added_at, invite_status, responded_at, member:users!protocol_co_investigators_user_id_fkey(full_name, email, public_account_id)')
-    .eq('protocol_id', protocolId)
-    .is('removed_at', null)
-    .order('added_at')
+  const { data, error } = await requireSupabaseClient().rpc('get_group_members', { p_protocol_id: protocolId })
   if (error) throw failure(error)
   const now = Date.now()
-  return (data as unknown as MemberRow[])
+  return data
     .filter((row) => row.invite_status !== 'declined' || (row.responded_at && now - new Date(row.responded_at).getTime() < declinedVisibleForMs))
     .map((row) => ({
       userId: row.user_id,
-      fullName: row.member?.full_name ?? 'Co-Investigator',
-      email: row.member?.email ?? '',
-      publicAccountId: row.member?.public_account_id ?? '',
+      fullName: row.full_name,
+      email: row.email,
+      publicAccountId: row.public_account_id,
       addedAt: row.added_at,
       inviteStatus: row.invite_status,
       respondedAt: row.responded_at,

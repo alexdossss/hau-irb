@@ -40,10 +40,9 @@ function MyGroups() {
         .eq('pi_user_id', user.id)
         .not('status', 'in', '(closed,archived)')
         .order('updated_at', { ascending: false })
-      if (error) throw error
+      if (error) throw new Error(error.message)
       const loaded = await Promise.all(data.map(async (protocol) => ({ protocol, members: await listGroupMembers(protocol.id) })))
       setGroups(loaded)
-      setProtocolId((current) => current || loaded[0]?.protocol.id || '')
     } catch (loadError) {
       setErrorMessage(loadError instanceof Error ? loadError.message : 'Unable to load your groups.')
     } finally {
@@ -95,7 +94,7 @@ function MyGroups() {
     <section className="mx-auto max-w-360 space-y-6 pb-10">
       <header>
         <h1 className="text-2xl font-bold text-gray-900">My groups</h1>
-        <p className="mt-2 text-sm text-gray-600">A group is the research team for one protocol. You may work alone, or lead separate protocols with different Co-Investigators.</p>
+        <p className="mt-2 text-sm text-gray-600">A group is the research team for one protocol. Add Co-Investigators to a protocol below. If you work alone, you do not need a group.</p>
       </header>
 
       <Notice tone="info" title="Co-Investigators can help prepare the protocol">
@@ -104,7 +103,7 @@ function MyGroups() {
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           {loading ? (
             <section className="rounded-xl border border-gray-200 bg-white"><LoadingState label="Loading your groups…" /></section>
@@ -164,6 +163,7 @@ function MyGroups() {
             <label className="mt-4 block text-sm text-gray-700">
               Protocol <span className="text-brand" aria-hidden="true">*</span>
               <select value={protocolId} onChange={(event) => setProtocolId(event.target.value)} disabled={groups.length === 0} className={`${fieldClass} border-gray-300`}>
+                <option value="" disabled>Select…</option>
                 {groups.map(({ protocol }) => (
                   <option key={protocol.id} value={protocol.id}>{protocol.study_title || 'Untitled draft'}</option>
                 ))}

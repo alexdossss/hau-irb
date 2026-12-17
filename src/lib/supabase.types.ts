@@ -7,6 +7,8 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18"
   }
@@ -24,6 +26,7 @@ export type Database = {
           resolution_decision_id: string | null
           resolved_at: string | null
         }
+        ComputedFields: never
         Insert: {
           appealed_decision_id: string
           filed_at?: string
@@ -89,18 +92,19 @@ export type Database = {
           acting_role: string | null
           action: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entry_hash: string | null
           id: number
           previous_hash: string | null
           protocol_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acting_role?: string | null
           action: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entry_hash?: string | null
           id?: never
           previous_hash?: string | null
@@ -111,7 +115,7 @@ export type Database = {
           acting_role?: string | null
           action?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entry_hash?: string | null
           id?: never
           previous_hash?: string | null
@@ -154,6 +158,7 @@ export type Database = {
           updated_at: string
           vote: Database["public"]["Enums"]["board_vote"] | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -213,6 +218,7 @@ export type Database = {
           updated_by: string | null
           version_label: string | null
         }
+        ComputedFields: never
         Insert: {
           document_code?: string | null
           document_type: Database["public"]["Enums"]["board_document_type"]
@@ -255,6 +261,7 @@ export type Database = {
           has_conflict: boolean
           id: string
         }
+        ComputedFields: never
         Insert: {
           assignment_id: string
           declared_at?: string
@@ -293,6 +300,7 @@ export type Database = {
             | Database["public"]["Enums"]["completeness_result"]
             | null
         }
+        ComputedFields: never
         Insert: {
           automated_result: Database["public"]["Enums"]["completeness_result"]
           checked_at?: string | null
@@ -352,6 +360,7 @@ export type Database = {
           review_round: number
           sent_at: string | null
         }
+        ComputedFields: never
         Insert: {
           acknowledged_at?: string | null
           approval_expiry_date?: string | null
@@ -414,6 +423,7 @@ export type Database = {
           version_number: number
           version_source: Database["public"]["Enums"]["version_source"] | null
         }
+        ComputedFields: never
         Insert: {
           document_id: string
           file_name: string
@@ -468,6 +478,7 @@ export type Database = {
           protocol_id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -519,6 +530,7 @@ export type Database = {
           rejection_message: string | null
           submitted_at: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           attempt_number: number
@@ -593,6 +605,7 @@ export type Database = {
           status_code: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_user_id?: string | null
           attempt_number?: number
@@ -670,6 +683,7 @@ export type Database = {
           last_sent_at: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           code_hash: string
           email: string
@@ -697,6 +711,7 @@ export type Database = {
           received_at: string
           received_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_type: Database["public"]["Enums"]["logbook_entry_type"]
@@ -741,6 +756,7 @@ export type Database = {
           meeting_id: string
           protocol_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exemption_outcome?:
@@ -784,6 +800,7 @@ export type Database = {
           meeting_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           attended?: boolean | null
           meeting_id: string
@@ -822,6 +839,7 @@ export type Database = {
           quorum_met: boolean | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -865,6 +883,7 @@ export type Database = {
           requested_by: string | null
           responded_at: string | null
         }
+        ComputedFields: never
         Insert: {
           decision_id?: string | null
           document_section?: string | null
@@ -926,6 +945,7 @@ export type Database = {
           read_at: string | null
           recipient_user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emailed_at?: string | null
@@ -979,6 +999,7 @@ export type Database = {
           submitted_at: string
           submitted_by: string | null
         }
+        ComputedFields: never
         Insert: {
           details?: string | null
           file_path?: string | null
@@ -1021,7 +1042,7 @@ export type Database = {
       protocol_classifications: {
         Row: {
           acting_role: string | null
-          answers: Json
+          answers: NonNullable<Json>
           assessed_by: string | null
           basis: string | null
           clarification_note: string | null
@@ -1038,9 +1059,10 @@ export type Database = {
           reopened_by: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acting_role?: string | null
-          answers?: Json
+          answers?: NonNullable<Json>
           assessed_by?: string | null
           basis?: string | null
           clarification_note?: string | null
@@ -1059,7 +1081,7 @@ export type Database = {
         }
         Update: {
           acting_role?: string | null
-          answers?: Json
+          answers?: NonNullable<Json>
           assessed_by?: string | null
           basis?: string | null
           clarification_note?: string | null
@@ -1125,6 +1147,7 @@ export type Database = {
           responded_at: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -1181,6 +1204,7 @@ export type Database = {
           code_year: number
           last_number: number
         }
+        ComputedFields: never
         Insert: {
           code_year: number
           last_number?: number
@@ -1200,6 +1224,7 @@ export type Database = {
           sender_role: string | null
           sender_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1246,6 +1271,7 @@ export type Database = {
           condition: Database["public"]["Enums"]["screening_condition"]
           protocol_id: string
         }
+        ComputedFields: never
         Insert: {
           answer: boolean
           condition: Database["public"]["Enums"]["screening_condition"]
@@ -1278,6 +1304,7 @@ export type Database = {
           responsible_user_id: string | null
           status: Database["public"]["Enums"]["protocol_status"]
         }
+        ComputedFields: never
         Insert: {
           acting_role?: string | null
           changed_by?: string | null
@@ -1357,6 +1384,7 @@ export type Database = {
           target_participants: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code_number?: number | null
           code_year?: number | null
@@ -1438,6 +1466,7 @@ export type Database = {
           reminder_kind: string
           sent_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           reference_key: string
@@ -1462,6 +1491,7 @@ export type Database = {
           protocol_id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           extended_by?: string | null
@@ -1497,6 +1527,113 @@ export type Database = {
           },
         ]
       }
+      review_referrals: {
+        Row: {
+          from_review_type: Database["public"]["Enums"]["review_type"]
+          id: string
+          protocol_id: string
+          reason: string
+          referred_at: string
+          referred_by: string | null
+          source: string
+          starts_round: number | null
+          to_review_type: Database["public"]["Enums"]["review_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          from_review_type: Database["public"]["Enums"]["review_type"]
+          id?: string
+          protocol_id: string
+          reason: string
+          referred_at?: string
+          referred_by?: string | null
+          source: string
+          starts_round?: number | null
+          to_review_type: Database["public"]["Enums"]["review_type"]
+        }
+        Update: {
+          from_review_type?: Database["public"]["Enums"]["review_type"]
+          id?: string
+          protocol_id?: string
+          reason?: string
+          referred_at?: string
+          referred_by?: string | null
+          source?: string
+          starts_round?: number | null
+          to_review_type?: Database["public"]["Enums"]["review_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_referrals_protocol_id_fkey"
+            columns: ["protocol_id"]
+            isOneToOne: false
+            referencedRelation: "protocols"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_referrals_referred_by_fkey"
+            columns: ["referred_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_returns: {
+        Row: {
+          answered_at: string | null
+          assignment_id: string
+          explanation: string | null
+          forms: NonNullable<Json>
+          id: string
+          outcome: string | null
+          reason: string
+          return_number: number
+          returned_at: string
+          returned_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          assignment_id: string
+          explanation?: string | null
+          forms: NonNullable<Json>
+          id?: string
+          outcome?: string | null
+          reason: string
+          return_number: number
+          returned_at?: string
+          returned_by?: string | null
+        }
+        Update: {
+          answered_at?: string | null
+          assignment_id?: string
+          explanation?: string | null
+          forms?: NonNullable<Json>
+          id?: string
+          outcome?: string | null
+          reason?: string
+          return_number?: number
+          returned_at?: string
+          returned_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_returns_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "reviewer_assignments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "review_returns_returned_by_fkey"
+            columns: ["returned_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviewer_assignments: {
         Row: {
           accepted: boolean | null
@@ -1504,27 +1641,40 @@ export type Database = {
           assigned_by: string | null
           assignee_user_id: string
           assignment_role: Database["public"]["Enums"]["assignment_role"]
+          chair_role_recorded_at: string | null
+          chair_role_recorded_by: string | null
           consultant_question: string | null
           decline_reason: string | null
           due_date: string | null
           id: string
           protocol_id: string
           responded_at: string | null
+          review_accepted_at: string | null
+          review_accepted_by: string | null
           review_round: number
+          withdrawn_at: string | null
+          withdrawn_by: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted?: boolean | null
           assigned_at?: string
           assigned_by?: string | null
           assignee_user_id: string
           assignment_role: Database["public"]["Enums"]["assignment_role"]
+          chair_role_recorded_at?: string | null
+          chair_role_recorded_by?: string | null
           consultant_question?: string | null
           decline_reason?: string | null
           due_date?: string | null
           id?: string
           protocol_id: string
           responded_at?: string | null
+          review_accepted_at?: string | null
+          review_accepted_by?: string | null
           review_round?: number
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
         }
         Update: {
           accepted?: boolean | null
@@ -1532,13 +1682,19 @@ export type Database = {
           assigned_by?: string | null
           assignee_user_id?: string
           assignment_role?: Database["public"]["Enums"]["assignment_role"]
+          chair_role_recorded_at?: string | null
+          chair_role_recorded_by?: string | null
           consultant_question?: string | null
           decline_reason?: string | null
           due_date?: string | null
           id?: string
           protocol_id?: string
           responded_at?: string | null
+          review_accepted_at?: string | null
+          review_accepted_by?: string | null
           review_round?: number
+          withdrawn_at?: string | null
+          withdrawn_by?: string | null
         }
         Relationships: [
           {
@@ -1556,17 +1712,38 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "reviewer_assignments_chair_role_recorded_by_fkey"
+            columns: ["chair_role_recorded_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "reviewer_assignments_protocol_id_fkey"
             columns: ["protocol_id"]
             isOneToOne: false
             referencedRelation: "protocols"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "reviewer_assignments_review_accepted_by_fkey"
+            columns: ["review_accepted_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviewer_assignments_withdrawn_by_fkey"
+            columns: ["withdrawn_by"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
         ]
       }
       reviews: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           assignment_id: string
           comments: string | null
           created_at: string
@@ -1582,8 +1759,9 @@ export type Database = {
           submitted_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           assignment_id: string
           comments?: string | null
           created_at?: string
@@ -1600,7 +1778,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           assignment_id?: string
           comments?: string | null
           created_at?: string
@@ -1631,6 +1809,7 @@ export type Database = {
           role_key: string
           role_name: string
         }
+        ComputedFields: never
         Insert: {
           role_key: string
           role_name: string
@@ -1648,6 +1827,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           setting_key: string
           setting_value?: string | null
@@ -1677,6 +1857,7 @@ export type Database = {
           role_key: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assigned_by?: string | null
@@ -1719,6 +1900,7 @@ export type Database = {
           contact_number: string | null
           control_number: string | null
           created_at: string
+          created_via: string
           email: string
           external_institution: string | null
           full_name: string
@@ -1728,13 +1910,18 @@ export type Database = {
             | null
           member_types: Database["public"]["Enums"]["member_type"][]
           moa_file_path: string | null
+          must_change_password: boolean
+          pi_type: string | null
+          privacy_consented_at: string | null
           public_account_id: string
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           contact_number?: string | null
           control_number?: string | null
           created_at?: string
+          created_via?: string
           email: string
           external_institution?: string | null
           full_name: string
@@ -1744,6 +1931,9 @@ export type Database = {
             | null
           member_types?: Database["public"]["Enums"]["member_type"][]
           moa_file_path?: string | null
+          must_change_password?: boolean
+          pi_type?: string | null
+          privacy_consented_at?: string | null
           public_account_id: string
         }
         Update: {
@@ -1751,6 +1941,7 @@ export type Database = {
           contact_number?: string | null
           control_number?: string | null
           created_at?: string
+          created_via?: string
           email?: string
           external_institution?: string | null
           full_name?: string
@@ -1760,6 +1951,9 @@ export type Database = {
             | null
           member_types?: Database["public"]["Enums"]["member_type"][]
           moa_file_path?: string | null
+          must_change_password?: boolean
+          pi_type?: string | null
+          privacy_consented_at?: string | null
           public_account_id?: string
         }
         Relationships: []
@@ -1769,6 +1963,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_review: { Args: { p_assignment_id: string }; Returns: undefined }
       add_co_investigator: {
         Args: { p_identifier: string; p_protocol_id: string }
         Returns: string
@@ -1794,6 +1989,29 @@ export type Database = {
           p_due_date?: string
           p_protocol_id: string
           p_reviewer_ids: string[]
+        }
+        Returns: undefined
+      }
+      check_new_account: {
+        Args: {
+          p_acting_role: string
+          p_control_number: string
+          p_department: Database["public"]["Enums"]["department"]
+          p_institution: string
+          p_member_types: Database["public"]["Enums"]["member_type"][]
+          p_roles: string[]
+        }
+        Returns: undefined
+      }
+      complete_new_account: {
+        Args: {
+          p_acting_role: string
+          p_control_number: string
+          p_department: Database["public"]["Enums"]["department"]
+          p_institution: string
+          p_member_types: Database["public"]["Enums"]["member_type"][]
+          p_roles: string[]
+          p_user_id: string
         }
         Returns: undefined
       }
@@ -1833,9 +2051,21 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_group_members: {
+        Args: { p_protocol_id: string }
+        Returns: {
+          added_at: string
+          email: string
+          full_name: string
+          invite_status: Database["public"]["Enums"]["group_invite_status"]
+          public_account_id: string
+          responded_at: string
+          user_id: string
+        }[]
+      }
       get_invitation_preview: { Args: { p_protocol_id: string }; Returns: Json }
       get_my_group_invitations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           invited_at: string
           pi_email: string
@@ -1853,8 +2083,18 @@ export type Database = {
           is_required: boolean
         }[]
       }
+      get_recent_secretariat_actions: {
+        Args: { p_limit?: number }
+        Returns: {
+          action: string
+          actor_name: string
+          created_at: string
+          protocol_code: string
+          protocol_id: string
+        }[]
+      }
       get_review_timelines: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           days_left: number
           due_date: string
@@ -1889,6 +2129,19 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_reviewer_workload: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active_reviews: number
+          assigned_this_month: number
+          completed_this_month: number
+          full_name: string
+          last_assigned_at: string
+          member_types: Database["public"]["Enums"]["member_type"][]
+          overdue_reviews: number
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: { _role_key: string; _user_id: string }
         Returns: boolean
@@ -1909,13 +2162,22 @@ export type Database = {
         }
         Returns: string
       }
+      keep_review: {
+        Args: { p_assignment_id: string; p_explanation: string }
+        Returns: undefined
+      }
       leave_protocol_group: {
         Args: { p_protocol_id: string }
         Returns: undefined
       }
       next_public_account_id: { Args: { _created_at: string }; Returns: string }
+      record_chair_reviewer: {
+        Args: { p_assignment_id: string }
+        Returns: undefined
+      }
       record_classification: {
         Args: {
+          p_acting_role?: string
           p_assessor_id?: string
           p_basis: string
           p_clarification_note?: string
@@ -1928,6 +2190,15 @@ export type Database = {
         Args: { p_designee_id: string; p_protocol_id: string }
         Returns: undefined
       }
+      refer_protocol: {
+        Args: {
+          p_protocol_id: string
+          p_reason: string
+          p_review_type: Database["public"]["Enums"]["review_type"]
+        }
+        Returns: undefined
+      }
+      remind_next_party: { Args: { p_protocol_id: string }; Returns: string }
       remove_co_investigator: {
         Args: { p_protocol_id: string; p_user_id: string }
         Returns: undefined
@@ -1945,6 +2216,10 @@ export type Database = {
         Returns: undefined
       }
       resubmit_protocol: { Args: { p_protocol_id: string }; Returns: undefined }
+      return_review: {
+        Args: { p_assignment_id: string; p_due_date?: string; p_reason: string }
+        Returns: undefined
+      }
       review_completeness: {
         Args: {
           p_justification?: string
@@ -1997,6 +2272,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      send_delay_notice: {
+        Args: {
+          p_new_due_date?: string
+          p_protocol_id: string
+          p_reason?: string
+        }
+        Returns: undefined
+      }
       send_to_original_reviewers: {
         Args: { p_due_date?: string; p_protocol_id: string }
         Returns: undefined
@@ -2045,8 +2328,17 @@ export type Database = {
       }
       submit_protocol: { Args: { p_protocol_id: string }; Returns: undefined }
       submit_review: { Args: { p_assignment_id: string }; Returns: undefined }
+      update_account_details: {
+        Args: {
+          p_contact_number: string
+          p_full_name: string
+          p_institution: string
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       verify_audit_chain: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           entries_checked: number
           first_broken_id: number
@@ -2055,6 +2347,10 @@ export type Database = {
       verify_email_dispatch_secret: {
         Args: { p_secret: string }
         Returns: boolean
+      }
+      withdraw_assignment: {
+        Args: { p_assignment_id: string; p_reason: string }
+        Returns: undefined
       }
     }
     Enums: {

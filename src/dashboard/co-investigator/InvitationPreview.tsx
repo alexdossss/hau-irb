@@ -7,6 +7,7 @@ import { respondToInvitation } from '@/features/protocols/coInvestigators'
 import StatusBadge from '@/features/protocols/StatusBadge'
 import {
   documentLabels,
+  editableStatuses,
   editorPath,
   formatDate,
   formatDateTime,
@@ -91,7 +92,7 @@ function InvitationPreview({ protocolId }: { protocolId: string }) {
     try {
       await respondToInvitation(protocolId, accept)
       await refreshProfile()
-      navigate(accept ? editorPath(basePath, preview.protocol) : `${basePath}/assigned-protocols`, {
+      navigate(accept ? (editableStatuses.includes(preview.protocol.status) ? editorPath(basePath, preview.protocol) : `${basePath}/assigned-protocols/${preview.protocol.id}`) : `${basePath}/assigned-protocols`, {
         replace: true,
         state: { toast: accept ? `You joined "${preview.protocol.study_title}".` : 'You declined the invitation.' },
       })
@@ -141,16 +142,20 @@ function InvitationPreview({ protocolId }: { protocolId: string }) {
 
       {pending ? (
         <Notice tone="info" title={`${pi.full_name} invited you to be a Co-Investigator`}>
-          This is a read-only preview of what the Principal Investigator has filled in so far. Accept to help edit the details and upload files; only the Principal Investigator submits.
+          {preview.protocol.status === 'draft' ? 'This is a read-only preview of what the Principal Investigator has filled in so far. Accept to help edit the details and upload files; only the Principal Investigator submits.' : 'This is a read-only preview of the protocol. Accept to follow its status and open its files. You can edit and upload only while the IRB has returned it to the research team; only the Principal Investigator submits.'}
         </Notice>
       ) : (
         <Notice tone="success" title="You are in this group">
-          <Link to={editorPath(basePath, protocol)} className="font-semibold underline">Open the protocol to edit it</Link>
+          {editableStatuses.includes(protocol.status) ? (
+            <Link to={editorPath(basePath, protocol)} className="font-semibold underline">Open the protocol to edit it</Link>
+          ) : (
+            <Link to={`${basePath}/assigned-protocols/${protocol.id}`} className="font-semibold underline">Open the protocol status</Link>
+          )}
         </Notice>
       )}
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-4 sm:px-6 sm:pt-5">
             <h2 className="text-lg font-bold text-gray-900">Study information</h2>
@@ -182,7 +187,7 @@ function InvitationPreview({ protocolId }: { protocolId: string }) {
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-4 sm:px-6 sm:pt-5">
-            <h2 className="text-lg font-bold text-gray-900">Files uploaded so far</h2>
+            <h2 className="text-lg font-bold text-gray-900">{preview.protocol.status === 'draft' ? 'Files uploaded so far' : 'Files'}</h2>
             {preview.documents.length === 0 ? (
               <p className="mt-3 text-sm text-gray-500">No files uploaded yet.</p>
             ) : (
@@ -192,7 +197,7 @@ function InvitationPreview({ protocolId }: { protocolId: string }) {
                     <Icon noobserver icon="mdi:file-document-outline" className="mt-0.5 shrink-0 text-lg text-gray-500" />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-gray-900">{documentLabels[document.document_type]}</p>
-                      <p className="truncate text-xs text-gray-500">
+                      <p className="wrap-anywhere text-xs text-gray-500">
                         {document.file_name} · upload {document.version_number}
                         {document.footer_version ? ` · version ${document.footer_version}` : ''}
                         {document.footer_date ? `, dated ${formatDate(document.footer_date)}` : ''}

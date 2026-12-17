@@ -36,12 +36,12 @@ const submitterGroups = [
     points: [
       'The Principal Investigator leads the team and is the HAU-IRB contact.',
       'Co-Investigators added to a protocol group can help fill in forms and upload documents.',
-      'You may also work alone.',
+      'Work alone or with a team.',
     ],
   },
   {
     icon: 'mdi:office-building-outline',
-    title: 'Outside researchers (External)',
+    title: 'External researchers (outside HAU)',
     points: [
       'Your institution first processes a memorandum of agreement (MOA) with the University Research Office.',
       'You then sign up with the Control Number and a scanned copy of the signed MOA.',
@@ -54,7 +54,7 @@ const submissionSteps = [
   {
     number: '1',
     title: 'Create an account',
-    description: 'Sign in with one login. Your dashboard shows a tab for each role you hold.',
+    description: 'Use one account. Your dashboard shows a tab for each role you hold.',
   },
   {
     number: '2',
@@ -121,7 +121,7 @@ const reviewTypes = [
   },
   {
     icon: 'mdi:account-group-outline',
-    title: 'Full Board',
+    title: 'Full Review',
     timing: 'About 6 weeks',
     tone: 'text-violet-600',
     description:
@@ -157,7 +157,7 @@ function Landing() {
             <a className="transition-colors hover:text-brand" href="#review-types">Review types</a>
             <a className="transition-colors hover:text-brand" href="#after-approval">After approval</a>
             <a className="transition-colors hover:text-brand" href="#forms">Forms</a>
-            <a className="transition-colors hover:text-brand" href="/signup/status">Check External sign-up</a>
+            <a className="transition-colors hover:text-brand" href="/signup/status">Check sign-up status</a>
           </nav>
           <div className="flex shrink-0 items-center gap-2 xl:gap-3">
             <a href="/signin" className="rounded-lg border border-gray-300 px-3 py-2 text-[13px] font-semibold text-gray-800 xl:text-sm xl:font-bold md:px-4 md:py-2.5 xl:py-2 transition-colors hover:bg-gray-50">
@@ -171,7 +171,7 @@ function Landing() {
       </header>
 
       <section id="top" className="bg-sidebar text-white">
-        <div className="mx-auto grid max-w-292 grid-cols-1 items-center gap-8 px-4 py-10 md:grid-cols-[1.25fr_0.9fr] md:gap-16 md:px-6 md:py-19 xl:grid-cols-[1fr_457px] xl:items-start xl:gap-6 xl:pb-18.5 xl:pt-17">
+        <div className="mx-auto grid max-w-292 grid-cols-1 items-center gap-8 px-4 py-10 md:grid-cols-[1.25fr_0.9fr] md:gap-16 md:px-6 md:py-19 xl:grid-cols-[minmax(0,1fr)_457px] xl:items-start xl:gap-6 xl:pb-18.5 xl:pt-17">
           <div>
             <p className="mb-5 text-base text-gold xl:mb-6 xl:text-lg">
               Holy Angel University Institutional Review Board
@@ -312,7 +312,7 @@ function Landing() {
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {reviewTypes.map((type) => (
-              <article key={type.title} className={`rounded-xl border bg-white p-6 ${type.title === 'Expedited' ? 'border-blue-200' : type.title === 'Full Board' ? 'border-violet-200' : 'border-gray-200'}`}>
+              <article key={type.title} className={`rounded-xl border bg-white p-6 ${type.title === 'Expedited' ? 'border-blue-200' : type.title === 'Full Review' ? 'border-violet-200' : 'border-gray-200'}`}>
                 <h3 className="mb-7 text-base font-bold">{type.title}</h3>
                 {type.timing && (
                   <p className={`-mt-1 mb-4 flex w-fit rounded-full border px-3 py-1 text-xs font-medium ${type.tone} ${type.title === 'Expedited' ? 'border-blue-200 bg-blue-50' : 'border-violet-200 bg-violet-50'}`}>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '@iconify-icon/react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState, LoadingState, Notice } from '@/components/FormStates'
 import { listMyInvitations, respondToInvitation, type GroupInvitation } from '@/features/protocols/coInvestigators'
@@ -20,7 +20,9 @@ function AssignedProtocols() {
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [successMessage, setSuccessMessage] = useState<string | null>((location.state as { toast?: string } | null)?.toast ?? null)
 
   const load = useCallback(async () => {
     if (!user) return
@@ -59,6 +61,10 @@ function AssignedProtocols() {
   useEffect(() => {
     void Promise.resolve().then(load)
   }, [load])
+
+  useEffect(() => {
+    if (location.state) navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, location.state, navigate])
 
   const respond = async (invitation: GroupInvitation, accept: boolean) => {
     setBusyId(invitation.protocolId)
@@ -107,7 +113,7 @@ function AssignedProtocols() {
                     to={`${basePath}/invitations/${invitation.protocolId}`}
                     className="inline-flex h-10 items-center rounded-md border border-gray-300 bg-white px-4 text-sm font-semibold text-brand hover:bg-gray-50"
                   >
-                    View draft
+                    {invitation.protocolCode ? 'View protocol' : 'View draft'}
                   </Link>
                   <button
                     type="button"

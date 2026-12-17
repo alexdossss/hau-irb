@@ -22,7 +22,7 @@ export const outcomeOptions: Array<{ value: ClassificationOutcome; label: string
   },
   {
     value: 'full_board',
-    label: 'Full Board review',
+    label: 'Full review',
     description: 'More than minimal risk or vulnerability issues, such as children or cognitive impairment.',
   },
   {
@@ -35,14 +35,14 @@ export const outcomeOptions: Array<{ value: ClassificationOutcome; label: string
 export const outcomeLabels: Record<ClassificationOutcome, string> = {
   exempt: 'Exempt from review',
   expedited: 'Expedited review',
-  full_board: 'Full Board review',
+  full_board: 'Full review',
   return_for_clarification: 'Return for clarification',
 }
 
 export const reviewTypeLabels: Record<ReviewType, string> = {
   exempt: 'Exempt',
   expedited: 'Expedited',
-  full_board: 'Full Board',
+  full_board: 'Full review',
 }
 
 export const reviewTypeTones: Record<ReviewType, string> = {
@@ -52,8 +52,7 @@ export const reviewTypeTones: Record<ReviewType, string> = {
 }
 
 export const roleLabels: Record<string, string> = {
-  'irb-reviewer': 'IRB Reviewer',
-  'full-board-member': 'Full Board Member',
+  'irb-reviewer': 'IRB Board Member',
   'irb-secretariat': 'IRB Secretariat',
   'irb-chairperson': 'IRB Chairperson',
   'independent-consultant': 'Independent Consultant',
@@ -74,7 +73,23 @@ export function disciplineOf(types: MemberType[] | null | undefined) {
   return null
 }
 
-export function assignmentStatusOf(assignment: Pick<ReviewerAssignment, 'accepted'>) {
+type PairAssignment = {
+  assignment_role: string
+  accepted: boolean | null
+  assignee: { member_types: MemberType[]; account_status?: string } | null
+  reviews: Array<{ submitted_at: string | null }>
+}
+
+export function hasReviewPair(assignments: PairAssignment[], submittedOnly: boolean) {
+  const counted = assignments
+    .filter((assignment) => assignment.assignment_role === 'primary_reviewer')
+    .filter((assignment) => assignment.reviews.some((review) => review.submitted_at) || (!submittedOnly && assignment.accepted !== false && assignment.assignee?.account_status !== 'deactivated'))
+    .map((assignment) => disciplineOf(assignment.assignee?.member_types))
+  return counted.includes('scientist') && counted.includes('non_scientist')
+}
+
+export function assignmentStatusOf(assignment: Pick<ReviewerAssignment, 'accepted' | 'withdrawn_at'>) {
+  if (assignment.withdrawn_at) return 'withdrawn'
   return assignment.accepted === null ? 'pending' : assignment.accepted ? 'accepted' : 'declined'
 }
 
@@ -82,20 +97,48 @@ export const assignmentStatusLabels: Record<string, string> = {
   pending: 'Waiting for answer',
   accepted: 'Accepted',
   declined: 'Declined',
+  withdrawn: 'Withdrawn by the Chairperson',
 }
 
 export const assignmentStatusTones: Record<string, string> = {
   pending: 'border-amber-200 bg-amber-50 text-amber-800',
   accepted: 'border-green-200 bg-green-50 text-green-800',
   declined: 'border-red-200 bg-red-50 text-red-700',
+  withdrawn: 'border-gray-200 bg-gray-100 text-gray-700',
 }
 
-export function defaultDueDate() {
+function manilaToday() {
   const today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' }))
-  today.setDate(today.getDate() + 14)
   const month = String(today.getMonth() + 1).padStart(2, '0')
   const day = String(today.getDate()).padStart(2, '0')
   return `${today.getFullYear()}-${month}-${day}`
+}
+
+export function isWorkingDay(date: string) {
+  const weekday = new Date(`${date}T00:00:00`).getDay()
+  return weekday !== 0 && weekday !== 6
+}
+
+export function latestReviewDeadline() {
+  let date = manilaToday()
+  let counted = 0
+  while (counted < 10) {
+    date = addDays(date, 1)
+    if (isWorkingDay(date)) counted += 1
+  }
+  return date
+}
+
+export function defaultDueDate() {
+  return latestReviewDeadline()
+}
+
+export function reviewDeadlineProblem(date: string) {
+  if (!date) return 'Choose the review deadline.'
+  if (date <= manilaToday()) return 'The review deadline must be after today.'
+  if (!isWorkingDay(date)) return 'The review deadline must be a working day, Monday to Friday.'
+  if (date > latestReviewDeadline()) return 'The review deadline can be at most 10 working days from today.'
+  return null
 }
 
 export type Recommendation = Database['public']['Enums']['review_recommendation']
@@ -187,6 +230,25 @@ export const recommendationTones: Record<Recommendation, string> = {
 
 export const recommendationOrder: Recommendation[] = ['approval', 'minor_modification', 'major_modification', 'disapproval']
 
+export const expeditedDecisionOrder: Recommendation[] = ['approval', 'minor_modification', 'disapproval']
+
+export const complianceDecisionLabels: Record<Recommendation, string> = {
+  approval: 'Approval',
+  minor_modification: 'Further Minor Modifications',
+  major_modification: 'Major Modification',
+  disapproval: 'Disapproval',
+}
+
+export type ReviewReturn = Database['public']['Tables']['review_returns']['Row']
+export type ReviewReferral = Database['public']['Tables']['review_referrals']['Row']
+export type Workload = Database['public']['Functions']['get_reviewer_workload']['Returns'][number]
+
+export const returnOutcomeLabels: Record<string, string> = {
+  revised: 'Revised and resubmitted',
+  kept: 'Kept, with explanation',
+  referred: 'Closed when the protocol was referred',
+}
+
 export const letterLabels: Record<string, string> = {
   'FM-AAC-IRB-2036': 'Approval Letter (FM-AAC-IRB-2036)',
   'FM-AAC-IRB-2037': 'Notification of IRB Decision, Modification (FM-AAC-IRB-2037)',
@@ -202,7 +264,7 @@ export function addDays(date: string, days: number) {
 }
 
 export function todayInManila() {
-  return addDays(defaultDueDate(), -14)
+  return manilaToday()
 }
 
 function failure(error: { message: string }) {
@@ -307,13 +369,14 @@ export async function referExemptionAssessment(protocolId: string, designeeId: s
   if (error) throw failure(error)
 }
 
-export async function recordClassification(protocolId: string, outcome: ClassificationOutcome, basis: string, note: string, assessorId?: string) {
+export async function recordClassification(protocolId: string, outcome: ClassificationOutcome, basis: string, note: string, actingRole: string, assessorId?: string) {
   const { error } = await requireSupabaseClient().rpc('record_classification', {
     p_protocol_id: protocolId,
     p_outcome: outcome,
     p_basis: basis,
     p_clarification_note: note || undefined,
     p_assessor_id: assessorId,
+    p_acting_role: actingRole,
   })
   if (error) throw failure(error)
 }
@@ -347,4 +410,49 @@ export async function respondToAssignment(assignmentId: string, accept: boolean,
     p_reason: reason,
   })
   if (error) throw failure(error)
+}
+
+export async function withdrawAssignment(assignmentId: string, reason: string) {
+  const { error } = await requireSupabaseClient().rpc('withdraw_assignment', { p_assignment_id: assignmentId, p_reason: reason })
+  if (error) throw failure(error)
+}
+
+export async function acceptReview(assignmentId: string) {
+  const { error } = await requireSupabaseClient().rpc('accept_review', { p_assignment_id: assignmentId })
+  if (error) throw failure(error)
+}
+
+export async function returnReview(assignmentId: string, reason: string, dueDate: string) {
+  const { error } = await requireSupabaseClient().rpc('return_review', { p_assignment_id: assignmentId, p_reason: reason, p_due_date: dueDate })
+  if (error) throw failure(error)
+}
+
+export async function keepReview(assignmentId: string, explanation: string) {
+  const { error } = await requireSupabaseClient().rpc('keep_review', { p_assignment_id: assignmentId, p_explanation: explanation })
+  if (error) throw failure(error)
+}
+
+export async function referProtocol(protocolId: string, reviewType: ReviewType, reason: string) {
+  const { error } = await requireSupabaseClient().rpc('refer_protocol', { p_protocol_id: protocolId, p_review_type: reviewType, p_reason: reason })
+  if (error) throw failure(error)
+}
+
+export async function sendDelayNotice(protocolId: string, newDueDate?: string, reason?: string) {
+  const { error } = await requireSupabaseClient().rpc('send_delay_notice', {
+    p_protocol_id: protocolId,
+    p_new_due_date: newDueDate || undefined,
+    p_reason: reason || undefined,
+  })
+  if (error) throw failure(error)
+}
+
+export async function recordChairReviewer(assignmentId: string) {
+  const { error } = await requireSupabaseClient().rpc('record_chair_reviewer', { p_assignment_id: assignmentId })
+  if (error) throw failure(error)
+}
+
+export async function getWorkload() {
+  const { data, error } = await requireSupabaseClient().rpc('get_reviewer_workload')
+  if (error) throw failure(error)
+  return data
 }

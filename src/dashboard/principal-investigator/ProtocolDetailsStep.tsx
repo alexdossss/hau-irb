@@ -18,7 +18,6 @@ type ProtocolDetailsStepProps = {
   onStepSelect: (step: 1 | 2) => void
   onPendingMembersChange: (members: FoundAccount[]) => void
   answers: Answers
-  isExternal: boolean
   backPath: string
   saving: boolean
   errorMessage: string | null
@@ -39,7 +38,6 @@ function ProtocolDetailsStep({
   onStepSelect,
   onPendingMembersChange,
   answers,
-  isExternal,
   backPath,
   saving,
   errorMessage,
@@ -52,7 +50,7 @@ function ProtocolDetailsStep({
     'Use the current HAU-IRB forms from Forms and requirements.',
     'Every file must show its version number and date in the page footer.',
     `Accepted files: PDF or DOCX, up to ${maxFileSizeLabel} each.`,
-    ...(isExternal ? ['Proof of payment of the review fee, or an approved waiver, is part of a complete submission.'] : []),
+    'Proof of payment of the review fee, or an approved waiver, is part of a complete submission.',
   ]
 
   return (

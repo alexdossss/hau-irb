@@ -3,11 +3,10 @@ import { Icon } from '@iconify-icon/react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
-import { dashboardRolePaths, type DashboardRole } from '../navigation'
 import SignOutDialog from './SignOutDialog'
 
 type AccountMenuProps = {
-  roleKey: DashboardRole
+  accountPath: string
   roleLabel: string
 }
 
@@ -21,7 +20,7 @@ const initialsOf = (fullName: string | undefined) =>
 
 const itemClass = 'flex h-9 w-full items-center px-3 text-left text-sm text-gray-900 hover:bg-gray-50 focus-visible:bg-gray-50 focus-visible:outline-none'
 
-function AccountMenu({ roleKey, roleLabel }: AccountMenuProps) {
+function AccountMenu({ accountPath, roleLabel }: AccountMenuProps) {
   const { profile } = useAuth()
   const [open, setOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
@@ -45,7 +44,7 @@ function AccountMenu({ roleKey, roleLabel }: AccountMenuProps) {
         <Popover.Portal>
           <Popover.Positioner side="bottom" align="end" sideOffset={4} collisionPadding={16} className="z-50">
             <Popover.Popup className="w-47.5 overflow-hidden rounded-md border border-gray-200 bg-white py-1 shadow-lg outline-none">
-              <Link to={`${dashboardRolePaths[roleKey]}/account`} onClick={() => setOpen(false)} className={itemClass}>
+              <Link to={accountPath} onClick={() => setOpen(false)} className={itemClass}>
                 My account
               </Link>
               <a href="mailto:irb@hau.edu.ph" onClick={() => setOpen(false)} className={itemClass}>

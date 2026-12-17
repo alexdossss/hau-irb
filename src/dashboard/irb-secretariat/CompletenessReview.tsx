@@ -11,11 +11,13 @@ import {
   formatDateTime,
   latestVersion,
   screeningQuestions,
+  statusLabels,
   type DocumentType,
   type DocumentWithVersions,
   type Protocol,
   type Requirement,
   type StatusHistoryEntry,
+  protocolLoadMessage,
 } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
@@ -81,7 +83,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [confirmChecked, setConfirmChecked] = useState(false)
   const [returnOpen, setReturnOpen] = useState(false)
-  const [unverified, setUnverified] = useState<Set<string>>(new Set())
+  const [verified, setVerified] = useState<Set<string>>(new Set())
 
   const load = useCallback(async () => {
     const client = requireSupabaseClient()
@@ -98,12 +100,12 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
         client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at'),
         client.from('completeness_checks').select('*').eq('protocol_id', protocolId).order('created_at', { ascending: false }),
       ])
-      if (protocolResult.error) throw protocolResult.error
-      if (answersResult.error) throw answersResult.error
-      if (documentsResult.error) throw documentsResult.error
-      if (requirementsResult.error) throw requirementsResult.error
-      if (historyResult.error) throw historyResult.error
-      if (checksResult.error) throw checksResult.error
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
+      if (answersResult.error) throw new Error(answersResult.error.message)
+      if (documentsResult.error) throw new Error(documentsResult.error.message)
+      if (requirementsResult.error) throw new Error(requirementsResult.error.message)
+      if (historyResult.error) throw new Error(historyResult.error.message)
+      if (checksResult.error) throw new Error(checksResult.error.message)
       const { proponent: owner, ...protocolRow } = protocolResult.data as Protocol & { proponent: Proponent | null }
       setProtocol(protocolRow)
       setProponent(owner)
@@ -123,12 +125,26 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
     void Promise.resolve().then(load)
   }, [load])
 
+  const itemsToVerify = [
+    'basic',
+    ...studyReasons
+      .filter((item) => item.types.some((type) => requirements.some((entry) => entry.document_type === type && entry.is_required)))
+      .map((item) => item.label),
+  ]
+
   const requestDecision = () => {
     if (result === 'incomplete') {
       setReasonError(null)
       setReturnOpen(true)
       return
     }
+    const remaining = itemsToVerify.filter((key) => !verified.has(key)).length
+    if (remaining > 0) {
+      setErrorMessage(`Verify every item before you confirm completeness. Not yet verified: ${remaining}. If something is wrong, return the submission as incomplete.`)
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setErrorMessage(null)
     setConfirmChecked(false)
     setConfirmOpen(true)
   }
@@ -143,7 +159,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
         p_result: decision,
         p_justification: justification || undefined,
       })
-      if (error) throw error
+      if (error) throw new Error(error.message)
       if (decision === 'complete') {
         const letter = await invokeFunction<{ emailSent: boolean }>('send-acknowledgment-letter', { protocolId }).catch(() => ({ emailSent: false }))
         setSuccessMessage(
@@ -181,7 +197,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
   }
 
   const toggleVerified = (key: string) =>
-    setUnverified((current) => {
+    setVerified((current) => {
       const next = new Set(current)
       if (next.has(key)) next.delete(key)
       else next.add(key)
@@ -219,7 +235,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
 
   const checkbox = (key: string) => (
     <label className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-gray-800">
-      <input type="checkbox" checked={!unverified.has(key)} onChange={() => toggleVerified(key)} className="h-4.5 w-4.5 accent-brand" />
+      <input type="checkbox" checked={verified.has(key)} onChange={() => toggleVerified(key)} className="h-4.5 w-4.5 accent-brand" />
       Verified
     </label>
   )
@@ -272,7 +288,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
                   <p className="text-sm text-gray-900">Basic documents ({basicPresent} of {basicRequired.length})</p>
                   <p className="text-sm text-gray-500">{basicRequired.map((type) => documentLabels[type].replace(/ \(FM.*\)$/, '')).join(', ')}</p>
                 </div>
-                {checkbox('basic')}
+                {canDecide && checkbox('basic')}
               </li>
               {studyReasons.map((item) => {
                 const required = item.types.some((type) => requirements.some((entry) => entry.document_type === type && entry.is_required))
@@ -297,7 +313,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
                         {found[0] && (
                           <button type="button" onClick={() => openFile(found[0])} className="inline-flex min-h-10 items-center text-sm font-bold text-brand hover:underline xl:min-h-0">View</button>
                         )}
-                        {checkbox(item.label)}
+                        {canDecide && checkbox(item.label)}
                       </div>
                     )}
                   </li>
@@ -395,23 +411,21 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
             </ul>
           </Card>
 
-          {isExternal && (
-            <Card title="Proof of payment or waiver">
-              <p className="mt-1 text-sm text-gray-500">Required before the protocol is assigned for review</p>
-              {proofDocument ? (
-                <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="break-all text-sm text-gray-900">{latestVersion(proofDocument)?.file_name}</p>
-                    <p className="text-xs text-gray-500">Uploaded by the PI · {formatDateTime(latestVersion(proofDocument)?.uploaded_at ?? null)}</p>
-                  </div>
-                  <button type="button" onClick={() => openFile(proofDocument)} className="inline-flex min-h-10 shrink-0 items-center text-sm font-bold text-brand hover:underline xl:min-h-0">View</button>
+          <Card title="Proof of payment or waiver">
+            <p className="mt-1 text-sm text-gray-500">Required before the protocol is assigned for review</p>
+            {proofDocument ? (
+              <div className="mt-4 flex items-center justify-between gap-3 rounded-lg border border-gray-200 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="break-all text-sm text-gray-900">{latestVersion(proofDocument)?.file_name}</p>
+                  <p className="text-xs text-gray-500">Uploaded by the PI · {formatDateTime(latestVersion(proofDocument)?.uploaded_at ?? null)}</p>
                 </div>
-              ) : (
-                <p className="mt-4 text-sm text-danger">No proof of payment or waiver has been uploaded.</p>
-              )}
-              <p className="mt-3 text-xs text-gray-500">Payment is not processed in the system. Check the receipt or waiver against the University records yourself.</p>
-            </Card>
-          )}
+                <button type="button" onClick={() => openFile(proofDocument)} className="inline-flex min-h-10 shrink-0 items-center text-sm font-bold text-brand hover:underline xl:min-h-0">View</button>
+              </div>
+            ) : (
+              <p className="mt-4 text-sm text-danger">No proof of payment or waiver has been uploaded.</p>
+            )}
+            <p className="mt-3 text-xs text-gray-500">Payment is not processed in the system. Check the receipt or waiver against the University records yourself.</p>
+          </Card>
 
           <Card title="Status history">
             <ol className="mt-4 space-y-3">
@@ -419,7 +433,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
                 <li key={entry.id} className="flex items-start gap-3">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
                   <div className="min-w-0">
-                    <p className="text-sm text-gray-900">{entry.status.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase())}</p>
+                    <p className="text-sm text-gray-900">{statusLabels[entry.status]}</p>
                     <p className="text-xs text-gray-500">{formatDateTime(entry.entered_at)}{entry.note ? ` · ${entry.note}` : ''}</p>
                   </div>
                 </li>
@@ -441,7 +455,7 @@ function CompletenessReview({ protocolId }: { protocolId: string }) {
       >
         <label className="flex cursor-pointer items-start gap-2.5 text-sm leading-5 text-gray-800">
           <input type="checkbox" checked={confirmChecked} onChange={(event) => setConfirmChecked(event.target.checked)} className="mt-0.5 h-4.5 w-4.5 shrink-0 accent-brand" />
-          All required files are present{isExternal ? ' and the proof of payment is verified' : ''}.
+          All required files are present and the proof of payment or waiver is verified.
         </label>
       </ConfirmDialog>
 

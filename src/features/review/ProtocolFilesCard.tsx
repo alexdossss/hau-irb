@@ -34,7 +34,7 @@ function ProtocolFilesCard({ documents, onError, title = 'Protocol files', subti
                     {documentLabels[document.document_type]}
                     {revised && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-px text-[11px] font-semibold text-blue-800">New version</span>}
                   </p>
-                  <p className="truncate text-xs text-gray-500">
+                  <p className="wrap-anywhere text-xs text-gray-500">
                     {latest?.file_name}
                     {latest?.footer_version ? ` · Version ${latest.footer_version}` : ''}
                     {latest?.footer_date ? `, ${formatDate(latest.footer_date)}` : ''}

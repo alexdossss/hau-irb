@@ -12,9 +12,11 @@ import {
   formatDateTime,
   latestVersion,
   screeningQuestions,
+  statusLabels,
   type DocumentWithVersions,
   type Protocol,
   type StatusHistoryEntry,
+  protocolLoadMessage,
 } from '@/features/protocols/protocolText'
 import { dashboardRoleLabels, dashboardRolePaths, type DashboardRole } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
@@ -58,7 +60,7 @@ const fieldClass = (invalid: boolean) =>
 
 function assessorLabel(assessor: Assessor) {
   const discipline = assessor.member_types.includes('scientist') ? 'scientist member' : assessor.member_types.includes('non_scientist') ? 'non-scientist member' : null
-  return [assessor.full_name, assessor.is_chairperson ? 'IRB Chairperson' : discipline ?? 'IRB Reviewer'].join(' · ')
+  return [assessor.full_name, assessor.is_chairperson ? 'IRB Chairperson' : discipline ?? 'IRB Board Member'].join(' · ')
 }
 
 function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; protocolId: string }) {
@@ -83,6 +85,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
   const [reopenError, setReopenError] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [finished, setFinished] = useState(false)
   const listPath = `${dashboardRolePaths[roleKey]}/classification`
 
   const load = useCallback(async () => {
@@ -103,7 +106,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
           .eq('protocol_id', protocolId)
           .order('classified_at', { ascending: false }),
       ])
-      if (protocolResult.error) throw new Error(protocolResult.error.message)
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
       if (answersResult.error) throw new Error(answersResult.error.message)
       if (documentsResult.error) throw new Error(documentsResult.error.message)
       if (historyResult.error) throw new Error(historyResult.error.message)
@@ -156,17 +159,17 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
   const validate = (forDraft: boolean) => {
     const next: Record<string, string> = {}
     if (!outcome) next.outcome = 'Choose a classification.'
+    if (outcome === 'return_for_clarification' && !note.trim()) next.note = 'Enter what the Principal Investigator needs to clarify.'
     if (!forDraft) {
       if (outcome === 'exempt' && !memberId && !referred) next.member = 'Choose the member who makes the determination.'
       if (!refers && !basis.trim()) next.basis = 'Enter the basis for the classification.'
-      if (outcome === 'return_for_clarification' && !note.trim()) next.note = 'Enter what the Principal Investigator needs to clarify.'
       if (needsRecordFor && !recordFor) next.recordFor = 'Choose the IRB Chairperson this is recorded for.'
     }
     setErrors(next)
     return Object.keys(next).length === 0
   }
 
-  const run = async (action: () => Promise<void>, success: string) => {
+  const run = async (action: () => Promise<void>, success: string, closes = false) => {
     setBusy(true)
     setErrorMessage(null)
     setSuccessMessage(null)
@@ -174,6 +177,10 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
       await action()
       setSuccessMessage(success)
       setConfirmOpen(false)
+      if (closes) {
+        setFinished(true)
+        return
+      }
       await load()
     } catch (error) {
       setConfirmOpen(false)
@@ -203,7 +210,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
   const confirmRecord = () => {
     if (!outcome) return
     const assessorId = roleKey === 'irb-secretariat' && !referred ? (outcome === 'exempt' ? memberId : recordFor || undefined) : undefined
-    void run(() => recordClassification(protocolId, outcome, basis.trim(), note.trim(), assessorId), `Classification recorded: ${outcomeLabels[outcome]}.`)
+    void run(() => recordClassification(protocolId, outcome, basis.trim(), note.trim(), roleKey, assessorId), `Classification recorded: ${outcomeLabels[outcome]}.`, isDesignee)
   }
 
   const openFile = (document: DocumentWithVersions) => {
@@ -215,6 +222,16 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
 
   if (loading) {
     return <section className="mx-auto max-w-360"><LoadingState label="Loading protocol…" /></section>
+  }
+
+  if (finished) {
+    return (
+      <section className="mx-auto max-w-360 space-y-4 pb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Assessment recorded</h1>
+        <Notice tone="success">{successMessage} The IRB Secretariat and the Chairperson continue from here.</Notice>
+        <Link to={`${dashboardRolePaths['irb-reviewer']}/my-reviews`} className="text-sm font-semibold text-brand hover:underline">Back to my reviews</Link>
+      </section>
+    )
   }
 
   if (!protocol) {
@@ -250,7 +267,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_460px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="space-y-6">
           {waiting ? (
             <Card title="Preliminary assessment" subtitle="Recorded through the Preliminary Assessment Form (FM-AAC-IRB-2048)">
@@ -258,7 +275,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
                 <div className="mt-4">
                   <Notice tone="info" title={isDesignee ? 'The IRB asked you to complete this assessment' : `Sent to ${protocol.designee?.full_name ?? 'a member'} for the exemption assessment`}>
                     {isDesignee
-                      ? 'Review the protocol and its files, then record the determination: Exempt, Expedited, Full Board or Return for Clarification (SOP 4.3).'
+                      ? 'Review the protocol and its files, then record the determination: Exempt, Expedited, Full review or Return for Clarification (SOP 4.3).'
                       : 'The assessor records the determination. You can still record it here yourself.'}
                   </Notice>
                 </div>
@@ -296,12 +313,12 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
 
               {outcome === 'exempt' && !referred && !isDesignee && (
                 <div className="mt-5 rounded-lg border border-brand/30 bg-brand-50 p-4">
-                  <p className="text-sm font-bold text-gray-900">Exempt: assign a member to make the full determination</p>
+                  <p className="text-sm font-bold text-gray-900">Exempt: assign a member to make the determination</p>
                   <label htmlFor="exempt-member" className="mt-3 mb-1.5 block text-sm text-gray-800">
                     Member <RequiredMark />
                   </label>
                   <select id="exempt-member" value={memberId} onChange={(event) => setMemberId(event.target.value)} className={`h-11 ${fieldClass(Boolean(errors.member))}`}>
-                    <option value="">Choose a member</option>
+                    <option value="">Select…</option>
                     {assessors.map((person) => (
                       <option key={person.user_id} value={person.user_id}>{assessorLabel(person)}</option>
                     ))}
@@ -320,7 +337,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
                     Decided by (IRB Chairperson) <RequiredMark />
                   </label>
                   <select id="record-for" value={recordFor} onChange={(event) => setRecordFor(event.target.value)} className={`h-11 ${fieldClass(Boolean(errors.recordFor))}`}>
-                    <option value="">Choose the Chairperson who made this decision</option>
+                    <option value="">Select…</option>
                     {chairs.map((chair) => (
                       <option key={chair.user_id} value={chair.user_id}>{chair.full_name}</option>
                     ))}
@@ -516,7 +533,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-gray-900">{documentLabels[document.document_type]}</p>
-                        <p className="truncate text-xs text-gray-500">
+                        <p className="wrap-anywhere text-xs text-gray-500">
                           {latest?.file_name}
                           {latest?.footer_version ? ` · Version ${latest.footer_version}` : ''}
                         </p>
@@ -550,7 +567,7 @@ function ClassifyProtocol({ roleKey, protocolId }: { roleKey: ClassifierRole; pr
                 <li key={entry.id} className="flex items-start gap-3">
                   <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
                   <div className="min-w-0">
-                    <p className="text-sm text-gray-900">{entry.status.replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase())}</p>
+                    <p className="text-sm text-gray-900">{statusLabels[entry.status]}</p>
                     <p className="text-xs text-gray-500">
                       {formatDateTime(entry.entered_at)}
                       {entry.acting_role ? ` · ${dashboardRoleLabels[entry.acting_role as DashboardRole] ?? entry.acting_role}` : ''}

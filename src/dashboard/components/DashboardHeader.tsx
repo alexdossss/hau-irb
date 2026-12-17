@@ -31,7 +31,7 @@ function DashboardHeader({ roleKey, role, roles, notifications, notificationsPat
             <span className="truncate text-xs leading-4 text-gray-500">HAU-IRB Ethics Review System</span>
           </span>
         </Link>
-        <AccountMenu roleKey={roleKey} roleLabel={role.label} />
+        <AccountMenu accountPath={`${homePath}/my-account`} roleLabel={role.label} />
       </div>
 
       <div className="flex h-13 items-center justify-between gap-3 bg-sidebar px-4 text-white md:px-6 xl:hidden">
@@ -63,7 +63,7 @@ function DashboardHeader({ roleKey, role, roles, notifications, notificationsPat
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <NotificationPanel notifications={notifications} viewAllPath={notificationsPath} />
-          <AccountMenu roleKey={roleKey} roleLabel={role.label} />
+          <AccountMenu accountPath={`${homePath}/my-account`} roleLabel={role.label} />
         </div>
       </div>
     </header>

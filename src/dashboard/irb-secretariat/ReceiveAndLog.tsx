@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/auth/useAuth'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { LoadingState, Notice } from '@/components/FormStates'
-import { formatDateTime, screeningQuestions, type Protocol, type Requirement } from '@/features/protocols/protocolText'
+import { formatDateTime, screeningQuestions, statusLabels, type Protocol, type Requirement, protocolLoadMessage } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 
@@ -54,12 +54,12 @@ function ReceiveAndLog({ protocolId }: { protocolId: string }) {
           .single(),
         client.from('protocol_screening_answers').select('*').eq('protocol_id', protocolId),
         client.rpc('get_protocol_requirements', { p_protocol_id: protocolId }),
-        client.from('protocol_co_investigators').select('user_id').eq('protocol_id', protocolId),
+        client.from('protocol_co_investigators').select('user_id').eq('protocol_id', protocolId).eq('invite_status', 'accepted').is('removed_at', null),
       ])
-      if (protocolResult.error) throw protocolResult.error
-      if (answersResult.error) throw answersResult.error
-      if (requirementsResult.error) throw requirementsResult.error
-      if (teamResult.error) throw teamResult.error
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
+      if (answersResult.error) throw new Error(answersResult.error.message)
+      if (requirementsResult.error) throw new Error(requirementsResult.error.message)
+      if (teamResult.error) throw new Error(teamResult.error.message)
       const { proponent: owner, ...row } = protocolResult.data as Protocol & { proponent: Proponent | null }
       setProtocol(row)
       setProponent(owner)
@@ -106,7 +106,7 @@ function ReceiveAndLog({ protocolId }: { protocolId: string }) {
       </header>
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}
-      {!waiting && <Notice tone="info">This protocol is not waiting at intake. Its status is {protocol.status.replace(/_/g, ' ')}.</Notice>}
+      {!waiting && <Notice tone="info">This protocol is not waiting at intake. Its status is {statusLabels[protocol.status]}.</Notice>}
 
       <Card title="Submission" subtitle={`Received ${received}`}>
         <dl className="mt-4 grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">

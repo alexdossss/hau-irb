@@ -6,7 +6,7 @@ import StatusBadge from '@/features/protocols/StatusBadge'
 import { formatDateTime, type ProtocolStatus } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
-import { reviewTypeLabels, reviewTypeTones, type ReviewType } from './reviewApi'
+import { hasReviewPair, reviewTypeLabels, reviewTypeTones, type MemberType, type ReviewType } from './reviewApi'
 
 type QueueRow = {
   id: string
@@ -16,7 +16,7 @@ type QueueRow = {
   review_type: ReviewType
   resubmission_logged_at: string | null
   updated_at: string
-  reviewer_assignments: Array<{ id: string; accepted: boolean | null; assignment_role: string; review_round: number; reviews: Array<{ submitted_at: string | null }> }>
+  reviewer_assignments: Array<{ id: string; accepted: boolean | null; assignment_role: string; review_round: number; assignee: { member_types: MemberType[] } | null; reviews: Array<{ submitted_at: string | null }> }>
 }
 
 const basePath = `${dashboardRolePaths['irb-chairperson']}/decisions`
@@ -29,12 +29,12 @@ function progressOf(row: QueueRow) {
 }
 
 const columns: TableColumn<QueueRow>[] = [
-  { key: 'code', header: 'Code', className: 'font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
+  { key: 'code', header: 'Code', className: 'whitespace-nowrap font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
   {
     key: 'title',
     header: 'Study title',
     className: 'max-w-md text-gray-800',
-    cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+    cell: (row) => <span className="md:line-clamp-2" title={row.study_title ?? undefined}>{row.study_title}</span>,
   },
   {
     key: 'type',
@@ -49,6 +49,7 @@ const columns: TableColumn<QueueRow>[] = [
     cell: (row) => {
       if (row.status === 'resubmitted') return <span className="text-xs">Resubmission logged {formatDateTime(row.resubmission_logged_at)}</span>
       const { submitted, total } = progressOf(row)
+      if (!hasReviewPair(row.reviewer_assignments, false)) return <span className="text-xs font-semibold text-warning">{submitted} submitted · replacement reviewer needed</span>
       return <span className={`text-xs ${total > 0 && submitted === total ? 'font-semibold text-success' : ''}`}>{submitted} of {total} submitted</span>
     },
   },
@@ -79,7 +80,7 @@ function DecisionQueue() {
     try {
       const { data, error } = await requireSupabaseClient()
         .from('protocols')
-        .select('id, protocol_code, study_title, status, review_type, resubmission_logged_at, updated_at, reviewer_assignments(id, accepted, assignment_role, review_round, reviews(submitted_at))')
+        .select('id, protocol_code, study_title, status, review_type, resubmission_logged_at, updated_at, reviewer_assignments(id, accepted, assignment_role, review_round, assignee:users!reviewer_assignments_assignee_user_id_fkey(member_types), reviews(submitted_at))')
         .eq('review_type', 'expedited')
         .in('status', ['under_review', 'resubmitted'])
         .order('updated_at', { ascending: false })
@@ -96,14 +97,14 @@ function DecisionQueue() {
     void Promise.resolve().then(load)
   }, [load])
 
-  const ready = rows.filter((row) => row.status === 'resubmitted' || (progressOf(row).total > 0 && progressOf(row).submitted === progressOf(row).total))
+  const ready = rows.filter((row) => row.status === 'resubmitted' || (progressOf(row).total > 0 && progressOf(row).submitted === progressOf(row).total && hasReviewPair(row.reviewer_assignments, true)))
   const waiting = rows.filter((row) => !ready.includes(row))
 
   return (
     <section className="mx-auto max-w-[1400px] space-y-6 pb-10">
       <header>
         <h1 className="text-2xl font-bold text-gray-900">Decisions</h1>
-        <p className="mt-2 text-sm text-gray-600">Consolidate the reviewers' recommendations and issue the IRB decision for Expedited protocols. Full Board decisions are recorded after the Board meeting.</p>
+        <p className="mt-2 text-sm text-gray-600">Consolidate the reviewers' recommendations and issue the IRB decision for Expedited protocols. Full review decisions are recorded after the full-board meeting.</p>
       </header>
 
       {errorMessage && <Notice tone="error">{errorMessage}</Notice>}

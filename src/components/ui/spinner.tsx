@@ -1,9 +1,11 @@
-import { cn } from "cn"
-import { Loader2Icon } from "lucide-react"
+import { Icon } from '@iconify-icon/react'
+import { cn } from 'cn'
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className }: { className?: string }) {
   return (
-    <Loader2Icon data-slot="spinner" role="status" aria-label="Loading" className={cn("size-4 animate-spin", className)} {...props} />
+    <span data-slot="spinner" role="status" aria-label="Loading" className={cn('inline-flex size-4 animate-spin', className)}>
+      <Icon noobserver icon="mdi:loading" width="100%" height="100%" />
+    </span>
   )
 }
 

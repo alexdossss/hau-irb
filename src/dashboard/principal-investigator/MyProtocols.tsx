@@ -24,7 +24,7 @@ import {
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 
-export type ApplicantRole = 'principal-investigator' | 'external' | 'co-investigator'
+export type ApplicantRole = 'principal-investigator' | 'co-investigator'
 
 type Filter = 'all' | 'inProgress' | 'approved' | 'closed'
 
@@ -52,7 +52,7 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
     const client = requireSupabaseClient()
     try {
       const { data, error } = await client.from('protocols').select('*').eq('pi_user_id', user.id).order('updated_at', { ascending: false })
-      if (error) throw error
+      if (error) throw new Error(error.message)
       setProtocols(data)
       if (data.length > 0) {
         const history = await client
@@ -61,7 +61,7 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
           .in('protocol_id', data.map((protocol) => protocol.id))
           .order('entered_at', { ascending: false })
           .limit(4)
-        if (history.error) throw history.error
+        if (history.error) throw new Error(history.error.message)
         setActivity(history.data)
       }
     } catch (error) {
@@ -233,7 +233,7 @@ function MyProtocols({ roleKey }: { roleKey: ApplicantRole }) {
         </section>
 
         <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-5 sm:px-6">
-          <h2 className="text-lg font-bold leading-6 text-gray-900">Forms you may need</h2>
+          <h2 className="text-lg font-bold leading-6 text-gray-900">Forms</h2>
           <p className="mt-1 text-sm text-gray-500">Download the current version, fill it in, then upload it</p>
           <ul className="mt-4 space-y-3">
             {officialForms.map((form) => (

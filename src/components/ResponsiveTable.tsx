@@ -20,28 +20,30 @@ type ResponsiveTableProps<T> = {
 function ResponsiveTable<T>({ rows, columns, rowKey, label, className = '' }: ResponsiveTableProps<T>) {
   return (
     <div className={className}>
-      <table aria-label={label} className="hidden w-full text-left text-sm md:table">
-        <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
-          <tr>
-            {columns.map((column) => (
-              <th key={column.key} scope="col" className={`px-4 py-3 font-semibold lg:px-6 ${column.align === 'right' ? 'text-right' : ''}`}>
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
-          {rows.map((row) => (
-            <tr key={rowKey(row)}>
+      <div className="hidden overflow-x-auto md:block">
+        <table aria-label={label} className="w-full text-left text-sm">
+          <thead className="border-b border-gray-200 bg-gray-50 text-xs text-gray-500">
+            <tr>
               {columns.map((column) => (
-                <td key={column.key} className={`px-4 py-4 lg:px-6 ${column.align === 'right' ? 'text-right' : ''} ${column.className ?? ''}`}>
-                  {column.cell(row)}
-                </td>
+                <th key={column.key} scope="col" className={`px-4 py-3 font-semibold lg:px-6 ${column.align === 'right' ? 'text-right' : ''}`}>
+                  {column.header}
+                </th>
               ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-gray-100">
+            {rows.map((row) => (
+              <tr key={rowKey(row)}>
+                {columns.map((column) => (
+                  <td key={column.key} className={`px-4 py-4 lg:px-6 ${column.align === 'right' ? 'text-right' : ''} ${column.className ?? ''}`}>
+                    {column.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <ul aria-label={label} className="space-y-3 p-4 md:hidden">
         {rows.map((row) => (

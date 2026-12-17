@@ -31,7 +31,7 @@ const queueColumns = (showLogbook: boolean): TableColumn<QueueRow>[] => [
     key: 'title',
     header: 'Study title',
     className: 'max-w-md font-semibold text-gray-800',
-    cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+    cell: (row) => <span className="md:line-clamp-2" title={row.study_title ?? undefined}>{row.study_title}</span>,
   },
   {
     key: 'proponent',
@@ -66,14 +66,14 @@ const logbookColumns: TableColumn<LogbookRow>[] = [
   {
     key: 'code',
     header: 'Code',
-    className: 'font-semibold text-gray-800',
+    className: 'whitespace-nowrap font-semibold text-gray-800',
     cell: (row) => (row.protocol ? <Link to={`${completenessPath}/${row.protocol.id}`} className="hover:underline">{row.protocol.protocol_code}</Link> : '—'),
   },
   {
     key: 'title',
     header: 'Study title',
     className: 'max-w-md text-gray-800',
-    cell: (row) => <span className="md:block md:truncate">{row.protocol?.study_title}</span>,
+    cell: (row) => <span className="md:line-clamp-2" title={row.protocol?.study_title ?? undefined}>{row.protocol?.study_title}</span>,
   },
   { key: 'proponent', header: 'Proponent', className: 'text-gray-700', cell: (row) => row.protocol?.proponent?.full_name ?? 'Unknown' },
   { key: 'received', header: 'Date of submission', className: 'text-gray-600', cell: (row) => formatDateTime(row.received_at) },
@@ -106,8 +106,8 @@ function IntakeQueue({ showLogbook }: { showLogbook: boolean }) {
             .limit(50)
           : Promise.resolve({ data: [], error: null }),
       ])
-      if (queueResult.error) throw queueResult.error
-      if (logbookResult.error) throw logbookResult.error
+      if (queueResult.error) throw new Error(queueResult.error.message)
+      if (logbookResult.error) throw new Error(logbookResult.error.message)
       setQueue(queueResult.data as unknown as QueueRow[])
       setLogbook(logbookResult.data as unknown as LogbookRow[])
     } catch (error) {

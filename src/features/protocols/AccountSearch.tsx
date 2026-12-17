@@ -13,7 +13,7 @@ const initialsOf = (fullName: string) =>
 
 const accountTag = (account: FoundAccount) =>
   account.isExternal
-    ? { label: 'External', tone: 'bg-blue-50 text-blue-800' }
+    ? { label: 'External researcher', tone: 'bg-blue-50 text-blue-800' }
     : account.isIrbMember
       ? { label: 'HAU-IRB', tone: 'bg-brand-50 text-brand' }
       : { label: 'HAU', tone: 'bg-gray-100 text-gray-600' }
@@ -160,7 +160,7 @@ function AccountSearch({ label, disabled = false, busy = false, error, excludeId
       {message ? (
         <p role="alert" className="mt-2 text-sm text-danger">{message}</p>
       ) : (
-        <p className="mt-2 text-xs leading-4 text-gray-500">Type at least 2 letters. Only people who already have an HAU-IRB account (HAU or External) appear.</p>
+        <p className="mt-2 text-xs leading-4 text-gray-500">Type at least 2 letters. Only people who already have an HAU-IRB account (from HAU or External researchers) appear.</p>
       )}
     </div>
   )

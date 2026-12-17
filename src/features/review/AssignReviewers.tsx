@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import ConfirmDialog from '@/components/ConfirmDialog'
 import { EmptyState, LoadingState, Notice, RequiredMark } from '@/components/FormStates'
 import StatusBadge from '@/features/protocols/StatusBadge'
-import { formatDate, formatDateTime, type ProtocolStatus } from '@/features/protocols/protocolText'
+import { formatDate, formatDateTime, type ProtocolStatus, protocolLoadMessage } from '@/features/protocols/protocolText'
 import { dashboardRolePaths } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
 import {
@@ -15,6 +15,8 @@ import {
   defaultDueDate,
   disciplineOf,
   getReviewerPool,
+  latestReviewDeadline,
+  reviewDeadlineProblem,
   memberTypeLabels,
   reviewTypeLabels,
   reviewTypeTones,
@@ -22,6 +24,7 @@ import {
   type PoolMember,
   type ReviewType,
   type ReviewerAssignment,
+  withdrawAssignment,
 } from './reviewApi'
 
 type ProtocolRow = {
@@ -32,7 +35,7 @@ type ProtocolRow = {
   review_type: ReviewType | null
 }
 
-type AssignmentRow = ReviewerAssignment & { assignee: { full_name: string; member_types: PoolMember['member_types'] } | null }
+type AssignmentRow = ReviewerAssignment & { assignee: { full_name: string; member_types: PoolMember['member_types'] } | null; reviews: Array<{ submitted_at: string | null }> }
 
 const basePath = `${dashboardRolePaths['irb-chairperson']}/reviewer-assignment`
 
@@ -61,6 +64,9 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const [withdrawing, setWithdrawing] = useState<AssignmentRow | null>(null)
+  const [withdrawReason, setWithdrawReason] = useState('')
+  const [withdrawError, setWithdrawError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -72,12 +78,12 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
         client.from('protocols').select('id, protocol_code, study_title, status, review_type').eq('id', protocolId).single(),
         client
           .from('reviewer_assignments')
-          .select('*, assignee:users!reviewer_assignments_assignee_user_id_fkey(full_name, member_types)')
+          .select('*, assignee:users!reviewer_assignments_assignee_user_id_fkey(full_name, member_types), reviews(submitted_at)')
           .eq('protocol_id', protocolId)
           .order('assigned_at'),
         getReviewerPool(protocolId),
       ])
-      if (protocolResult.error) throw new Error(protocolResult.error.message)
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
       if (assignmentResult.error) throw new Error(assignmentResult.error.message)
       setProtocol(protocolResult.data as ProtocolRow)
       setAssignments(assignmentResult.data as unknown as AssignmentRow[])
@@ -97,12 +103,15 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
   }, [load])
 
   const reviewers = useMemo(() => pool.filter((member) => member.role_keys.includes('irb-reviewer')), [pool])
-  const consultants = useMemo(
-    () => pool.filter((member) => member.role_keys.includes('independent-consultant') && member.assignment_status === null),
-    [pool],
-  )
+  const round = Math.max(1, ...assignments.map((assignment) => assignment.review_round))
+  const roundAssignments = assignments.filter((assignment) => assignment.review_round === round)
+  const roundStatusOf = (userId: string) => {
+    const current = roundAssignments.find((assignment) => assignment.assignee_user_id === userId)
+    return current ? assignmentStatusOf(current) : null
+  }
+  const consultants = pool.filter((member) => member.role_keys.includes('independent-consultant') && roundStatusOf(member.user_id) === null)
   const maxActive = Math.max(4, ...reviewers.map((member) => member.active_reviews))
-  const activePrimary = assignments.filter((assignment) => assignment.assignment_role === 'primary_reviewer' && assignment.accepted !== false)
+  const activePrimary = roundAssignments.filter((assignment) => assignment.assignment_role === 'primary_reviewer' && assignment.accepted !== false)
   const chosen = [
     ...activePrimary.map((assignment) => ({ name: assignment.assignee?.full_name ?? 'Reviewer', discipline: disciplineOf(assignment.assignee?.member_types) })),
     ...reviewers.filter((member) => selected.has(member.user_id)).map((member) => ({ name: member.full_name, discipline: disciplineOf(member.member_types) })),
@@ -130,8 +139,9 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
       setFormError('Choose at least two primary reviewers: a scientist and a non-scientist (SOP 4.1 and 4.2).')
       return
     }
-    if (!dueDate) {
-      setFormError('Choose the review deadline.')
+    const deadlineProblem = reviewDeadlineProblem(dueDate)
+    if (deadlineProblem) {
+      setFormError(deadlineProblem)
       return
     }
     if (consultantId && !consultantQuestion.trim()) {
@@ -147,13 +157,41 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
     setSuccessMessage(null)
     try {
       await assignReviewers(protocolId, [...selected], dueDate, consultantId || undefined, consultantQuestion.trim())
-      setSuccessMessage('Reviewers assigned. They were notified and asked to accept or decline.')
+      setSuccessMessage(selected.size === 0 ? 'Independent Consultant invited. They were notified and asked to accept or decline.' : 'Reviewers assigned. They were notified and asked to accept or decline.')
       setConfirmOpen(false)
       setLoading(true)
       await load()
     } catch (error) {
       setConfirmOpen(false)
       setErrorMessage(error instanceof Error ? error.message : 'Unable to assign reviewers.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const openWithdraw = (assignment: AssignmentRow) => {
+    setWithdrawReason('')
+    setWithdrawError(null)
+    setWithdrawing(assignment)
+  }
+
+  const withdraw = async () => {
+    if (!withdrawing) return
+    if (!withdrawReason.trim()) {
+      setWithdrawError('Enter the reason for withdrawing this assignment.')
+      return
+    }
+    setBusy(true)
+    setErrorMessage(null)
+    setSuccessMessage(null)
+    try {
+      await withdrawAssignment(withdrawing.id, withdrawReason.trim())
+      setSuccessMessage(`The assignment of ${withdrawing.assignee?.full_name ?? 'the reviewer'} was withdrawn. ${withdrawing.assignment_role === 'primary_reviewer' ? 'Assign a replacement below.' : ''}`.trim())
+      setWithdrawing(null)
+      await load()
+    } catch (error) {
+      setWithdrawing(null)
+      setErrorMessage(error instanceof Error ? error.message : 'Unable to withdraw the assignment.')
     } finally {
       setBusy(false)
     }
@@ -196,7 +234,7 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
       {successMessage && <Notice tone="success">{successMessage}</Notice>}
 
       <Notice tone="info" title="Assignment rule">
-        Expedited and Full Board review each need at least two primary reviewers: a scientist and a non-scientist (SOP 4.1 and 4.2). Reviewers answer within {responseDays} days. A reviewer without a member type cannot count toward the rule; the System Administrator sets it on the account.
+        Expedited and Full review each need at least two primary reviewers: a scientist and a non-scientist (SOP 4.1 and 4.2). Reviewers answer within {responseDays} days. A reviewer without a member type cannot count toward the rule; the System Administrator sets it on the account.
       </Notice>
 
       {!canAssign && <Notice tone="warning">This protocol is not waiting for reviewers.</Notice>}
@@ -218,20 +256,33 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
             {assignments.map((assignment) => {
               const state = assignmentStatusOf(assignment)
               const discipline = disciplineOf(assignment.assignee?.member_types)
+              const canWithdraw =
+                protocol.status === 'under_review' &&
+                assignment.review_round === round &&
+                assignment.accepted !== false &&
+                !assignment.reviews.some((review) => review.submitted_at)
               return (
                 <li key={assignment.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-gray-900">{assignment.assignee?.full_name ?? 'Reviewer'}</p>
                     <p className="text-xs text-gray-500">
                       {assignment.assignment_role === 'independent_consultant' ? 'Independent Consultant' : `Primary reviewer${discipline ? ` · ${memberTypeLabels[discipline]}` : ''}`}
+                      {assignment.review_round > 1 ? ` · round ${assignment.review_round}` : ''}
                       {' · '}assigned {formatDateTime(assignment.assigned_at)} · due {formatDate(assignment.due_date)}
                     </p>
                     {assignment.decline_reason && <p className="mt-1 text-xs text-danger">Reason: {assignment.decline_reason}</p>}
                   </div>
-                  <span className={`inline-flex shrink-0 self-start rounded-full border px-2.5 py-0.5 text-xs font-semibold sm:self-center ${assignmentStatusTones[state]}`}>
-                    {assignmentStatusLabels[state]}
-                    {assignment.responded_at ? ` · ${formatDate(assignment.responded_at)}` : ''}
-                  </span>
+                  <div className="flex shrink-0 flex-wrap items-center gap-3 self-start sm:self-center">
+                    <span className={`inline-flex shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${assignmentStatusTones[state]}`}>
+                      {assignmentStatusLabels[state]}
+                      {assignment.responded_at ? ` · ${formatDate(assignment.responded_at)}` : ''}
+                    </span>
+                    {canWithdraw && (
+                      <button type="button" disabled={busy} onClick={() => openWithdraw(assignment)} className="inline-flex min-h-10 items-center text-sm font-semibold text-danger hover:underline disabled:opacity-60 xl:min-h-0">
+                        Withdraw
+                      </button>
+                    )}
+                  </div>
                 </li>
               )
             })}
@@ -240,18 +291,18 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
       )}
 
       {canAssign && (
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_380px]">
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
             <section className="rounded-xl border border-gray-200 bg-white">
               <div className="px-4 pt-5 sm:px-6">
                 <h2 className="text-lg font-bold leading-6 text-gray-900">Reviewers</h2>
-                <p className="mt-1 text-sm text-gray-500">{activePrimary.length > 0 ? 'Add reviewers or replace anyone who declined' : 'Select at least two primary reviewers'}</p>
+                <p className="mt-1 text-sm text-gray-500">{activePrimary.length > 0 ? 'Add reviewers or replace anyone who declined or was withdrawn' : 'Select at least two primary reviewers'}</p>
               </div>
               {reviewers.length === 0 ? (
-                <EmptyState title="No IRB Reviewers are available." description="The System Administrator gives the IRB Reviewer role to Board members." />
+                <EmptyState title="No IRB Board Members are available." description="The System Administrator gives the IRB Board Member role to Board members." />
               ) : (
                 <div className="mt-4 overflow-x-auto">
-                  <table className="w-full min-w-[640px] text-left text-sm">
+                  <table className="w-full min-w-[520px] text-left text-sm">
                     <thead className="border-y border-gray-200 bg-gray-50 text-xs text-gray-500">
                       <tr>
                         <th className="w-12 px-4 py-3 sm:px-6"><span className="sr-only">Select</span></th>
@@ -264,7 +315,8 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
                     <tbody className="divide-y divide-gray-100">
                       {reviewers.map((member) => {
                         const discipline = disciplineOf(member.member_types)
-                        const assigned = member.assignment_status !== null
+                        const roundStatus = roundStatusOf(member.user_id)
+                        const assigned = roundStatus !== null
                         const checked = selected.has(member.user_id)
                         return (
                           <tr key={member.user_id} className={checked ? 'bg-brand-50' : ''}>
@@ -272,7 +324,7 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
                               <input
                                 type="checkbox"
                                 aria-label={`Select ${member.full_name}`}
-                                checked={checked || (assigned && member.assignment_status !== 'declined')}
+                                checked={checked || (assigned && roundStatus !== 'declined')}
                                 disabled={assigned}
                                 onChange={() => toggle(member.user_id)}
                                 className="mt-1 h-4.5 w-4.5 accent-brand disabled:opacity-50"
@@ -285,8 +337,8 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
                                   <p className="text-gray-900">{member.full_name}</p>
                                   <p className="text-xs text-gray-500">{describeRoles(member)}</p>
                                   {assigned && (
-                                    <span className={`mt-1 inline-flex rounded-full border px-2 py-px text-[11px] font-semibold ${assignmentStatusTones[member.assignment_status ?? 'pending']}`}>
-                                      {assignmentStatusLabels[member.assignment_status ?? 'pending']}
+                                    <span className={`mt-1 inline-flex rounded-full border px-2 py-px text-[11px] font-semibold ${assignmentStatusTones[roundStatus ?? 'pending']}`}>
+                                      {assignmentStatusLabels[roundStatus ?? 'pending']}
                                     </span>
                                   )}
                                 </div>
@@ -376,10 +428,11 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
                 id="due-date"
                 type="date"
                 value={dueDate}
+                max={latestReviewDeadline()}
                 onChange={(event) => setDueDate(event.target.value)}
                 className="h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               />
-              <p className="mt-1.5 text-xs text-gray-500">About two weeks. Reviewers are notified of the protocol and this deadline.</p>
+              <p className="mt-1.5 text-xs text-gray-500">A working day, at most 10 working days from today. Reviewers are notified of the protocol and this deadline.</p>
               {formError && <p role="alert" className="mt-3 text-sm text-danger">{formError}</p>}
               <button
                 type="button"
@@ -392,7 +445,7 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
             </section>
             <p className="flex items-start gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
               <Icon noobserver icon="mdi:information-outline" className="mt-0.5 shrink-0 text-base" />
-              If the Chairperson serves as a primary reviewer, that assignment and its certification are recorded outside the system.
+              The Chairperson may be a primary reviewer when there is no conflict of interest. The Secretariat then records the assignment before the Chairperson's review can be accepted (SOP 4.1).
             </p>
           </aside>
         </div>
@@ -413,6 +466,29 @@ function AssignReviewers({ protocolId }: { protocolId: string }) {
           ))}
           {consultantId && <li>{consultants.find((member) => member.user_id === consultantId)?.full_name} (Independent Consultant)</li>}
         </ul>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(withdrawing)}
+        onOpenChange={(open) => {
+          if (!open) setWithdrawing(null)
+        }}
+        title="Withdraw this assignment?"
+        description={`${withdrawing?.assignee?.full_name ?? 'The reviewer'} loses access to the protocol and is told the reason. The assignment stays in the record.`}
+        confirmLabel="Withdraw"
+        tone="danger"
+        busy={busy}
+        onConfirm={() => void withdraw()}
+      >
+        <label htmlFor="withdraw-reason" className="mb-1.5 block text-sm text-gray-800">Reason <RequiredMark /></label>
+        <textarea
+          id="withdraw-reason"
+          rows={3}
+          value={withdrawReason}
+          onChange={(event) => setWithdrawReason(event.target.value)}
+          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+        />
+        {withdrawError && <p role="alert" className="mt-1.5 text-sm text-danger">{withdrawError}</p>}
       </ConfirmDialog>
     </section>
   )

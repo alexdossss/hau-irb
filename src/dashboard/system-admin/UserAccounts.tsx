@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Icon } from '@iconify-icon/react'
-import { FunctionsHttpError } from '@supabase/supabase-js'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { dashboardRoleKeys, dashboardRoleLabels, dashboardRolePaths, isDashboardRole, type DashboardRole } from '@/lib/dashboardRoles'
+import CreateAccountForm from '@/features/accounts/CreateAccountForm'
+import { createdViaLabels, isOutsideHau, piTypeLabels } from '@/features/accounts/accountText'
 import { departments } from '@/lib/departments'
 import { requireSupabaseClient } from '@/lib/supabase'
 import type { Database } from '@/lib/supabase.types'
@@ -22,20 +22,19 @@ function UserAccounts() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
-  const [creatingExternal, setCreatingExternal] = useState(false)
   const [roleFilter, setRoleFilter] = useState('')
   const [departmentFilter, setDepartmentFilter] = useState('')
   const [accountIdSearch, setAccountIdSearch] = useState('')
 
-  const loadAccounts = useCallback(async () => {
+  const loadAccounts = useCallback(async (savedId?: string) => {
     try {
       const client = requireSupabaseClient()
       const [profilesResult, rolesResult] = await Promise.all([
         client.from('users').select('*').order('created_at', { ascending: false }),
         client.from('user_roles').select('*'),
       ])
-      if (profilesResult.error) throw profilesResult.error
-      if (rolesResult.error) throw rolesResult.error
+      if (profilesResult.error) throw new Error(profilesResult.error.message)
+      if (rolesResult.error) throw new Error(rolesResult.error.message)
 
       const rolesByUser = new Map<string, DashboardRole[]>()
       for (const assignment of rolesResult.data) {
@@ -50,8 +49,9 @@ function UserAccounts() {
         roles: rolesByUser.get(profile.id) ?? [],
       }))
       setAccounts(nextAccounts)
-      setRoleDrafts(Object.fromEntries(nextAccounts.map(({ profile, roles }) => [profile.id, roles])))
-      setStatusDrafts(Object.fromEntries(nextAccounts.map(({ profile }) => [profile.id, profile.account_status])))
+      const keepDraft = (userId: string) => savedId !== undefined && savedId !== userId
+      setRoleDrafts((drafts) => Object.fromEntries(nextAccounts.map(({ profile, roles }) => [profile.id, keepDraft(profile.id) ? drafts[profile.id] ?? roles : roles])))
+      setStatusDrafts((drafts) => Object.fromEntries(nextAccounts.map(({ profile }) => [profile.id, keepDraft(profile.id) ? drafts[profile.id] ?? profile.account_status : profile.account_status])))
     } catch (error) {
       setSuccessMessage(null)
       setErrorMessage(error instanceof Error ? error.message : 'Unable to load user accounts.')
@@ -67,7 +67,7 @@ function UserAccounts() {
   }
 
   useEffect(() => {
-    void Promise.resolve().then(loadAccounts)
+    void Promise.resolve().then(() => loadAccounts())
   }, [loadAccounts])
 
   const toggleRole = (userId: string, role: DashboardRole, enabled: boolean) => {
@@ -97,47 +97,10 @@ function UserAccounts() {
       })
       if (error) throw new Error(error.message)
       setSuccessMessage(`Roles and account status saved for ${account.profile.full_name}.`)
-      await loadAccounts()
+      await loadAccounts(account.profile.id)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Unable to save role assignments.')
-      await loadAccounts()
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  const createAccount = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setSubmitting(true)
-    setErrorMessage(null)
-    setSuccessMessage(null)
-    const form = event.currentTarget
-    const formData = new FormData(form)
-    const roles = dashboardRoleKeys.filter((role) => formData.get(`role-${role}`) === 'on')
-
-    try {
-      const client = requireSupabaseClient()
-      const { error } = await client.functions.invoke('admin-create-user', {
-        body: {
-          email: String(formData.get('email') ?? ''),
-          password: String(formData.get('password') ?? ''),
-          fullName: String(formData.get('full-name') ?? ''),
-          institutionalAffiliation: String(formData.get('institutional-affiliation') ?? ''),
-          contactNumber: String(formData.get('contact-number') ?? ''),
-          roles,
-        },
-      })
-      if (error instanceof FunctionsHttpError) {
-        const body: { error?: string } | null = await error.context.json().catch(() => null)
-        throw new Error(body?.error ?? error.message)
-      }
-      if (error) throw error
-      setSuccessMessage('Account created and dashboard roles assigned.')
-      form.reset()
-      setCreatingExternal(false)
-      await loadAccounts()
-    } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Unable to create the account.')
+      await loadAccounts(account.profile.id)
     } finally {
       setSubmitting(false)
     }
@@ -146,7 +109,7 @@ function UserAccounts() {
   const normalizedSearch = accountIdSearch.trim().toLowerCase()
   const filteredAccounts = accounts.filter(({ profile, roles }) =>
     (!roleFilter || roles.some((role) => role === roleFilter))
-    && (!departmentFilter || (profile.institutional_affiliation === departmentFilter && !roles.includes('external')))
+    && (!departmentFilter || (profile.institutional_affiliation === departmentFilter))
     && (!normalizedSearch || profile.public_account_id.toLowerCase().includes(normalizedSearch)),
   )
 
@@ -164,60 +127,7 @@ function UserAccounts() {
         <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{successMessage}</p>
       )}
 
-      <form onSubmit={(event) => void createAccount(event)} className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-gray-900">Create an account</h2>
-        <div className="mt-5 grid grid-cols-2 gap-4">
-          <label className="text-sm font-medium text-gray-700">
-            Full name
-            <input name="full-name" required autoComplete="name" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Email
-            <input name="email" type="email" required autoComplete="email" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Temporary password
-            <input name="password" type="password" required minLength={12} autoComplete="new-password" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
-          </label>
-          <label className="text-sm font-medium text-gray-700">
-            Contact number
-            <input name="contact-number" type="tel" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15" />
-          </label>
-          <label className="col-span-2 text-sm font-medium text-gray-700">
-            Department
-            {creatingExternal ? (
-              <p className="mt-1.5 flex h-11 items-center rounded-md border border-gray-200 bg-gray-50 px-3 text-sm font-normal text-gray-500">External accounts do not have a department</p>
-            ) : (
-              <select name="institutional-affiliation" required defaultValue="" className="mt-1.5 h-11 w-full rounded-md border border-gray-300 bg-white px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/15">
-                <option value="" disabled>Select a department</option>
-                {departments.map((department) => (
-                  <option key={department} value={department}>{department}</option>
-                ))}
-              </select>
-            )}
-          </label>
-        </div>
-        <fieldset className="mt-5">
-          <legend className="text-sm font-semibold text-gray-700">Dashboard roles</legend>
-          <div className="mt-3 grid grid-cols-3 gap-x-5 gap-y-3">
-            {dashboardRoleKeys.map((role) => (
-              <label key={role} className="flex items-center gap-2 text-sm text-gray-700">
-                <input
-                  name={`role-${role}`}
-                  type="checkbox"
-                  onChange={role === 'external' ? (event) => setCreatingExternal(event.target.checked) : undefined}
-                  className="h-4 w-4 accent-brand"
-                />
-                {dashboardRoleLabels[role]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button type="submit" disabled={submitting} className="mt-6 inline-flex h-11 items-center gap-2 rounded-md bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-dark disabled:cursor-wait disabled:opacity-70">
-          <Icon noobserver icon="mdi:account-plus-outline" className="text-lg" />
-          Create account
-        </button>
-      </form>
+      <CreateAccountForm actingRole="system-admin" onCreated={() => void loadAccounts()} />
 
       <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
@@ -269,9 +179,11 @@ function UserAccounts() {
                       <h3 className="truncate text-base font-semibold text-gray-900">{account.profile.full_name}</h3>
                       <p className="mt-1 text-sm text-gray-600">{account.profile.email}</p>
                       <p className="mt-1 text-xs text-gray-500">Public Account ID: {account.profile.public_account_id}</p>
-                      {!account.roles.includes('external') && (
-                        <p className="mt-1 text-xs text-gray-500">Department: {account.profile.institutional_affiliation ?? 'Not set'}</p>
-                      )}
+                      <p className="mt-1 text-xs text-gray-500">
+                        {isOutsideHau(account.profile) ? `Institution: ${account.profile.external_institution ?? 'Not set'}` : `Department: ${account.profile.institutional_affiliation ?? 'Not set'}`}
+                      </p>
+                      {account.profile.pi_type && <p className="mt-1 text-xs text-gray-500">Researcher type: {piTypeLabels[account.profile.pi_type]}</p>}
+                      <p className="mt-1 text-xs text-gray-500">{createdViaLabels[account.profile.created_via]}</p>
                       <label className="mt-2 flex items-center gap-2 text-xs text-gray-600">
                         Account status
                         <select

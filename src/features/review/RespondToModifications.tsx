@@ -14,6 +14,7 @@ import {
   type Requirement,
   type ScreeningCondition,
   type StatusHistoryEntry,
+  protocolLoadMessage,
 } from '@/features/protocols/protocolText'
 import { dashboardRolePaths, type DashboardRole } from '@/lib/dashboardRoles'
 import { requireSupabaseClient } from '@/lib/supabase'
@@ -26,7 +27,7 @@ import {
   type ModificationRequest,
 } from './reviewApi'
 
-type MemberRole = Extract<DashboardRole, 'principal-investigator' | 'external' | 'co-investigator'>
+type MemberRole = Extract<DashboardRole, 'principal-investigator' | 'co-investigator'>
 
 function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; protocolId: string }) {
   const { user } = useAuth()
@@ -67,7 +68,7 @@ function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; 
         client.from('protocol_screening_answers').select('*').eq('protocol_id', protocolId),
         client.from('protocol_status_history').select('*').eq('protocol_id', protocolId).order('entered_at', { ascending: false }).limit(1),
       ])
-      if (protocolResult.error) throw new Error(protocolResult.error.message)
+      if (protocolResult.error) throw new Error(protocolLoadMessage(protocolResult.error))
       if (decisionResult.error) throw new Error(decisionResult.error.message)
       if (answersResult.error) throw new Error(answersResult.error.message)
       if (historyResult.error) throw new Error(historyResult.error.message)
@@ -95,7 +96,10 @@ function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; 
     void Promise.resolve().then(load)
   }, [load])
 
-  const payload = () => items.map((item) => ({ id: item.id, response: responses[item.id] ?? '' }))
+  const payload = () =>
+    items
+      .filter((item) => (responses[item.id] ?? '') !== (item.pi_response ?? ''))
+      .map((item) => ({ id: item.id, response: responses[item.id] ?? '' }))
 
   const run = async (action: () => Promise<void>, success: string) => {
     setBusy(true)
@@ -154,12 +158,12 @@ function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; 
       {returnedNote && editable && <Notice tone="warning" title="The Secretariat returned your resubmission">{returnedNote}</Notice>}
 
       <Notice tone="info" title="What happens after you resubmit">
-        The Secretariat checks the version numbers and dates and your point-by-point response. Then the Chairperson and/or the original reviewers check whether each required modification was addressed. This compliance check is ordinarily completed within one to two weeks.
+        The Secretariat checks the version numbers and dates and your point-by-point response. Then the Chairperson and/or the original reviewers check whether each required modification was addressed. This compliance review is ordinarily completed within one to two weeks.
       </Notice>
 
       {!editable && <Notice tone="success">Resubmitted {formatDateTime(protocol.resubmitted_at)}. Your responses are locked.</Notice>}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_440px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_440px]">
         <section className="rounded-xl border border-gray-200 bg-white px-4 pb-5 pt-5 sm:px-6">
           <h2 className="text-lg font-bold leading-6 text-gray-900">Required modifications</h2>
           <p className="mt-1 text-sm text-gray-500">Answer each item. Your answers form the point-by-point response.</p>
@@ -238,7 +242,7 @@ function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; 
               onClick={() => setConfirmOpen(true)}
               className="h-10 rounded-md bg-brand px-5 text-sm font-bold text-white hover:bg-brand-dark disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-500"
             >
-              Resubmit for compliance check
+              Resubmit for compliance review
             </button>
           )}
         </div>
@@ -247,7 +251,7 @@ function RespondToModifications({ roleKey, protocolId }: { roleKey: MemberRole; 
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Resubmit for the compliance check?"
+        title="Resubmit for the compliance review?"
         description="Your responses and revised files go to the Secretariat. You cannot change them while the check is in progress."
         confirmLabel="Resubmit"
         busy={busy}

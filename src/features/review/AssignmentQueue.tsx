@@ -14,14 +14,14 @@ type QueueRow = {
   study_title: string
   status: ProtocolStatus
   review_type: ReviewType
-  reviewer_assignments: Array<Pick<ReviewerAssignment, 'id' | 'accepted' | 'assignment_role'>>
+  reviewer_assignments: Array<Pick<ReviewerAssignment, 'id' | 'accepted' | 'assignment_role' | 'withdrawn_at'>>
 }
 
 const basePath = `${dashboardRolePaths['irb-chairperson']}/reviewer-assignment`
 
 function counts(row: QueueRow) {
   const primary = row.reviewer_assignments.filter((assignment) => assignment.assignment_role === 'primary_reviewer')
-  const tally = { pending: 0, accepted: 0, declined: 0 }
+  const tally = { pending: 0, accepted: 0, declined: 0, withdrawn: 0 }
   primary.forEach((assignment) => {
     tally[assignmentStatusOf(assignment)] += 1
   })
@@ -29,12 +29,12 @@ function counts(row: QueueRow) {
 }
 
 const columns: TableColumn<QueueRow>[] = [
-  { key: 'code', header: 'Code', className: 'font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
+  { key: 'code', header: 'Code', className: 'whitespace-nowrap font-semibold text-gray-800', cell: (row) => row.protocol_code ?? '—' },
   {
     key: 'title',
     header: 'Study title',
     className: 'max-w-md text-gray-800',
-    cell: (row) => <span className="md:block md:truncate">{row.study_title}</span>,
+    cell: (row) => <span className="md:line-clamp-2" title={row.study_title ?? undefined}>{row.study_title}</span>,
   },
   {
     key: 'type',
@@ -48,10 +48,10 @@ const columns: TableColumn<QueueRow>[] = [
     className: 'text-gray-700',
     cell: (row) => {
       const tally = counts(row)
-      if (tally.pending + tally.accepted + tally.declined === 0) return <span className="text-gray-500">None yet</span>
+      if (tally.pending + tally.accepted + tally.declined + tally.withdrawn === 0) return <span className="text-gray-500">None yet</span>
       return (
         <span className="text-xs">
-          {tally.accepted} accepted · {tally.pending} waiting{tally.declined ? <span className="text-danger"> · {tally.declined} declined</span> : null}
+          {tally.accepted} accepted · {tally.pending} waiting{tally.declined ? <span className="text-danger"> · {tally.declined} declined</span> : null}{tally.withdrawn ? ` · ${tally.withdrawn} withdrawn` : ''}
         </span>
       )
     },
@@ -83,7 +83,7 @@ function AssignmentQueue() {
     try {
       const { data, error } = await requireSupabaseClient()
         .from('protocols')
-        .select('id, protocol_code, study_title, status, review_type, reviewer_assignments(id, accepted, assignment_role)')
+        .select('id, protocol_code, study_title, status, review_type, reviewer_assignments(id, accepted, assignment_role, withdrawn_at)')
         .in('review_type', ['expedited', 'full_board'])
         .in('status', ['for_classification', 'under_review'])
         .order('updated_at', { ascending: false })
@@ -124,7 +124,7 @@ function AssignmentQueue() {
         ) : waiting.length === 0 ? (
           <EmptyState
             title="No classified protocols are waiting for reviewers."
-            description="Protocols appear here after Expedited or Full Board is recorded on the Classification page. A saved draft is not enough; click Record classification."
+            description="Protocols appear here after Expedited or Full review is recorded on the Classification page. A saved draft is not enough; click Record classification."
             action={
               <Link to={`${dashboardRolePaths['irb-chairperson']}/classification`} className="text-sm font-semibold text-brand hover:underline">
                 Go to Classification
